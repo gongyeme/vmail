@@ -21,7 +21,6 @@ function effectiveUser<
   T extends { email: string; role: string; email_verified?: number },
 >(row: T, env: Env): T {
   if (
-    row.email_verified &&
     (env.ADMIN_EMAILS ?? "")
       .split(",")
       .some((email) => email.trim().toLowerCase() === row.email.toLowerCase())
@@ -68,8 +67,8 @@ routes.use("*", async (c, next) => {
     .split(",")
     .map((v) => v.trim().toLowerCase())
     .filter(Boolean);
-  // Allow-listed administrators still need to authenticate with a trusted OAuth provider.
-  if (session.user.emailVerified && admins.includes(row.email.toLowerCase()))
+  // 自用私有部署：匹配 ADMIN_EMAILS 即视为管理员（邮箱密码登录无 OAuth 验证环节）。
+  if (admins.includes(row.email.toLowerCase()))
     row.role = "admin";
   c.set("account", row);
   c.header("Cache-Control", "no-store");
@@ -490,6 +489,30 @@ routes.patch("/admin/users/:id/ban", async (c) => {
   return c.json({ success: true });
 });
 
+// 审批准入：approved=true 置为 active；false 退回 pending。变更后清掉该用户会话，强制重新登录。
+routes.patch("/admin/users/:id/approve", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req.json<{ approved?: boolean }>();
+  if (typeof body.approved !== "boolean")
+    return failure("VALIDATION_ERROR", "approved must be boolean", 400);
+  if (id === c.get("account").id)
+    return failure("FORBIDDEN", "You cannot approve your own account", 403);
+  const target = await c.env.DB.prepare(
+    "SELECT id, role FROM auth_user WHERE id = ?",
+  )
+    .bind(id)
+    .first<{ id: string; role: string }>();
+  if (!target) return failure("NOT_FOUND", "User not found", 404);
+  const status = body.approved ? "active" : "pending";
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE auth_user SET status = ?, updated_at = ? WHERE id = ?",
+    ).bind(status, Date.now(), id),
+    c.env.DB.prepare("DELETE FROM auth_session WHERE user_id=?").bind(id),
+  ]);
+  return c.json({ success: true, status });
+});
+
 async function outboundHistory(env: Env, owner: string, cursor: string) {
   if (owner.length > 128 || cursor.length > 512)
     return failure("VALIDATION_ERROR", "Invalid filter", 400);
@@ -678,7 +701,7 @@ routes.get("/admin/users", async (c) => {
   const pagination = pageInfo(total, query.data.page, pageSize);
   const direction = query.data.sort === "oldest" ? "ASC" : "DESC";
   const result = await c.env.DB.prepare(
-    `SELECT id, name, email, image, role, banned, email_verified, created_at FROM auth_user ORDER BY created_at ${direction}, id ${direction} LIMIT ? OFFSET ?`,
+    `SELECT id, name, email, image, role, banned, status, email_verified, created_at FROM auth_user ORDER BY created_at ${direction}, id ${direction} LIMIT ? OFFSET ?`,
   )
     .bind(pageSize, (pagination.page - 1) * pageSize)
     .all<{
@@ -686,6 +709,7 @@ routes.get("/admin/users", async (c) => {
       name: string;
       email: string;
       role: string;
+      status: string;
       email_verified: number;
     }>();
   return c.json({
@@ -701,7 +725,7 @@ routes.get("/admin/users/:id", async (c) => {
   const cursor = c.req.query("cursor") ?? "";
   const results = await c.env.DB.batch<Record<string, unknown>>([
     c.env.DB.prepare(
-      "SELECT id, name, email, role, banned, email_verified, created_at FROM auth_user WHERE id = ?",
+      "SELECT id, name, email, role, banned, status, email_verified, created_at FROM auth_user WHERE id = ?",
     ).bind(id),
     c.env.DB.prepare(
       "SELECT id, name, start, enabled, created_at, expires_at FROM auth_apikey WHERE reference_id = ? ORDER BY created_at DESC LIMIT 100",

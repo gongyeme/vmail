@@ -24,6 +24,7 @@ const optional = [
   "SENDER_EMAIL",
   "VITE_UMAMI_SCRIPT",
   "VITE_UMAMI_WEBSITE_ID",
+  "ALLOWED_EMAILS",
 ];
 const numbers = {
   API_RATE_LIMIT_PER_MINUTE: 30,

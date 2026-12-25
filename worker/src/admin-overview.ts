@@ -48,7 +48,7 @@ export async function adminOverview(env: Env): Promise<AdminOverview> {
     ),
   ];
   const adminCondition =
-    "role='admin' OR (email_verified=1 AND lower(email) IN (SELECT value FROM json_each(?)))";
+    "role='admin' OR lower(email) IN (SELECT value FROM json_each(?))";
 
   // Each aggregate is bounded by a date window or a single inventory table. Do not fetch message bodies or credentials.
   const statements = [

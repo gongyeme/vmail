@@ -5,6 +5,7 @@ export const user = sqliteTable(
   {
     role: text("role").notNull().default("user"),
     banned: integer("banned", { mode: "boolean" }).notNull().default(false),
+    status: text("status").notNull().default("pending"),
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     email: text("email").notNull().unique(),

@@ -52,11 +52,12 @@ export interface MailboxAuthorizationResponse {
 export async function verifyTurnstile(
   domain: string,
   token?: string,
+  localPart?: string,
 ): Promise<MailboxAuthorizationResponse> {
   const response = await fetch(`${API_BASE_URL}/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + (Cookies.get("mailboxToken") ?? "") },
-    body: JSON.stringify(token ? { token, domain } : { domain }),
+    body: JSON.stringify({ token, domain, localPart: localPart || undefined }),
   });
   if (!response.ok) {
     const errorData = await response.json();
@@ -122,6 +123,59 @@ export async function refreshMailboxToken(
   }
   const data = (await response.json()) as { mailboxToken: string };
   return data.mailboxToken;
+}
+
+// ==================== 账号（better-auth 邮箱密码） ====================
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status?: string;
+}
+
+// 获取当前账号会话；401/403 视为未登录（未批准或已失效）。
+export async function getAccountSession(): Promise<{ user: SessionUser } | null> {
+  const res = await fetch(`${API_BASE_URL}/auth/get-session`, {
+    headers: { "Content-Type": "application/json" },
+  });
+  if (res.status === 401 || res.status === 403) return null;
+  if (!res.ok) throw new Error("Unable to load session");
+  const data = await res.json();
+  return data?.user ? data : null;
+}
+
+export async function signUpEmail(
+  email: string,
+  password: string,
+  name: string,
+): Promise<{ user: SessionUser }> {
+  const res = await fetch(`${API_BASE_URL}/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, name }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error?.message || "Sign up failed");
+  return data;
+}
+
+export async function signInEmail(
+  email: string,
+  password: string,
+): Promise<{ user: SessionUser }> {
+  const res = await fetch(`${API_BASE_URL}/auth/sign-in/email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error?.message || "Sign in failed");
+  return data;
+}
+
+export async function signOut(): Promise<void> {
+  await fetch(`${API_BASE_URL}/auth/sign-out`, { method: "POST" });
 }
 
 // 站点统计数据类型

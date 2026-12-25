@@ -280,7 +280,7 @@ describe("administrator reporting", () => {
     const result = await read();
     expect(result.users).toMatchObject({
       total: before.users.total + 3,
-      admins: before.users.admins + 1,
+      admins: before.users.admins + 2,
       banned: before.users.banned + 1,
       registeredToday: before.users.registeredToday + 1,
       registered7Days: before.users.registered7Days + 2,

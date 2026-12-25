@@ -11,7 +11,7 @@ import { hashToken } from './key-token';
 export { AccessLedger } from './access-ledger';
 import { cors } from 'hono/cors';
 // 导入数据库相关的模块
-import { deleteEmails, findEmailById, getEmailsByMessageTo, insertEmail, deleteExpiredEmails, insertApiKey, getSiteStats, incrementEmailsReceived, incrementApiKeysCreated, incrementAddressesCreated, incrementDailyAddressesCreated, incrementDailyEmailsReceived, incrementDailyApiKeysCreated, getMailboxMetaByAddress, incrementAndGetApiRateWindowCount } from './database/dao';
+import { deleteEmails, findEmailById, getEmailsByMessageTo, insertEmail, deleteExpiredEmails, deleteExpiredMailboxes, insertApiKey, getSiteStats, incrementEmailsReceived, incrementApiKeysCreated, incrementAddressesCreated, incrementDailyAddressesCreated, incrementDailyEmailsReceived, incrementDailyApiKeysCreated, getMailboxMetaByAddress, incrementAndGetApiRateWindowCount } from './database/dao';
 import { getD1DB } from './database/db';
 import { InsertEmail, insertEmailSchema } from './database/schema';
 import { nanoid } from 'nanoid/non-secure';
@@ -52,6 +52,7 @@ export interface Env extends Omit<CloudflareBindings, 'RESEND_API_KEY' | 'MAILCH
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   ADMIN_EMAILS?: string;
+  ALLOWED_EMAILS?: string;
   SEND_USER_DAILY_LIMIT?: string;
   SEND_GLOBAL_DAILY_LIMIT?: string;
 
@@ -62,7 +63,7 @@ export interface Env extends Omit<CloudflareBindings, 'RESEND_API_KEY' | 'MAILCH
 }
 
 // 初始化 Hono 应用
-type AppVariables = { parsedBody: any; mailbox: string; senderId: string; apiKey: { id: string; userId: string; rateLimit: number } };
+type AppVariables = { parsedBody: any; mailbox: string; senderId: string; accountId: string; apiKey: { id: string; userId: string; rateLimit: number } };
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 app.onError((error, c) => { console.error('Request failed', error.message); return failure('SERVICE_UNAVAILABLE', 'Service temporarily unavailable', 503); });
 app.use('/api/*', bodyLimit({ maxSize: 131072 }));
@@ -73,7 +74,7 @@ app.all('/api/auth/*', async c => {
   if (!authReady(c.env)) return failure('AUTH_UNAVAILABLE', 'Sign-in is not configured yet', 503);
   // Issuance goes through our session-checked wrapper; plugin HTTP endpoints cannot bypass it.
   const path = c.req.path.slice('/api/auth'.length);
-  if (!['/sign-in/social', '/get-session', '/sign-out', '/error'].includes(path) && !/^\/callback\/(github|google)$/.test(path)) return failure('NOT_FOUND', 'Not found', 404);
+  if (!['/sign-in/social', '/sign-up/email', '/sign-in/email', '/get-session', '/sign-out', '/error'].includes(path) && !/^\/callback\/(github|google)$/.test(path)) return failure('NOT_FOUND', 'Not found', 404);
   const budget = await reserveGlobal(c.env, c.req.header('CF-Connecting-IP') ?? 'auth');
   if (budget) return budget;
   return createAuth(c.env).handler(c.req.raw);
@@ -106,6 +107,13 @@ function parsePositiveLimit(value: string | undefined, fallback: number): number
 
 function getMailboxTokenTtlSeconds(): number {
   return 24 * 60 * 60;
+}
+
+// 邮箱存活：自最后活跃起 90 天未访问才删除（活跃则一直保留）。
+const MAILBOX_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+// 自定义前缀：小写字母/数字开头，可含 . _ -，1–32 字符。
+function isValidLocalPart(value: string): boolean {
+  return /^[a-z0-9][a-z0-9._-]{0,31}$/.test(value);
 }
 
 function isSiteUnlocked(request: Request, env: Env): boolean {
@@ -250,21 +258,35 @@ const mailboxAuth: import('hono').MiddlewareHandler<{ Bindings: Env; Variables: 
   if (!mailbox || !isAllowedMailboxAddress(mailbox, c.env.EMAIL_DOMAIN) || !await c.env.ACCESS.getByName('mailbox:' + mailbox).mailboxActive()) return failure('UNAUTHORIZED', 'Mailbox authorization is invalid or expired', 401);
   const state = await c.env.ACCESS.getByName('mailbox:' + mailbox).mailboxState();
   const owner = state.owner;
+  if (owner && (await c.env.ACCESS.getByName('user:' + owner).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
   if (state.accountOnly) {
     const session = authReady(c.env) ? await createAuth(c.env).api.getSession({ headers: c.req.raw.headers }) : null;
     if (!session || session.user.id !== owner) return failure('UNAUTHORIZED', 'Sign in to the account that owns this recovered mailbox', 401);
   }
-  if (owner && (await c.env.ACCESS.getByName('user:' + owner).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
   const decision = await c.env.ACCESS.getByName('mailbox:' + mailbox).consume([{ key: 'web-minute', max: 30, seconds: 60 }, { key: 'web-day', max: 3000, seconds: 86400 }]);
   if (!decision.allowed) return failure('QUOTA_EXCEEDED', 'Mailbox request limit reached', 429, decision.retryAfter);
   c.set('mailbox', mailbox);
   await next();
 };
 
+// 私有模式：必须持有已批准（active）的账号会话才能建箱/查信，匿名访问一律拒绝。
+const requireAccountSession: import('hono').MiddlewareHandler<{ Bindings: Env; Variables: AppVariables }> = async (c, next) => {
+  if (!authReady(c.env)) return failure('LOGIN_REQUIRED', 'Sign in to continue', 401);
+  const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
+  if (!session) return failure('UNAUTHORIZED', 'Sign in to continue', 401);
+  if ((await c.env.ACCESS.getByName('user:' + session.user.id).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
+  const row = await c.env.DB.prepare('SELECT status FROM auth_user WHERE id = ?')
+    .bind(session.user.id)
+    .first<{ status: string }>();
+  if (!row || row.status !== 'active') return failure('PENDING_APPROVAL', 'Account pending approval', 403);
+  c.set('accountId', session.user.id);
+  await next();
+};
+
 // feat: 新增一个专门用于人机验证的接口。
 // 前端应在生成邮箱地址前先调用此接口。
-api.post('/verify', turnstile, async (c) => {
-  const body = c.get('parsedBody') as { domain?: string };
+api.post('/verify', requireAccountSession, turnstile, async (c) => {
+  const body = c.get('parsedBody') as { domain?: string; localPart?: string };
   const domain = body?.domain?.trim().toLowerCase();
   if (!domain || !isAllowedMailboxAddress(`mailbox@${domain}`, c.env.EMAIL_DOMAIN)) {
     return c.json({
@@ -272,24 +294,29 @@ api.post('/verify', turnstile, async (c) => {
       message: 'Mailbox domain is not configured',
     }, 400);
   }
-  const mailbox = `${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}@${domain}`;
+  const rawLocal = (body?.localPart ?? '').trim().toLowerCase();
+  const localPart = isValidLocalPart(rawLocal)
+    ? rawLocal
+    : crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+  const mailbox = `${localPart}@${domain}`;
 
   if (!c.env.MAILBOX_TOKEN_SECRET) return failure('SERVICE_UNAVAILABLE', 'Mailbox authorization is not configured', 503);
+  // 自定义前缀若已被占用，返回冲突错误。
+  const existing = await c.env.DB.prepare('SELECT id FROM mailboxes WHERE address = ?')
+    .bind(mailbox)
+    .first();
+  if (existing) return failure('MAILBOX_TAKEN', 'This prefix is already in use', 409);
   const ip = c.req.header('CF-Connecting-IP') ?? 'local';
   const allowed = await c.env.ACCESS.getByName('web-ip:' + ip).consume([{ key: 'create', max: 20, seconds: 86400 }]);
   if (!allowed.allowed) return failure('QUOTA_EXCEEDED', 'Mailbox creation limit reached', 429, allowed.retryAfter);
-  // If signed in, attribute browser mailbox activity to the same account.
-  const account = authReady(c.env) ? await createAuth(c.env).api.getSession({ headers: c.req.raw.headers }) : null;
-  if (!account && getSessionCookie(c.req.raw)) return failure('UNAUTHORIZED', 'Session expired or revoked; sign in again', 401);
-  const owner = account?.user.id ?? '';
-  if (owner && (await c.env.ACCESS.getByName('user:' + owner).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
-  if (owner) {
-    const userLedger = c.env.ACCESS.getByName('user:' + owner);
-    const createQuota = await userLedger.consume([{ key: 'create-day', seconds: 86400, max: positive(c.env.MAILBOX_DAILY_LIMIT, 20) }]);
-    if (!createQuota.allowed || !await userLedger.reserveMailbox(mailbox, Date.now() + 86400_000, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Mailbox creation limit reached', 429);
-  }
-  await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + 86400_000, false, owner);
-  await getD1DB(c.env.DB).insert(mailboxes).values({ id: crypto.randomUUID(), address: mailbox, domain, apiKeyId: 'web', userId: owner || null, expiresAt: new Date(Date.now() + 86400_000), createdAt: new Date(), updatedAt: new Date() });
+  // 强制归属当前已批准账号（requireAccountSession 已校验会话）。
+  const owner = c.get('accountId');
+  if (await c.env.ACCESS.getByName('user:' + owner).accessState().banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
+  const userLedger = c.env.ACCESS.getByName('user:' + owner);
+  const createQuota = await userLedger.consume([{ key: 'create-day', seconds: 86400, max: positive(c.env.MAILBOX_DAILY_LIMIT, 20) }]);
+  if (!createQuota.allowed || !await userLedger.reserveMailbox(mailbox, Date.now() + MAILBOX_TTL_MS, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Mailbox creation limit reached', 429);
+  await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + MAILBOX_TTL_MS, false, owner);
+  await getD1DB(c.env.DB).insert(mailboxes).values({ id: crypto.randomUUID(), address: mailbox, domain, apiKeyId: 'web', userId: owner, expiresAt: new Date(Date.now() + MAILBOX_TTL_MS), createdAt: new Date(), updatedAt: new Date() });
   await recordMailboxUsage(c.env, owner, mailbox, 'mailboxes_created');
   const mailboxToken = await createMailboxToken(mailbox, c.env.MAILBOX_TOKEN_SECRET, Date.now(), getMailboxTokenTtlSeconds());
 
@@ -315,9 +342,9 @@ api.post('/mailbox-token/refresh', mailboxAuth, async (c) => {
   }
 
   const owner = await c.env.ACCESS.getByName('mailbox:' + mailbox).mailboxOwner();
-  if (owner && !await c.env.ACCESS.getByName('user:' + owner).reserveMailbox(mailbox, Date.now() + 86400_000, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Active mailbox limit reached', 429);
-  if (!await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + 86400_000, true)) return failure('RECOVERY_BUSY', 'Mailbox is expired or recovery is in progress', 409);
-  await getD1DB(c.env.DB).update(mailboxes).set({ expiresAt: new Date(Date.now() + 86400_000) }).where(eq(mailboxes.address, mailbox));
+  if (owner && !await c.env.ACCESS.getByName('user:' + owner).reserveMailbox(mailbox, Date.now() + MAILBOX_TTL_MS, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Active mailbox limit reached', 429);
+  if (!await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + MAILBOX_TTL_MS, true)) return failure('RECOVERY_BUSY', 'Mailbox is expired or recovery is in progress', 409);
+  await getD1DB(c.env.DB).update(mailboxes).set({ expiresAt: new Date(Date.now() + MAILBOX_TTL_MS) }).where(eq(mailboxes.address, mailbox));
   return c.json({
     mailboxToken: await createMailboxToken(
       mailbox,
@@ -691,6 +718,7 @@ export default {
       // 修复：将清理时间从1小时修改为24小时（1天）
       const oneDayAgo = new Date(Date.now() - 1000 * 60 * 60 * 24);
       await deleteExpiredEmails(db, oneDayAgo);
+      await deleteExpiredMailboxes(db);
       console.log(`已清理 ${oneDayAgo.toISOString()} 之前的过期邮件`); // 添加日志
   },
 };

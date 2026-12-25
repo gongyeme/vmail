@@ -61,8 +61,9 @@ import { StaticPageShell } from "./pages/StaticPageShell.tsx";
 import { FeatureLanding } from "./pages/FeatureLanding.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
 import { ConfigContext, AppConfig } from "./hooks/useConfig.ts";
-import { getUnlockStatus, unlockSite } from "./services/api.ts";
+import { getUnlockStatus, unlockSite, getAccountSession } from "./services/api.ts";
 import { SiteUnlock } from "./components/SiteUnlock.tsx";
+import { AuthPage } from "./components/AuthPage.tsx";
 import { Layout } from "./Layout.tsx";
 import { FEATURE_LANDINGS, SEO_LOCALES } from "../../shared/seo";
 import { useSeoHead } from "./hooks/useSeoHead.ts";
@@ -96,6 +97,9 @@ function App() {
   );
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [isUnlocking, setIsUnlocking] = useState(false);
+  // 账号会话：loading / authed / anon。私有站点必须登录后才能进入。
+  const [sessionState, setSessionState] = useState<"loading" | "authed" | "anon">("loading");
+  const [sessionVersion, setSessionVersion] = useState(0);
 
   useEffect(() => {
     if (config) {
@@ -125,6 +129,13 @@ function App() {
         setIsUnlocked(false);
       });
   }, [config]);
+
+  useEffect(() => {
+    if (!config) return;
+    getAccountSession()
+      .then((session) => setSessionState(session ? "authed" : "anon"))
+      .catch(() => setSessionState("anon"));
+  }, [config, sessionVersion]);
 
   const handleUnlock = async (password: string) => {
     setIsUnlocking(true);
@@ -177,6 +188,17 @@ function App() {
         error={unlockError}
       />
     );
+  }
+
+  if (sessionState === "loading") {
+    return (
+      <div className="bg-[#eef0fb] text-[#475569] w-screen h-screen flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
+  if (sessionState === "anon") {
+    return <AuthPage onSuccess={() => setSessionVersion((v) => v + 1)} />;
   }
 
   return (

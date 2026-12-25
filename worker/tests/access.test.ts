@@ -38,7 +38,7 @@ async function seedUser(role = "user") {
     token = crypto.randomUUID(),
     now = Date.now();
   await bindings.DB.prepare(
-    "INSERT INTO auth_user (role,id,name,email,email_verified,image,created_at,updated_at) VALUES (?, ?, ?, ?, 1, NULL, ?, ?)",
+    "INSERT INTO auth_user (role,id,name,email,email_verified,image,status,created_at,updated_at) VALUES (?, ?, ?, ?, 1, NULL, 'active', ?, ?)",
   )
     .bind(role, id, "Test User", id + "@example.com", now, now)
     .run();
@@ -758,13 +758,15 @@ describe("cost and authorization boundaries", () => {
     ).toBe(401);
   });
   it("creates a browser mailbox with proof, protects cross-mailbox reads, and restores it", async () => {
+    const owner = await seedUser();
     const res = await request("/api/verify", {
       method: "POST",
+      headers: { Cookie: owner.cookie },
       body: '{"domain":"example.test"}',
     });
     expect(res.status, await res.clone().text()).toBe(200);
     const data = await res.json<{ mailbox: string; mailboxToken: string }>();
-    const headers = { Authorization: "Bearer " + data.mailboxToken };
+    const headers = { Authorization: "Bearer " + data.mailboxToken, Cookie: owner.cookie };
     expect(
       (
         await request("/api/emails", {

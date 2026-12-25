@@ -3,38 +3,74 @@ import { betterAuth } from "better-auth";
 import { apiKey } from "@better-auth/api-key";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { drizzle } from "drizzle-orm/d1";
+import { eq } from "drizzle-orm";
 import * as schema from "./auth-schema";
 import type { Env } from "./index";
 import { generateUserKey, hashToken } from "./key-token";
+import { getD1DB } from "./database/db";
+
+// 放宽判定：邮箱密码登录只需站点密钥与对外地址；社交 OAuth 与 API Key 密钥均为可选。
 export function authReady(env: Env) {
-  return Boolean(
-    env.BETTER_AUTH_SECRET &&
-      env.API_KEY_SECRET &&
-      env.BETTER_AUTH_URL &&
-      env.GITHUB_CLIENT_ID &&
-      env.GITHUB_CLIENT_SECRET &&
-      env.GOOGLE_CLIENT_ID &&
-      env.GOOGLE_CLIENT_SECRET,
+  return Boolean(env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL);
+}
+
+// 解析逗号分隔邮箱列表，小写去空白。
+function parseEmailList(raw: string | undefined): Set<string> {
+  return new Set(
+    (raw ?? "")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
   );
 }
+
 export function createAuth(env: Env, creatingFor?: string) {
+  const adminEmails = parseEmailList(env.ADMIN_EMAILS);
+  const allowedEmails = parseEmailList(env.ALLOWED_EMAILS);
   return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(drizzle(env.DB), { provider: "sqlite", schema }),
+    // 邮箱 + 密码注册登录；不强制邮箱验证（自用场景，无需邮件链路）。
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: false,
+      // 注册后不自动签发会话：待批准账号在登录时再校验状态，避免注册接口被会话钩子拦下。
+      autoSignIn: false,
+    },
     databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const email = (user.email ?? "").toLowerCase();
+            // 管理员邮箱：直接授予 admin 且已批准；白名单普通邮箱：已批准；其余 pending 待审批。
+            if (adminEmails.has(email)) {
+              return { data: { status: "active", role: "admin" } };
+            }
+            const status = allowedEmails.has(email) ? "active" : "pending";
+            return { data: { status } };
+          },
+        },
+      },
       session: {
         create: {
           before: async (session) => {
-            if (
-              (
-                await env.ACCESS.getByName(
-                  "user:" + session.userId,
-                ).accessState()
-              ).banned
-            )
-              throw new APIError("FORBIDDEN", { message: "Account is banned" });
+            const access = (
+              await env.ACCESS.getByName("user:" + session.userId).accessState()
+            ).banned;
+            if (access) throw new APIError("FORBIDDEN", { message: "Account is banned" });
+            const db = getD1DB(env.DB);
+            const row = await db
+              .select({ status: schema.user.status })
+              .from(schema.user)
+              .where(eq(schema.user.id, session.userId))
+              .get();
+            if (row && row.status !== "active") {
+              throw new APIError("FORBIDDEN", {
+                message: "Account is pending approval",
+              });
+            }
           },
         },
       },
@@ -52,6 +88,7 @@ export function createAuth(env: Env, creatingFor?: string) {
     user: {
       additionalFields: {
         role: { type: "string", defaultValue: "user", input: false },
+        status: { type: "string", defaultValue: "pending", input: false },
       },
     },
     session: { cookieCache: { enabled: true, maxAge: 120 } },

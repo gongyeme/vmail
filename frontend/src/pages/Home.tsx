@@ -50,8 +50,13 @@ import { SEO_LOCALES, type SeoLocaleConfig } from "../../../shared/seo";
 
 export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) {
   const config = useConfig();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const zh = i18n.language.startsWith("zh");
+  const zhPlaceholder = zh ? "自定义前缀（留空随机）" : "Custom prefix (random if empty)";
+  const zhHint = zh
+    ? "小写字母/数字开头，可含 . _ -，1–32 字符；留空则自动生成。"
+    : "Starts with a-z/0-9, may contain . _ -, 1-32 chars; leave empty for a random one.";
 
   // 状态管理
   const [address, setAddress] = useState<string | undefined>(() =>
@@ -79,6 +84,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
   const [selectedDomain, setSelectedDomain] = useState<string>(
     config.emailDomain[0],
   ); // feat: 新增状态，用于存储当前选中的域名
+  const [localPart, setLocalPart] = useState<string>(""); // 自定义邮箱前缀（可留空走随机）
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
 
@@ -249,11 +255,12 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       const authorization = await verifyTurnstile(
         selectedDomain,
         requireTurnstile ? turnstileToken : undefined,
+        localPart.trim(),
       );
       const mailbox = authorization.mailbox;
       // feat: 计算并存储过期时间戳 (当前时间 + 24小时)
       const now = Date.now();
-      const expires = now + 24 * 60 * 60 * 1000;
+      const expires = now + 90 * 24 * 60 * 60 * 1000;
       Cookies.set("userMailbox", mailbox, { expires: 1 }); // cookie 有效期1天
       Cookies.set("emailExpiry", expires.toString(), { expires: 1 }); // 存储过期时间戳
       if (authorization.mailboxToken) {
@@ -308,9 +315,9 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     }
 
     // feat: 计算新的过期时间戳 (当前时间 + 24小时)
-    const newExpiry = Date.now() + 24 * 60 * 60 * 1000;
+    const newExpiry = Date.now() + 90 * 24 * 60 * 60 * 1000;
     // 计算新的 Cookie 过期时间（相对于当前时间1天）
-    const cookieExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const cookieExpires = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
 
     Cookies.set("emailExpiry", newExpiry.toString(), {
       expires: cookieExpires,
@@ -353,7 +360,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       const data = await loginByPassword(password);
       // feat: 登录成功后也设置过期时间戳
       const now = Date.now();
-      const expires = now + 24 * 60 * 60 * 1000;
+      const expires = now + 90 * 24 * 60 * 60 * 1000;
       Cookies.set("userMailbox", data.address, { expires: 1 });
       Cookies.set("emailExpiry", expires.toString(), { expires: 1 });
       if (data.mailboxToken) {
@@ -591,6 +598,20 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="mb-4">
+              <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Prefix")}</div>
+              <input
+                type="text"
+                value={localPart}
+                onChange={(e) => setLocalPart(e.target.value)}
+                placeholder={zhPlaceholder}
+                maxLength={32}
+                className="w-full p-2.5 rounded-xl bg-slate-50 text-[#1f1b3a] border border-cyan-100 outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                {zhHint}
+              </p>
             </div>
             {config.turnstileEnabled && (
               <div className="text-sm relative mb-4">

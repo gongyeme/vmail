@@ -15,6 +15,7 @@ type User = {
   email: string;
   role: string;
   banned: number;
+  status: string;
   created_at: number;
 };
 type UserList = {
@@ -156,6 +157,25 @@ export function Admin() {
       setRoleBusy(false);
     }
   };
+  const approve = async (approved: boolean) => {
+    if (!details.data) return;
+    setRoleBusy(true);
+    setRoleError("");
+    try {
+      await accountRequest(
+        "/admin/users/" + encodeURIComponent(selected) + "/approve",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ approved }),
+        },
+      );
+      await client.invalidateQueries({ queryKey: ["admin"] });
+    } catch (e) {
+      setRoleError(e instanceof Error ? e.message : "Approval failed");
+    } finally {
+      setRoleBusy(false);
+    }
+  };
   const totals = details.data?.usage.reduce(
     (sum, row) => ({
       calls: sum.calls + row.api_calls,
@@ -276,16 +296,25 @@ export function Admin() {
                           <td>
                             <span
                               className={
-                                "status-badge " + (user.banned ? "expired" : "")
+                                "status-badge " +
+                                (user.banned
+                                  ? "expired"
+                                  : user.status === "pending"
+                                    ? "warning"
+                                    : "active")
                               }
                             >
                               {user.banned
                                 ? zh
                                   ? "已封禁"
                                   : "Banned"
-                                : zh
-                                  ? "正常"
-                                  : "Active"}
+                                : user.status === "pending"
+                                  ? zh
+                                    ? "待批准"
+                                    : "Pending"
+                                  : zh
+                                    ? "正常"
+                                    : "Active"}
                             </span>
                           </td>
                           <td>
@@ -363,6 +392,21 @@ export function Admin() {
                           : zh
                             ? "设为管理员"
                             : "Make administrator"}
+                      </button>
+                    )}
+                    {details.data.user?.id !== account.id && (
+                      <button
+                        disabled={roleBusy}
+                        onClick={() => void approve(details.data.user?.status !== "active")}
+                        className="mb-5 ml-3 rounded-lg border border-cyan-600 px-4 py-2 text-sm text-cyan-300 hover:border-cyan-400 disabled:opacity-40"
+                      >
+                        {details.data.user?.status === "active"
+                          ? zh
+                            ? "撤销批准"
+                            : "Revoke access"
+                          : zh
+                            ? "批准通过"
+                            : "Approve"}
                       </button>
                     )}
                     <div className="mb-5 space-y-3">

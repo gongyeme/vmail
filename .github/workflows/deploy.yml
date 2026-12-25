@@ -101,6 +101,7 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
           API_DAILY_LIMIT: ${{ secrets.API_DAILY_LIMIT }}
           MAILBOX_DAILY_LIMIT: ${{ secrets.MAILBOX_DAILY_LIMIT }}
           MAX_ACTIVE_MAILBOXES: ${{ secrets.MAX_ACTIVE_MAILBOXES }}

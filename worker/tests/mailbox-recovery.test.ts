@@ -18,7 +18,7 @@ async function user(role = "user") {
     token = crypto.randomUUID(),
     now = Date.now();
   await bindings.DB.prepare(
-    "INSERT INTO auth_user (id,name,email,email_verified,role,created_at,updated_at) VALUES (?,? ,?,1,?,?,?)",
+    "INSERT INTO auth_user (id,name,email,email_verified,role,status,created_at,updated_at) VALUES (?,? ,?,1,?,'active',?,?)",
   )
     .bind(id, "Recovery test", id + "@example.com", role, now, now)
     .run();
