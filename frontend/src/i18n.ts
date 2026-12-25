@@ -2,13 +2,8 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import Backend from "i18next-http-backend";
-import { getLocaleByPath } from "../../shared/seo";
 
-const initialLocale =
-  typeof window !== "undefined"
-    ? getLocaleByPath(window.location.pathname)
-    : undefined;
-
+// 私有部署：界面只保留简体中文，不做多语言切换。
 // 这是一个 i18next 的配置文件
 i18n
   // 使用 i18next-http-backend 插件，它允许从服务器或公共文件夹加载翻译文件
@@ -21,30 +16,16 @@ i18n
   .init({
     // 调试模式，将在控制台输出 i18n 相关信息
     debug: false,
-    lng: initialLocale?.i18nCode,
+    lng: "zh",
     // 如果检测到的语言不受支持，则回退到该语言
-    fallbackLng: "en",
+    fallbackLng: "zh",
     // fix: 显式指定要加载的命名空间为 'common'
     // 修复 i18next 默认请求 translation.json 的问题
     ns: ["common"],
     // 默认的命名空间
     defaultNS: "common",
     // 支持的语言列表
-    supportedLngs: [
-      "en",
-      "zh",
-      "fr",
-      "ja",
-      "es",
-      "hi",
-      "de",
-      "ko",
-      "zh-TW",
-      "it",
-      "pt",
-      "tr",
-      "ru",
-    ],
+    supportedLngs: ["zh"],
     // React 已经处理了转义，所以这里不需要
     interpolation: {
       escapeValue: false,

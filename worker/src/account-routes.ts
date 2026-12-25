@@ -104,6 +104,27 @@ routes.post("/debug/purge-mailbox", async (c) => {
   return c.json({ success: true });
 });
 
+// 管理员：批量删除指定邮箱及其邮件（后台邮箱管理）
+routes.post("/admin/mailboxes/delete", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const body = await c.req.json<{ addresses?: string[] }>();
+  const addresses = [
+    ...new Set(
+      (body.addresses ?? [])
+        .map((a) => String(a).trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  if (addresses.length === 0) return failure("VALIDATION_ERROR", "addresses required", 400);
+  if (addresses.length > 200) return failure("VALIDATION_ERROR", "Too many addresses", 400);
+  const stmts = addresses.flatMap((addr) => [
+    c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(addr),
+    c.env.DB.prepare("DELETE FROM mailboxes WHERE address=?").bind(addr),
+  ]);
+  await c.env.DB.batch(stmts);
+  return c.json({ success: true, deleted: addresses.length });
+});
+
 // 临时诊断：仅管理员删除指定用户及其名下邮箱、会话、凭证（清理测试数据）
 routes.post("/debug/purge-user", async (c) => {
   if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);

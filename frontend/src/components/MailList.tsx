@@ -103,8 +103,11 @@ export function MailList({
     if (!isAddressCreated) {
       return (
         <div className="mail-empty-state w-full items-center flex-col justify-center flex">
-          <Loader />
-          <p className="text-zinc-400 mt-6">{t("Please create a temporary email address first")}</p>
+          <div className="empty-mailbox-icon">
+            <WaitingEmail />
+          </div>
+          <p className="empty-mailbox-title">还没有邮箱</p>
+          <p className="empty-mailbox-sub">点击上方「新邮箱」按钮创建一个临时邮箱。</p>
         </div>
       );
     }

@@ -6,7 +6,7 @@ import { getSessionCookie } from 'better-auth/cookies';
 import { authReady, createAuth } from './auth';
 import accountRoutes from './account-routes';
 import { edgeGuard, reserveGlobal, failure, globalBudget } from './guard';
-import { positive, GLOBAL_SHARDS, DEFAULT_MAX_ACTIVE_MAILBOXES } from './limits';
+import { positive, GLOBAL_SHARDS, DEFAULT_MAX_ACTIVE_MAILBOXES, PUBLIC_MAILBOX_TTL_MS, ACCOUNT_MAILBOX_TTL_MS } from './limits';
 import { hashToken } from './key-token';
 export { AccessLedger } from './access-ledger';
 import { cors } from 'hono/cors';
@@ -110,8 +110,10 @@ function getMailboxTokenTtlSeconds(): number {
   return 24 * 60 * 60;
 }
 
-// 邮箱存活：自最后活跃起 90 天未访问才删除（活跃则一直保留）。
-const MAILBOX_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+// 邮箱存活：已设密码的账号自留箱 30 天，未设密码的公共临时箱 48 小时。
+function mailboxTtlMs(hasPassword: boolean): number {
+  return hasPassword ? ACCOUNT_MAILBOX_TTL_MS : PUBLIC_MAILBOX_TTL_MS;
+}
 // 自定义前缀：小写字母/数字开头，可含 . _ -，1–32 字符。
 function isValidLocalPart(value: string): boolean {
   return /^[a-z0-9][a-z0-9._-]{0,31}$/.test(value);
@@ -318,9 +320,10 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
   if (await c.env.ACCESS.getByName('user:' + owner).accessState().banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
   const userLedger = c.env.ACCESS.getByName('user:' + owner);
   const createQuota = await userLedger.consume([{ key: 'create-day', seconds: 86400, max: positive(c.env.MAILBOX_DAILY_LIMIT, 20) }]);
-  if (!createQuota.allowed || !await userLedger.reserveMailbox(mailbox, Date.now() + MAILBOX_TTL_MS, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Mailbox creation limit reached', 429);
-  await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + MAILBOX_TTL_MS, false, owner);
-  await getD1DB(c.env.DB).insert(mailboxes).values({ id: crypto.randomUUID(), address: mailbox, domain, apiKeyId: 'web', userId: owner, passwordHash, expiresAt: new Date(Date.now() + MAILBOX_TTL_MS), createdAt: new Date(), updatedAt: new Date() });
+  const ttlMs = mailboxTtlMs(Boolean(passwordHash));
+  if (!createQuota.allowed || !await userLedger.reserveMailbox(mailbox, Date.now() + ttlMs, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Mailbox creation limit reached', 429);
+  await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + ttlMs, false, owner);
+  await getD1DB(c.env.DB).insert(mailboxes).values({ id: crypto.randomUUID(), address: mailbox, domain, apiKeyId: 'web', userId: owner, passwordHash, expiresAt: new Date(Date.now() + ttlMs), createdAt: new Date(), updatedAt: new Date() });
   await recordMailboxUsage(c.env, owner, mailbox, 'mailboxes_created');
   const mailboxToken = await createMailboxToken(mailbox, c.env.MAILBOX_TOKEN_SECRET, Date.now(), getMailboxTokenTtlSeconds());
 
@@ -329,6 +332,7 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
     bypassed: !isTurnstileEnabled(c.env),
     mailbox,
     mailboxToken,
+    expiresAt: Date.now() + ttlMs,
   });
 });
 
@@ -346,9 +350,11 @@ api.post('/mailbox-token/refresh', mailboxAuth, async (c) => {
   }
 
   const owner = await c.env.ACCESS.getByName('mailbox:' + mailbox).mailboxOwner();
-  if (owner && !await c.env.ACCESS.getByName('user:' + owner).reserveMailbox(mailbox, Date.now() + MAILBOX_TTL_MS, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Active mailbox limit reached', 429);
-  if (!await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + MAILBOX_TTL_MS, true)) return failure('RECOVERY_BUSY', 'Mailbox is expired or recovery is in progress', 409);
-  await getD1DB(c.env.DB).update(mailboxes).set({ expiresAt: new Date(Date.now() + MAILBOX_TTL_MS) }).where(eq(mailboxes.address, mailbox));
+  const existing = await getD1DB(c.env.DB).select({ passwordHash: mailboxes.passwordHash }).from(mailboxes).where(eq(mailboxes.address, mailbox)).limit(1);
+  const ttlMs = mailboxTtlMs(Boolean(existing[0]?.passwordHash));
+  if (owner && !await c.env.ACCESS.getByName('user:' + owner).reserveMailbox(mailbox, Date.now() + ttlMs, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Active mailbox limit reached', 429);
+  if (!await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + ttlMs, true)) return failure('RECOVERY_BUSY', 'Mailbox is expired or recovery is in progress', 409);
+  await getD1DB(c.env.DB).update(mailboxes).set({ expiresAt: new Date(Date.now() + ttlMs) }).where(eq(mailboxes.address, mailbox));
   return c.json({
     mailboxToken: await createMailboxToken(
       mailbox,
@@ -356,6 +362,7 @@ api.post('/mailbox-token/refresh', mailboxAuth, async (c) => {
       Date.now(),
       getMailboxTokenTtlSeconds(),
     ),
+    expiresAt: Date.now() + ttlMs,
   });
 });
 
@@ -487,7 +494,7 @@ api.post('/login', async c => {
   if (body.address) {
     const addr = body.address.trim().toLowerCase();
     if (!isAllowedMailboxAddress(addr, c.env.EMAIL_DOMAIN) || !body.password) return failure('UNAUTHORIZED', 'Invalid mailbox address or password', 401);
-    const rows = await getD1DB(c.env.DB).select({ id: mailboxes.id, passwordHash: mailboxes.passwordHash, userId: mailboxes.userId }).from(mailboxes).where(eq(mailboxes.address, addr)).limit(1);
+    const rows = await getD1DB(c.env.DB).select({ id: mailboxes.id, passwordHash: mailboxes.passwordHash, userId: mailboxes.userId, expiresAt: mailboxes.expiresAt }).from(mailboxes).where(eq(mailboxes.address, addr)).limit(1);
     const box = rows[0];
     if (!box || !box.passwordHash || !(await verifyMailboxPassword(body.password, box.passwordHash))) return failure('UNAUTHORIZED', 'Invalid mailbox address or password', 401);
     if (!await c.env.ACCESS.getByName('mailbox:' + addr).mailboxActive()) return failure('UNAUTHORIZED', 'Mailbox expired, please reactivate it', 401);
@@ -496,7 +503,7 @@ api.post('/login', async c => {
     if (owner && (await c.env.ACCESS.getByName('user:' + owner).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
     if (!c.env.MAILBOX_TOKEN_SECRET) return failure('SERVICE_UNAVAILABLE', 'Mailbox authorization is not configured', 503);
     const newToken = await createMailboxToken(addr, c.env.MAILBOX_TOKEN_SECRET, Date.now(), getMailboxTokenTtlSeconds());
-    return c.json({ address: addr, mailboxToken: newToken });
+    return c.json({ address: addr, mailboxToken: newToken, expiresAt: box.expiresAt ? box.expiresAt.getTime() : undefined });
   }
 
   // 分支二：旧签名凭证（保留，accountOnly 邮箱仍要求归属会话）

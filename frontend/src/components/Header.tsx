@@ -1,38 +1,21 @@
 import { AccountButton } from "./Account";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRef } from "react";
 import { Icon } from "../dashboard/Icon";
-import {
-  FEATURE_LANDINGS,
-  SEO_LOCALES,
-  getLocaleByI18nCode,
-  getLocaleByPath,
-} from "../../../shared/seo";
+import { FEATURE_LANDINGS } from "../../../shared/seo";
 import "./header.css";
 
 export function Header() {
   const { t, i18n } = useTranslation(),
     zh = i18n.language.startsWith("zh"),
-    navigate = useNavigate(),
-    { pathname } = useLocation(),
     resourcesRef = useRef<HTMLDetailsElement>(null);
 
-  const activeRouteLocale = getLocaleByPath(pathname);
-  const currentLocale = activeRouteLocale ?? getLocaleByI18nCode(i18n.language);
-  const homePath = activeRouteLocale?.path ?? currentLocale.path;
+  const homePath = "/";
 
   const closeResources = () => {
     if (resourcesRef.current) {
       resourcesRef.current.open = false;
-    }
-  };
-
-  const handleLanguageChange = (nextCode: string) => {
-    const target = getLocaleByI18nCode(nextCode);
-    void i18n.changeLanguage(target.i18nCode);
-    if (activeRouteLocale) {
-      navigate(target.path);
     }
   };
 
@@ -102,17 +85,6 @@ export function Header() {
           </details>
         </nav>
         <div className="public-actions">
-          <select
-            aria-label={zh ? "选择语言" : "Language"}
-            value={currentLocale.i18nCode}
-            onChange={(e) => handleLanguageChange(e.target.value)}
-          >
-            {SEO_LOCALES.map((locale) => (
-              <option value={locale.i18nCode} key={locale.i18nCode}>
-                {locale.nativeName}
-              </option>
-            ))}
-          </select>
           <AccountButton />
           <a
             className="public-github-star"

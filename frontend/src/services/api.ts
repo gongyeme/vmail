@@ -47,6 +47,7 @@ export interface MailboxAuthorizationResponse {
   bypassed?: boolean;
   mailbox: string;
   mailboxToken?: string;
+  expiresAt?: number;
 }
 
 export async function verifyTurnstile(
@@ -103,6 +104,7 @@ export async function loginByPassword(
 ): Promise<{
   address: string;
   mailboxToken?: string;
+  expiresAt?: number;
 }> {
   const response = await fetch(`${API_BASE_URL}/login`, {
     method: "POST",
@@ -118,7 +120,7 @@ export async function loginByPassword(
 
 export async function refreshMailboxToken(
   mailboxToken: string,
-): Promise<string> {
+): Promise<{ mailboxToken: string; expiresAt?: number }> {
   const response = await fetch(`${API_BASE_URL}/mailbox-token/refresh`, {
     method: "POST",
     headers: { Authorization: `Bearer ${mailboxToken}` },
@@ -129,8 +131,7 @@ export async function refreshMailboxToken(
       errorData.message || "Failed to refresh mailbox authorization",
     );
   }
-  const data = (await response.json()) as { mailboxToken: string };
-  return data.mailboxToken;
+  return (await response.json()) as { mailboxToken: string; expiresAt?: number };
 }
 
 // ==================== 账号（better-auth 邮箱密码） ====================

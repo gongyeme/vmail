@@ -78,7 +78,6 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
   const [mailboxPassword, setMailboxPassword] = useState<string>(""); // 自设邮箱密码（可留空）
   const [showCreateModal, setShowCreateModal] = useState(false); // 新建邮箱弹窗
   const [creating, setCreating] = useState(false); // 建箱请求中
-  const [autoCreated, setAutoCreated] = useState(false); // 进入页面后是否已自动分配过临时箱
   const [mailboxHasPassword, setMailboxHasPassword] = useState(false); // 当前箱是否设过密码
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
@@ -255,9 +254,9 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
         mailboxPassword || undefined,
       );
       const mailbox = authorization.mailbox;
-      // feat: 计算并存储过期时间戳 (当前时间 + 24小时)
+      // 过期时间以后端返回为准（公共临时箱 48 小时，自留箱 30 天）
       const now = Date.now();
-      const expires = now + 90 * 24 * 60 * 60 * 1000;
+      const expires = authorization.expiresAt ?? now + 48 * 60 * 60 * 1000;
       Cookies.set("userMailbox", mailbox, { expires: 1 }); // cookie 有效期1天
       Cookies.set("emailExpiry", expires.toString(), { expires: 1 }); // 存储过期时间戳
       if (authorization.mailboxToken) {
@@ -298,14 +297,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     }
   };
 
-  // 进入页面后若无邮箱，自动分配一个 7 位随机临时箱（有人机验证时不自动建）
-  useEffect(() => {
-    if (address || autoCreated || !config) return;
-    if (config.turnstileEnabled) return;
-    setAutoCreated(true);
-    void handleCreateAddress();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [address, autoCreated, config]);
+  // 进页面不自动建箱，由用户点「新邮箱」按钮触发创建。
 
   // 停止使用当前邮箱地址
   const handleStopAddress = () => {
@@ -331,27 +323,24 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
 
   // 修改：将延长邮箱有效期改为重置邮箱有效期
   const handleResetExpiry = useCallback(async () => {
+    let refreshedExpiry: number | undefined;
     if (mailboxToken) {
       try {
-        const refreshedToken = await refreshMailboxToken(mailboxToken);
-        Cookies.set("mailboxToken", refreshedToken, { expires: 1 });
-        setMailboxToken(refreshedToken);
+        const refreshed = await refreshMailboxToken(mailboxToken);
+        Cookies.set("mailboxToken", refreshed.mailboxToken, { expires: 1 });
+        setMailboxToken(refreshed.mailboxToken);
+        refreshedExpiry = refreshed.expiresAt;
       } catch {
         toast.error(t("SEND_UNAUTHORIZED"));
         return;
       }
     }
 
-    // feat: 计算新的过期时间戳 (当前时间 + 24小时)
-    const newExpiry = Date.now() + 90 * 24 * 60 * 60 * 1000;
-    // 计算新的 Cookie 过期时间（相对于当前时间1天）
-    const cookieExpires = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-
-    Cookies.set("emailExpiry", newExpiry.toString(), {
-      expires: cookieExpires,
-    }); // 更新 Cookie，有效期设为从现在起1天
+    // 过期时间以后端返回为准（公共临时箱 48 小时，自留箱 30 天）
+    const newExpiry = refreshedExpiry ?? Date.now() + 48 * 60 * 60 * 1000;
+    Cookies.set("emailExpiry", newExpiry.toString(), { expires: 1 });
     setExpiryTimestamp(newExpiry); // 更新状态
-    toast.success(t("Validity reset successfully")); // 修改：显示重置成功提示
+    toast.success(t("Validity reset successfully"));
   }, [mailboxToken, t]);
 
   // 删除邮件的 useMutation hook
@@ -388,7 +377,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       const data = await loginByPassword(address, password);
       // feat: 登录成功后也设置过期时间戳
       const now = Date.now();
-      const expires = now + 90 * 24 * 60 * 60 * 1000;
+      const expires = data.expiresAt ?? now + 30 * 24 * 60 * 60 * 1000;
       Cookies.set("userMailbox", data.address, { expires: 1 });
       Cookies.set("emailExpiry", expires.toString(), { expires: 1 });
       if (data.mailboxToken) {

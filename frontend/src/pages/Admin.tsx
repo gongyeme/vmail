@@ -53,6 +53,7 @@ export function Admin() {
     zh = i18n.language.startsWith("zh");
   const [login, setLogin] = useState(false),
     [mailCursor, setMailCursor] = useState("");
+  const [selectedBoxes, setSelectedBoxes] = useState<string[]>([]);
   const { id: selected = "" } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = Number(searchParams.get("page") ?? 1);
@@ -102,6 +103,7 @@ export function Admin() {
       { replace: true },
     );
   }, [selected, users.data, users.isPlaceholderData, page, setSearchParams]);
+  useEffect(() => setSelectedBoxes([]), [selected]);
   const details = useQuery({
     queryKey: ["admin", "user", selected, mailCursor],
     enabled: account?.role === "admin" && !!selected,
@@ -172,6 +174,23 @@ export function Admin() {
       await client.invalidateQueries({ queryKey: ["admin"] });
     } catch (e) {
       setRoleError(e instanceof Error ? e.message : "Approval failed");
+    } finally {
+      setRoleBusy(false);
+    }
+  };
+  const deleteBoxes = async (addresses: string[]) => {
+    if (addresses.length === 0) return;
+    setRoleBusy(true);
+    setRoleError("");
+    try {
+      await accountRequest("/admin/mailboxes/delete", {
+        method: "POST",
+        body: JSON.stringify({ addresses }),
+      });
+      setSelectedBoxes([]);
+      await client.invalidateQueries({ queryKey: ["admin"] });
+    } catch (e) {
+      setRoleError(e instanceof Error ? e.message : "Delete mailboxes failed");
     } finally {
       setRoleBusy(false);
     }
@@ -550,25 +569,71 @@ export function Admin() {
                       userId={selected}
                       email={details.data.user.email}
                     />
+                    <div className="mb-3 flex items-center gap-3">
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={
+                            details.data.mailboxes.length > 0 &&
+                            selectedBoxes.length === details.data.mailboxes.length
+                          }
+                          onChange={() =>
+                            setSelectedBoxes(
+                              selectedBoxes.length ===
+                                details.data.mailboxes.length
+                                ? []
+                                : details.data.mailboxes.map((b) => b.address),
+                            )
+                          }
+                        />
+                        全选
+                      </label>
+                      <button
+                        disabled={selectedBoxes.length === 0 || roleBusy}
+                        onClick={() => void deleteBoxes(selectedBoxes)}
+                        className="rounded-lg border border-red-800 px-3 py-1.5 text-sm text-red-300 disabled:opacity-40"
+                      >
+                        删除选中（{selectedBoxes.length}）
+                      </button>
+                    </div>
                     <div className="space-y-2">
-                      {details.data.mailboxes.map((box) => (
-                        <div
-                          key={box.id}
-                          className="break-all rounded-lg bg-zinc-800/50 p-3 text-sm"
-                        >
-                          <p>{box.address}</p>
-                          <p className="mt-1 text-xs text-zinc-500">
-                            {new Date(box.created_at * 1000).toLocaleString()} ·{" "}
-                            {box.expires_at * 1000 > Date.now()
-                              ? zh
-                                ? "有效"
-                                : "Active"
-                              : zh
-                                ? "已过期"
-                                : "Expired"}
-                          </p>
-                        </div>
-                      ))}
+                      {details.data.mailboxes.map((box) => {
+                        const checked = selectedBoxes.includes(box.address);
+                        return (
+                          <div
+                            key={box.id}
+                            className="flex items-center gap-3 break-all rounded-lg bg-zinc-800/50 p-3 text-sm"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setSelectedBoxes((prev) =>
+                                  checked
+                                    ? prev.filter((a) => a !== box.address)
+                                    : [...prev, box.address],
+                                )
+                              }
+                            />
+                            <div className="flex-1">
+                              <p>{box.address}</p>
+                              <p className="mt-1 text-xs text-zinc-500">
+                                {new Date(box.created_at * 1000).toLocaleString()} ·{" "}
+                                {box.expires_at * 1000 > Date.now()
+                                  ? "有效"
+                                  : "已过期"}
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => void deleteBoxes([box.address])}
+                              disabled={roleBusy}
+                              className="rounded-lg border border-red-800 px-2 py-1 text-xs text-red-300 disabled:opacity-40"
+                            >
+                              删除
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                     <div className="mt-4 flex gap-4 text-sm text-cyan-300">
                       {mailCursor && (

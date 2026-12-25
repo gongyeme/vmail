@@ -235,12 +235,6 @@ export function DashboardLayout() {
             </span>
             <button
               className="dash-icon-button"
-              onClick={() => void i18n.changeLanguage(zh ? "en" : "zh")}
-            >
-              {zh ? "EN" : "中"}
-            </button>
-            <button
-              className="dash-icon-button"
               onClick={() => void signOut()}
               aria-label={zh ? "退出登录" : "Sign out"}
               title={zh ? "退出登录" : "Sign out"}
