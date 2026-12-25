@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import Twitter from "./icons/Twitter.tsx";
 import GitHub from "./icons/GitHub.tsx";
 import MailIcon from "./icons/MailIcon.tsx";
-import { FEATURE_LANDINGS, SEO_LOCALES } from "../../../shared/seo";
+import { FEATURE_LANDINGS } from "../../../shared/seo";
 
 /**
  * 网站的页脚组件
@@ -38,21 +38,6 @@ export function Footer() {
           </Link>
         </nav>
 
-        <nav
-          aria-label="Languages"
-          className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#8a86a3] md:max-w-md md:justify-end"
-        >
-          {SEO_LOCALES.map((locale) => (
-            <Link
-              key={locale.path}
-              to={locale.path}
-              hrefLang={locale.hreflang}
-              className="hover:text-[#1f1b3a]"
-            >
-              {locale.nativeName}
-            </Link>
-          ))}
-        </nav>
       </div>
 
       <div className="flex flex-col items-center justify-between sm:flex-row">
