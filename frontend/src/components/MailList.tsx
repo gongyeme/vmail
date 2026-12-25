@@ -11,6 +11,7 @@ import RefreshIcon from "./icons/RefreshIcon.tsx";
 import Loader from "./icons/Loader.tsx";
 import { TrashIcon } from "./icons/TrashIcon.tsx";
 import PasswordIcon from "./icons/Password.tsx"; // feat: 导入密码图标
+import { WaitingEmail } from "./icons/waiting-email.tsx";
 // feat: 导入新组件
 import { MailDetail } from "../pages/MailDetail.tsx";
 import ArrowUturnLeft from "./icons/ArrowUturnLeft.tsx";
@@ -122,9 +123,13 @@ export function MailList({
     if (emails.length === 0) {
       return (
         <div className="mail-empty-state w-full items-center flex-col justify-center flex">
-          {/* 修复: 只要地址已创建且邮箱为空，就持续显示加载动画 */}
-          <Loader />
-          <p className="text-zinc-400 mt-6">{t("Waiting for emails...")}</p>
+          <div className="empty-mailbox-icon">
+            <WaitingEmail />
+          </div>
+          <p className="empty-mailbox-title">{t("Waiting for emails")}</p>
+          <p className="empty-mailbox-sub">
+            {t("Mail sent to this address will appear here in real time.")}
+          </p>
         </div>
       );
     }

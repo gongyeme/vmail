@@ -158,5 +158,20 @@
   "LOGIN_REQUIRED": "请先登录后再发件",
   "SEND_QUOTA_EXCEEDED": "已达到发件额度或频率限制，请稍后重试",
   "SEND_GLOBAL_QUOTA_EXCEEDED": "全站今日发件额度已用完，请明天再试",
-  "Sign in": "登录 / 注册"
+  "Sign in": "登录 / 注册",
+  "Free temp email, password-protected disposable inbox.": "免费临时邮箱，带密码保护的一次性收件箱。",
+  "Email infrastructure built for receiving mail.": "为收信而建的邮件基础设施。",
+  "Public inbox": "公共收件箱",
+  "New mailbox": "新邮箱",
+  "Public inbox, no password": "公共邮箱，无需密码",
+  "Sign in to another mailbox": "登录其他邮箱 →",
+  "Receiving in real time": "实时接收中",
+  "Storage": "存储",
+  "Create new mailbox": "创建新邮箱",
+  "Leave the username empty for a random one.": "用户名留空则自动生成随机前缀。",
+  "Username": "用户名",
+  "Cancel": "取消",
+  "Create": "创建",
+  "Waiting for emails": "等待邮件",
+  "Mail sent to this address will appear here in real time.": "发送到这个地址的邮件会实时出现在这里。"
 }

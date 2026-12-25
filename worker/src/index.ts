@@ -298,7 +298,7 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
   const rawLocal = (body?.localPart ?? '').trim().toLowerCase();
   const localPart = isValidLocalPart(rawLocal)
     ? rawLocal
-    : crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+    : crypto.randomUUID().replace(/-/g, '').slice(0, 7);
   const mailbox = `${localPart}@${domain}`;
   const mailboxPassword = typeof body.password === 'string' ? body.password.trim() : '';
   if (mailboxPassword.length > 128) return failure('VALIDATION_ERROR', 'Password must be at most 128 characters', 400);

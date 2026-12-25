@@ -158,5 +158,20 @@
   "LOGIN_REQUIRED": "Sign in to send email",
   "SEND_QUOTA_EXCEEDED": "Sending quota or rate limit reached. Please try later.",
   "SEND_GLOBAL_QUOTA_EXCEEDED": "Daily site sending quota reached. Please try tomorrow.",
-  "Sign in": "Sign in"
+  "Sign in": "Sign in",
+  "Free temp email, password-protected disposable inbox.": "Free temp email, password-protected disposable inbox.",
+  "Email infrastructure built for receiving mail.": "Email infrastructure built for receiving mail.",
+  "Public inbox": "Public inbox",
+  "New mailbox": "New mailbox",
+  "Public inbox, no password": "Public inbox, no password",
+  "Sign in to another mailbox": "Sign in to another mailbox",
+  "Receiving in real time": "Receiving in real time",
+  "Storage": "Storage",
+  "Create new mailbox": "Create new mailbox",
+  "Leave the username empty for a random one.": "Leave the username empty for a random one.",
+  "Username": "Username",
+  "Cancel": "Cancel",
+  "Create": "Create",
+  "Waiting for emails": "Waiting for emails",
+  "Mail sent to this address will appear here in real time.": "Mail sent to this address will appear here in real time."
 }

@@ -3,13 +3,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useTranslation } from "react-i18next";
 import Cookies from "js-cookie";
-import { Link } from "react-router-dom";
 // feat: 导入全局 toast
 import { toast } from "react-hot-toast";
 
 import { SiteStats } from "../components/SiteStats";
 import { MailList } from "../components/MailList.tsx";
 import { CopyButton } from "../components/CopyButton.tsx";
+import { Modal } from "../components/modal.tsx";
 // feat: 导入 loginByPassword
 import {
   getEmails,
@@ -29,13 +29,6 @@ import { usePasswordModal } from "../components/password.tsx";
 import PasswordIcon from "../components/icons/Password.tsx";
 import Close from "../components/icons/Close.tsx"; // 导入关闭图标
 
-// 图标导入
-import ShieldCheck from "../components/icons/ShieldCheck.tsx";
-import CodeBracketIcon from "../components/icons/CodeBracket.tsx";
-import ServerIcon from "../components/icons/ServerIcon.tsx";
-import ApiIcon from "../components/icons/ApiIcon.tsx";
-import GlobeAltIcon from "../components/icons/GlobeAltIcon.tsx";
-
 // refactor: 将导入从 'database' 包更改为本地的类型定义文件
 import type { Email } from "../database_types.ts";
 import { InfoModal } from "../components/InfoModal.tsx";
@@ -54,9 +47,6 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
   const queryClient = useQueryClient();
   const zh = i18n.language.startsWith("zh");
   const zhPlaceholder = zh ? "自定义前缀（留空随机）" : "Custom prefix (random if empty)";
-  const zhHint = zh
-    ? "小写字母/数字开头，可含 . _ -，1–32 字符；留空则自动生成。"
-    : "Starts with a-z/0-9, may contain . _ -, 1-32 chars; leave empty for a random one.";
 
   // 状态管理
   const [address, setAddress] = useState<string | undefined>(() =>
@@ -86,6 +76,10 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
   ); // feat: 新增状态，用于存储当前选中的域名
   const [localPart, setLocalPart] = useState<string>(""); // 自定义邮箱前缀（可留空走随机）
   const [mailboxPassword, setMailboxPassword] = useState<string>(""); // 自设邮箱密码（可留空）
+  const [showCreateModal, setShowCreateModal] = useState(false); // 新建邮箱弹窗
+  const [creating, setCreating] = useState(false); // 建箱请求中
+  const [autoCreated, setAutoCreated] = useState(false); // 进入页面后是否已自动分配过临时箱
+  const [mailboxHasPassword, setMailboxHasPassword] = useState(false); // 当前箱是否设过密码
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
 
@@ -244,7 +238,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
   }, [emails, address, hasReceivedEmail, expiryTimestamp, locale.i18nCode]);
 
   // 创建新邮箱地址的处理函数
-  const handleCreateAddress = async () => {
+  const handleCreateAddress = async (opts?: { closeModal?: boolean }) => {
     const requireTurnstile = config.turnstileEnabled;
 
     if (requireTurnstile && !turnstileToken) {
@@ -252,6 +246,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       return;
     }
 
+    setCreating(true);
     try {
       const authorization = await verifyTurnstile(
         selectedDomain,
@@ -274,8 +269,11 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       setMailboxToken(authorization.mailboxToken || "");
       setExpiryTimestamp(expires); // 更新状态
       setHasReceivedEmail(false); // 重置接收邮件状态
+      setMailboxHasPassword(!!mailboxPassword);
       setMailboxPassword(""); // 清空密码框，避免留存
+      setLocalPart("");
       trackEvent("mailbox_created", { domain: selectedDomain, locale: locale.i18nCode });
+      if (opts?.closeModal) setShowCreateModal(false);
       toast.success(
         mailboxPassword
           ? t("Email created successfully. Your mailbox password has been saved.")
@@ -284,8 +282,19 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     } catch (error) {
       toast.error(t("Failed to verify captcha"));
       console.error("Turnstile verification failed:", error);
+    } finally {
+      setCreating(false);
     }
   };
+
+  // 进入页面后若无邮箱，自动分配一个 7 位随机临时箱（有人机验证时不自动建）
+  useEffect(() => {
+    if (address || autoCreated || !config) return;
+    if (config.turnstileEnabled) return;
+    setAutoCreated(true);
+    void handleCreateAddress();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address, autoCreated, config]);
 
   // 停止使用当前邮箱地址
   const handleStopAddress = () => {
@@ -299,6 +308,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     setHasReceivedEmail(false); // 重置状态
     setSelectedEmail(null); // 清除选中的邮件
     setExpiryTimestamp(undefined); // 清除过期时间状态
+    setMailboxHasPassword(false); // 重置密码标记
     queryClient.invalidateQueries({ queryKey: ["emails"] }); // 清理缓存
   };
 
@@ -378,6 +388,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       setAddress(data.address);
       setMailboxToken(data.mailboxToken || "");
       setExpiryTimestamp(expires); // 更新状态
+      setMailboxHasPassword(true); // 凭密码登录，当前箱为密码保护箱
       setShowPasswordModal(false); // 关闭模态框
       trackEvent("mailbox_recovered", { locale: locale.i18nCode });
       toast.success(t("Login successful"));
@@ -518,12 +529,13 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
           </div>
         </InfoModal>
       )}
-      <div className="home-sidebar flex flex-col items-start gap-4">
-        {/* 左侧信息面板 */}
-        <div className="w-full mb-4 shrink-0 group relative bg-neutral-800 border text-left p-5 rounded-2xl overflow-hidden border-cyan-100 shadow-sm">
-          <h1 className="text-[#1f1b3a] text-xl font-bold mb-3 group-hover:text-cyan-600 duration-500">
-            {locale.h1}
+      <div className="home-main">
+        {/* 标题区 */}
+        <header className="hero">
+          <h1 className="hero-title">
+            {t("Free temp email, password-protected disposable inbox.")}
           </h1>
+          <p className="hero-sub">{t("Email infrastructure built for receiving mail.")}</p>
           {config.showAff && locale.i18nCode.startsWith("zh") && (
             <button
               type="button"
@@ -531,144 +543,176 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
                 trackEvent("promo_opened", { partner: "nbility" });
                 setShowPromoModal(true);
               }}
-              className="mb-6 text-left text-sm text-cyan-400 hover:text-cyan-300 transition-colors underline underline-offset-4 decoration-cyan-500/60">
+              className="mt-3 text-sm text-cyan-500 hover:text-cyan-400 transition-colors underline underline-offset-4 decoration-cyan-500/60">
               Vmail & Nbility 联动注册送 Claude Code、Codex 免费额度
             </button>
           )}
-          <div className="flex flex-col gap-4 text-sm text-gray-600">
-            <a
-              href="https://github.com/oiov/vmail"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center after:content-['↗'] gap-1.5 hover:text-cyan-400 transition-colors cursor-pointer">
-              <CodeBracketIcon className="size-5 text-blue-400" />{" "}
-              {t("Open Source")}
-            </a>
-            <div className="flex items-center gap-1.5">
-              <ServerIcon className="size-5 text-blue-400" />
-              {t("Stable - 1M+ emails processed")}
-            </div>
-            <Link
-              to="/api-docs"
-              className="flex items-center after:content-['↗'] gap-1.5 hover:text-cyan-400 transition-colors cursor-pointer">
-              <ApiIcon className="size-5 text-blue-400" />
-              {t("Open RESTful API")}
-            </Link>
-            <div className="flex items-center gap-1.5">
-              <GlobeAltIcon className="size-5 text-blue-400" />
-              {t("Multi-domain configurable")}
-            </div>
-          </div>
-        </div>
+        </header>
 
-        {/* 根据是否存在邮箱地址显示不同内容 */}
-        {address ? (
-          <div className="w-full mb-4 bg-white/70 border border-cyan-100 rounded-2xl p-5 shadow-sm">
-            <div className="mb-4 font-semibold text-sm text-[#1f1b3a]">
-              {t("Email address")}
-            </div>
-            <div className="flex items-center text-[#1f1b3a] bg-slate-50 border border-cyan-100 px-4 py-4 rounded-xl w-full">
-              <span className="truncate">{address}</span>
+        {/* 邮箱地址 / 密码卡片 */}
+        <section className="mailbox-card">
+          <span className="mailbox-badge">{t("Public inbox")}</span>
+          <div className="mb-row">
+            <label className="mb-label">{t("Email address")}</label>
+            <div className="mb-field">
+              <span className="mb-value">{address || "···"}</span>
               <CopyButton
-                text={address}
+                text={address || ""}
                 className="p-1 rounded-md ml-auto"
                 onCopy={() =>
                   trackEvent("mailbox_copied", { locale: locale.i18nCode })
                 }
               />
+              <button
+                type="button"
+                className="mb-btn primary"
+                onClick={() => setShowCreateModal(true)}
+              >
+                ＋ {t("New mailbox")}
+              </button>
             </div>
-            {/* 修改：将 onExtend 更改为 onReset 并传递 handleResetExpiry */}
-            {expiryTimestamp && (
+          </div>
+          <div className="mb-row">
+            <label className="mb-label">{t("Password")}</label>
+            <div className="mb-field">
+              <span className="mb-value muted">
+                {address
+                  ? mailboxHasPassword
+                    ? "••••"
+                    : t("Public inbox, no password")
+                  : "···"}
+              </span>
+              <button
+                type="button"
+                className="mb-btn ghost ml-auto"
+                onClick={() => setShowPasswordModal(true)}
+              >
+                ↗ {t("Sign in to another mailbox")}
+              </button>
+            </div>
+          </div>
+          {expiryTimestamp && (
+            <div className="mb-foot">
               <CountdownTimer
                 expiryTimestamp={expiryTimestamp}
                 onReset={handleResetExpiry}
               />
-            )}
+            </div>
+          )}
+        </section>
+
+        {/* 状态徽章 */}
+        <div className="status-row">
+          <span className="status-live">
+            <i className="status-dot" />
+            {t("Receiving in real time")}
+          </span>
+          <span className="status-storage">{t("Storage")} 0.1 / 10.0 MB</span>
+        </div>
+
+        {address && (
+          <div className="stop-row">
             <button
+              type="button"
+              className="mb-btn ghost danger"
               onClick={handleStopAddress}
-              className="py-2.5 rounded-xl w-full bg-cyan-600 text-white hover:bg-cyan-700 disabled:cursor-not-allowed disabled:bg-zinc-300">
+            >
               {t("Stop")}
             </button>
           </div>
-        ) : (
-          <div className="w-full bg-white/70 border border-cyan-100 rounded-2xl p-5 shadow-sm">
-            {/* 邮箱域名后缀选择 */}
-            <div className="mb-4">
-              <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Domain")}</div>
-              <select
-                value={selectedDomain}
-                onChange={(e) => setSelectedDomain(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-slate-50 text-[#1f1b3a] border border-cyan-100">
-                {config.emailDomain.map((domain) => (
-                  <option key={domain} value={domain} className="text-black">
-                    @{domain}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="mb-4">
-              <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Prefix")}</div>
+        )}
+      </div>
+
+      {/* 创建新邮箱弹窗 */}
+      <Modal showModal={showCreateModal} setShowModal={setShowCreateModal}>
+        <div className="create-modal">
+          <button
+            type="button"
+            className="create-modal-close"
+            onClick={() => setShowCreateModal(false)}
+            aria-label="Close"
+          >
+            <Close className="size-5" />
+          </button>
+          <h3 className="create-modal-title">{t("Create new mailbox")}</h3>
+          <p className="create-modal-sub">
+            {t("Leave the username empty for a random one.")}
+          </p>
+          <div className="create-field">
+            <label className="create-label">{t("Username")}</label>
+            <div className="create-prefix">
               <input
                 type="text"
                 value={localPart}
                 onChange={(e) => setLocalPart(e.target.value)}
                 placeholder={zhPlaceholder}
                 maxLength={32}
-                className="w-full p-2.5 rounded-xl bg-slate-50 text-[#1f1b3a] border border-cyan-100 outline-none focus:ring-2 focus:ring-cyan-500"
+                className="create-input"
               />
-              <p className="mt-1 text-xs text-gray-500">
-                {zhHint}
-              </p>
+              <select
+                value={selectedDomain}
+                onChange={(e) => setSelectedDomain(e.target.value)}
+                className="create-domain"
+              >
+                {config.emailDomain.map((domain) => (
+                  <option key={domain} value={domain}>
+                    @{domain}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="mb-4">
-              <div className="mb-3 font-semibold text-[#1f1b3a]">
-                {t("Password")}
-              </div>
-              <input
-                type="password"
-                value={mailboxPassword}
-                onChange={(e) => setMailboxPassword(e.target.value)}
-                placeholder={
-                  zh ? "设置密码（留空则不设密码）" : "Set a password (leave empty for none)"
-                }
-                maxLength={128}
-                autoComplete="new-password"
-                className="w-full p-2.5 rounded-xl bg-slate-50 text-[#1f1b3a] border border-cyan-100 outline-none focus:ring-2 focus:ring-cyan-500"
-              />
-              <p className="mt-1 text-xs text-gray-500">
-                {zh
-                  ? "下次凭「邮箱地址 + 密码」进入；请妥善记住。"
-                  : "Sign back in later with the mailbox address and password. Keep it safe."}
-              </p>
-            </div>
-            {config.turnstileEnabled && (
-              <div className="text-sm relative mb-4">
-                <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Validater")}</div>
-                <div className="[&_iframe]:!w-full h-[65px] max-w-full">
-                  <Turnstile
-                    className="w-full"
-                    siteKey={config.turnstileKey}
-                    onSuccess={setTurnstileToken}
-                    options={{ theme: "light", size: "flexible" }}
-                  />
-                </div>
-              </div>
-            )}
-            <button
-              onClick={handleCreateAddress}
-              disabled={config.turnstileEnabled && !turnstileToken}
-              className="py-2.5 rounded-xl w-full bg-cyan-600 text-white hover:bg-cyan-700 disabled:cursor-not-allowed disabled:bg-zinc-300">
-              {t("Create temporary email")}
-            </button>
-            <p
-              className="mt-4 text-sm text-cyan-500 cursor-pointer"
-              onClick={() => setShowPasswordModal(true)}>
-              <PasswordIcon className="inline-block w-4 h-4 mr-2" />
-              {t("Already have a mailbox? Sign in with address and password.")}
+          </div>
+          <div className="create-field">
+            <label className="create-label">{t("Password")}</label>
+            <input
+              type="password"
+              value={mailboxPassword}
+              onChange={(e) => setMailboxPassword(e.target.value)}
+              placeholder={
+                zh ? "设置密码（留空则不设密码）" : "Set a password (leave empty for none)"
+              }
+              maxLength={128}
+              autoComplete="new-password"
+              className="create-input"
+            />
+            <p className="create-hint">
+              {zh
+                ? "下次凭「邮箱地址 + 密码」进入；请妥善记住。创建后会替换当前邮箱。"
+                : "Sign back in later with the mailbox address and password. Keep it safe. This replaces the current mailbox."}
             </p>
           </div>
-        )}
-      </div>
+          {config.turnstileEnabled && (
+            <div className="create-field">
+              <div className="create-label">{t("Validater")}</div>
+              <div className="[&_iframe]:!w-full h-[65px] max-w-full">
+                <Turnstile
+                  className="w-full"
+                  siteKey={config.turnstileKey}
+                  onSuccess={setTurnstileToken}
+                  options={{ theme: "light", size: "flexible" }}
+                />
+              </div>
+            </div>
+          )}
+          <div className="create-actions">
+            <button
+              type="button"
+              className="mb-btn ghost"
+              onClick={() => setShowCreateModal(false)}
+            >
+              {t("Cancel")}
+            </button>
+            <button
+              type="button"
+              className="mb-btn primary"
+              disabled={creating || (config.turnstileEnabled && !turnstileToken)}
+              onClick={() => handleCreateAddress({ closeModal: true })}
+            >
+              {creating ? t("Creating...") : t("Create")}
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* 右侧邮件列表或邮件详情 */}
       {/* refactor: 始终渲染 MailList，并通过 selectedEmail prop 控制其内部显示逻辑 */}

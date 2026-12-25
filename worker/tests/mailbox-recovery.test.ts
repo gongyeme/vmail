@@ -145,7 +145,7 @@ describe("mailbox recovery", () => {
         .first(),
     ).toBeNull();
   });
-  it("imports 38 approved addresses under the default 100-slot cap", async () => {
+  it("imports 38 approved addresses under the default 1000-slot cap", async () => {
     const owner = await user();
     for (let i = 0; i < 38; i++) {
       expect((await recoverMailbox(bindings, input(owner.id))).code).toBe(
@@ -531,26 +531,22 @@ describe("mailbox recovery", () => {
       ).used,
     ).toBe(0);
   });
-  it("defaults to 100 concurrent active slots and protects reservation ownership", async () => {
-    expect(DEFAULT_MAX_ACTIVE_MAILBOXES).toBe(100);
+  it("defaults to 1000 concurrent active slots and protects reservation ownership", async () => {
+    expect(DEFAULT_MAX_ACTIVE_MAILBOXES).toBe(1000);
     const ledger = bindings.ACCESS.getByName("user:" + crypto.randomUUID());
+    const CAP = 5;
     const results = await Promise.all(
-      Array.from({ length: 105 }, (_, i) =>
-        ledger.reserveMailbox(
-          String(i),
-          Date.now() + 60000,
-          DEFAULT_MAX_ACTIVE_MAILBOXES,
-          "first",
-        ),
+      Array.from({ length: CAP + 1 }, (_, i) =>
+        ledger.reserveMailbox(String(i), Date.now() + 60000, CAP, "first"),
       ),
     );
-    expect(results.filter(Boolean)).toHaveLength(100);
+    expect(results.filter(Boolean)).toHaveLength(CAP);
     await ledger.releaseMailbox("0", "other-attempt");
-    expect(await ledger.reserveMailbox("new", Date.now() + 60000, 100)).toBe(
+    expect(await ledger.reserveMailbox("new", Date.now() + 60000, CAP)).toBe(
       false,
     );
     await ledger.releaseMailbox("0", "first");
-    expect(await ledger.reserveMailbox("new", Date.now() + 60000, 100)).toBe(
+    expect(await ledger.reserveMailbox("new", Date.now() + 60000, CAP)).toBe(
       true,
     );
   });
