@@ -27,6 +27,7 @@ export const mailboxes = sqliteTable("mailboxes", {
   domain: text("domain").notNull(),               // 邮箱域名
   expiresAt: integer("expires_at", { mode: "timestamp" }),
   userId: text("user_id"), apiKeyId: text("api_key_id").notNull(),         // 关联的 API Key ID
+  passwordHash: text("password_hash"),                                     // 自设邮箱密码的 PBKDF2 哈希，空=未设
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

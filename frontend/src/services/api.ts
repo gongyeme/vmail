@@ -53,11 +53,12 @@ export async function verifyTurnstile(
   domain: string,
   token?: string,
   localPart?: string,
+  password?: string,
 ): Promise<MailboxAuthorizationResponse> {
   const response = await fetch(`${API_BASE_URL}/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + (Cookies.get("mailboxToken") ?? "") },
-    body: JSON.stringify({ token, domain, localPart: localPart || undefined }),
+    body: JSON.stringify({ token, domain, localPart: localPart || undefined, password: password || undefined }),
   });
   if (!response.ok) {
     const errorData = await response.json();
@@ -90,16 +91,18 @@ export async function deleteEmails(ids: string[]): Promise<{ count: number }> {
   return response.json();
 }
 
-// feat: 添加密码登录函数
-// fix: 移除 token 参数，因为登录流程不再需要人机验证
-export async function loginByPassword(password: string): Promise<{
+// feat: 邮箱地址 + 自设密码登录
+export async function loginByPassword(
+  address: string,
+  password: string,
+): Promise<{
   address: string;
   mailboxToken?: string;
 }> {
   const response = await fetch(`${API_BASE_URL}/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + (Cookies.get("mailboxToken") ?? "") },
-    body: JSON.stringify({ password }),
+    body: JSON.stringify({ address, password }),
   });
   if (!response.ok) {
     const errorData = await response.json();

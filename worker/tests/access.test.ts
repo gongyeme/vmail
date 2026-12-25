@@ -794,6 +794,62 @@ describe("cost and authorization boundaries", () => {
       ).status,
     ).toBe(200);
   });
+  it("creates a mailbox with a custom password and signs in by address + password", async () => {
+    const owner = await seedUser();
+    const created = await request("/api/verify", {
+      method: "POST",
+      headers: { Cookie: owner.cookie },
+      body: JSON.stringify({
+        domain: "example.test",
+        localPart: "myprefix",
+        password: "secret123",
+      }),
+    });
+    expect(created.status, await created.clone().text()).toBe(200);
+    const data = await created.json<{ mailbox: string }>();
+    const row = await bindings.DB.prepare(
+      "SELECT password_hash FROM mailboxes WHERE address=?",
+    )
+      .bind(data.mailbox)
+      .first<{ password_hash: string | null }>();
+    expect(row?.password_hash).toBeTruthy();
+    expect(row!.password_hash).toMatch(/^pbkdf2\$/);
+
+    const login = await request("/api/login", {
+      method: "POST",
+      body: JSON.stringify({ address: data.mailbox, password: "secret123" }),
+    });
+    expect(login.status).toBe(200);
+    const ok = await login.json<{ address: string; mailboxToken: string }>();
+    expect(ok.address).toBe(data.mailbox);
+    expect(ok.mailboxToken).toBeTruthy();
+
+    const bad = await request("/api/login", {
+      method: "POST",
+      body: JSON.stringify({ address: data.mailbox, password: "wrong-pass" }),
+    });
+    expect(bad.status).toBe(401);
+
+    const emails = await request("/api/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + ok.mailboxToken },
+      body: JSON.stringify({ address: data.mailbox }),
+    });
+    expect(emails.status).toBe(200);
+
+    // 未设密码的邮箱，不能走地址+密码登录
+    const plain = await request("/api/verify", {
+      method: "POST",
+      headers: { Cookie: owner.cookie },
+      body: JSON.stringify({ domain: "example.test", localPart: "plainbox" }),
+    });
+    const plainData = await plain.json<{ mailbox: string }>();
+    const plainLogin = await request("/api/login", {
+      method: "POST",
+      body: JSON.stringify({ address: plainData.mailbox, password: "x" }),
+    });
+    expect(plainLogin.status).toBe(401);
+  });
   it("only administrators can assign roles and demotions take effect on the next request", async () => {
     const ordinary = await seedUser(),
       admin = await seedUser("admin");

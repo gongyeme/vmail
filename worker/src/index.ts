@@ -40,6 +40,7 @@ import {
   sendRequestSchema,
   verifyMailboxToken,
 } from './sender';
+import { hashMailboxPassword, verifyMailboxPassword } from './mailbox-password';
 
 
 // 定义 Cloudflare 绑定和环境变量的类型
@@ -286,7 +287,7 @@ const requireAccountSession: import('hono').MiddlewareHandler<{ Bindings: Env; V
 // feat: 新增一个专门用于人机验证的接口。
 // 前端应在生成邮箱地址前先调用此接口。
 api.post('/verify', requireAccountSession, turnstile, async (c) => {
-  const body = c.get('parsedBody') as { domain?: string; localPart?: string };
+  const body = c.get('parsedBody') as { domain?: string; localPart?: string; password?: string };
   const domain = body?.domain?.trim().toLowerCase();
   if (!domain || !isAllowedMailboxAddress(`mailbox@${domain}`, c.env.EMAIL_DOMAIN)) {
     return c.json({
@@ -299,6 +300,9 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
     ? rawLocal
     : crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   const mailbox = `${localPart}@${domain}`;
+  const mailboxPassword = typeof body.password === 'string' ? body.password.trim() : '';
+  if (mailboxPassword.length > 128) return failure('VALIDATION_ERROR', 'Password must be at most 128 characters', 400);
+  const passwordHash = mailboxPassword ? await hashMailboxPassword(mailboxPassword) : null;
 
   if (!c.env.MAILBOX_TOKEN_SECRET) return failure('SERVICE_UNAVAILABLE', 'Mailbox authorization is not configured', 503);
   // 自定义前缀若已被占用，返回冲突错误。
@@ -316,7 +320,7 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
   const createQuota = await userLedger.consume([{ key: 'create-day', seconds: 86400, max: positive(c.env.MAILBOX_DAILY_LIMIT, 20) }]);
   if (!createQuota.allowed || !await userLedger.reserveMailbox(mailbox, Date.now() + MAILBOX_TTL_MS, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Mailbox creation limit reached', 429);
   await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + MAILBOX_TTL_MS, false, owner);
-  await getD1DB(c.env.DB).insert(mailboxes).values({ id: crypto.randomUUID(), address: mailbox, domain, apiKeyId: 'web', userId: owner, expiresAt: new Date(Date.now() + MAILBOX_TTL_MS), createdAt: new Date(), updatedAt: new Date() });
+  await getD1DB(c.env.DB).insert(mailboxes).values({ id: crypto.randomUUID(), address: mailbox, domain, apiKeyId: 'web', userId: owner, passwordHash, expiresAt: new Date(Date.now() + MAILBOX_TTL_MS), createdAt: new Date(), updatedAt: new Date() });
   await recordMailboxUsage(c.env, owner, mailbox, 'mailboxes_created');
   const mailboxToken = await createMailboxToken(mailbox, c.env.MAILBOX_TOKEN_SECRET, Date.now(), getMailboxTokenTtlSeconds());
 
@@ -477,7 +481,25 @@ api.post('/delete-emails', mailboxAuth, async c => {
   return c.json({ count: result.meta.changes });
 });
 api.post('/login', async c => {
-  const body = await c.req.json<{password?: string}>();
+  const body = await c.req.json<{ address?: string; password?: string }>();
+
+  // 分支一：邮箱地址 + 自设密码（凭正确密码即视为邮箱所有者，不要求站点会话）
+  if (body.address) {
+    const addr = body.address.trim().toLowerCase();
+    if (!isAllowedMailboxAddress(addr, c.env.EMAIL_DOMAIN) || !body.password) return failure('UNAUTHORIZED', 'Invalid mailbox address or password', 401);
+    const rows = await getD1DB(c.env.DB).select({ id: mailboxes.id, passwordHash: mailboxes.passwordHash, userId: mailboxes.userId }).from(mailboxes).where(eq(mailboxes.address, addr)).limit(1);
+    const box = rows[0];
+    if (!box || !box.passwordHash || !(await verifyMailboxPassword(body.password, box.passwordHash))) return failure('UNAUTHORIZED', 'Invalid mailbox address or password', 401);
+    if (!await c.env.ACCESS.getByName('mailbox:' + addr).mailboxActive()) return failure('UNAUTHORIZED', 'Mailbox expired, please reactivate it', 401);
+    const state = await c.env.ACCESS.getByName('mailbox:' + addr).mailboxState();
+    const owner = state.owner || box.userId || '';
+    if (owner && (await c.env.ACCESS.getByName('user:' + owner).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
+    if (!c.env.MAILBOX_TOKEN_SECRET) return failure('SERVICE_UNAVAILABLE', 'Mailbox authorization is not configured', 503);
+    const newToken = await createMailboxToken(addr, c.env.MAILBOX_TOKEN_SECRET, Date.now(), getMailboxTokenTtlSeconds());
+    return c.json({ address: addr, mailboxToken: newToken });
+  }
+
+  // 分支二：旧签名凭证（保留，accountOnly 邮箱仍要求归属会话）
   const address = body.password && c.env.MAILBOX_TOKEN_SECRET ? await verifyMailboxToken(body.password, c.env.MAILBOX_TOKEN_SECRET) : null;
   if (!address || !await c.env.ACCESS.getByName('mailbox:' + address).mailboxActive()) return failure('UNAUTHORIZED', 'Invalid or expired mailbox access token', 401);
   const state = await c.env.ACCESS.getByName('mailbox:' + address).mailboxState();

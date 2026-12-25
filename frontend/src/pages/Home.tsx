@@ -85,6 +85,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     config.emailDomain[0],
   ); // feat: 新增状态，用于存储当前选中的域名
   const [localPart, setLocalPart] = useState<string>(""); // 自定义邮箱前缀（可留空走随机）
+  const [mailboxPassword, setMailboxPassword] = useState<string>(""); // 自设邮箱密码（可留空）
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
 
@@ -256,6 +257,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
         selectedDomain,
         requireTurnstile ? turnstileToken : undefined,
         localPart.trim(),
+        mailboxPassword || undefined,
       );
       const mailbox = authorization.mailbox;
       // feat: 计算并存储过期时间戳 (当前时间 + 24小时)
@@ -272,8 +274,13 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       setMailboxToken(authorization.mailboxToken || "");
       setExpiryTimestamp(expires); // 更新状态
       setHasReceivedEmail(false); // 重置接收邮件状态
+      setMailboxPassword(""); // 清空密码框，避免留存
       trackEvent("mailbox_created", { domain: selectedDomain, locale: locale.i18nCode });
-      toast.success(t("Email created successfully")); // feat: 使用全局 toast 提示
+      toast.success(
+        mailboxPassword
+          ? t("Email created successfully. Your mailbox password has been saved.")
+          : t("Email created successfully"),
+      );
     } catch (error) {
       toast.error(t("Failed to verify captcha"));
       console.error("Turnstile verification failed:", error);
@@ -353,11 +360,11 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
 
   // feat: 处理密码登录的函数
   // fix: 移除登录时的 turnstile token 校验逻辑
-  const handleLogin = async (password: string) => {
+  const handleLogin = async (address: string, password: string) => {
     setIsLoggingIn(true);
     try {
-      // fix: 调用更新后的 loginByPassword 函数，不再传递 token
-      const data = await loginByPassword(password);
+      // 地址 + 自设密码登录
+      const data = await loginByPassword(address, password);
       // feat: 登录成功后也设置过期时间戳
       const now = Date.now();
       const expires = now + 90 * 24 * 60 * 60 * 1000;
@@ -613,6 +620,27 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
                 {zhHint}
               </p>
             </div>
+            <div className="mb-4">
+              <div className="mb-3 font-semibold text-[#1f1b3a]">
+                {t("Password")}
+              </div>
+              <input
+                type="password"
+                value={mailboxPassword}
+                onChange={(e) => setMailboxPassword(e.target.value)}
+                placeholder={
+                  zh ? "设置密码（留空则不设密码）" : "Set a password (leave empty for none)"
+                }
+                maxLength={128}
+                autoComplete="new-password"
+                className="w-full p-2.5 rounded-xl bg-slate-50 text-[#1f1b3a] border border-cyan-100 outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                {zh
+                  ? "下次凭「邮箱地址 + 密码」进入；请妥善记住。"
+                  : "Sign back in later with the mailbox address and password. Keep it safe."}
+              </p>
+            </div>
             {config.turnstileEnabled && (
               <div className="text-sm relative mb-4">
                 <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Validater")}</div>
@@ -636,7 +664,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
               className="mt-4 text-sm text-cyan-500 cursor-pointer"
               onClick={() => setShowPasswordModal(true)}>
               <PasswordIcon className="inline-block w-4 h-4 mr-2" />
-              {t("Have a password? Login.")}
+              {t("Already have a mailbox? Sign in with address and password.")}
             </p>
           </div>
         )}
@@ -657,7 +685,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
           setSelectedIds={setSelectedIds}
           onSelectEmail={handleSelectEmail} // 传递选择邮件的函数
           // feat: 传递新状态和回调函数
-          showViewPasswordButton={hasReceivedEmail}
+          showViewPasswordButton={false}
           onShowPassword={() => {
             const password = getPassword();
             if (password) {
