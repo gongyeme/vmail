@@ -112,11 +112,11 @@ test("edge HTML rendering injects localized metadata, JSON-LD, and SSR fallback"
   assert.equal(homeRes.status, 200);
   assert.equal(homeRes.headers.get("X-Robots-Tag"), "index, follow");
   const homeHtml = await homeRes.text();
-  assert.match(homeHtml, /<html lang="en">/);
+  assert.match(homeHtml, /<html lang="zh-CN">/);
   assert.match(homeHtml, /<link rel="canonical" href="https:\/\/vmail\.dev\/" \/>/);
   assert.match(homeHtml, /hreflang="ja"/);
   assert.match(homeHtml, /application\/ld\+json/);
-  assert.match(homeHtml, /Virtual Temporary Email/);
+  assert.match(homeHtml, /免费虚拟临时邮箱/);
 
   const jaRes = createSeoHtmlResponse(
     SAMPLE_TEMPLATE,

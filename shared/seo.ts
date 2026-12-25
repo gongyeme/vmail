@@ -1463,8 +1463,9 @@ export function resolvePublicRoute(pathname: string): PublicPageMeta {
     const eff = locale.path === "/" ? zhHome : locale;
     return {
       kind: "home",
-      path: eff.path,
-      canonicalPath: eff.path,
+      // 路径保持原路由（根路径仍指向 "/"），仅文案切换为简体中文
+      path: locale.path,
+      canonicalPath: locale.path,
       title: eff.title,
       description: eff.description,
       htmlLang: eff.htmlLang,

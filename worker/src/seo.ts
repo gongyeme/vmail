@@ -1,5 +1,6 @@
 import {
   FEATURE_LANDINGS,
+  FEATURE_LANDING_ZH_LABELS,
   SEO_LOCALES,
   buildHreflangLinks,
   buildJsonLd,
@@ -193,7 +194,7 @@ export function buildSsrFallbackHtml(page: PublicPageMeta): string {
   }
 
   const sections: string[] = [
-    `<header><nav aria-label="Primary"><a href="/">Vmail</a> <a href="/api-docs">API Docs</a> <a href="/temporary-email-with-password">Password Recovery</a> <a href="/cloudflare-temp-email">Cloudflare Self-Host</a> <a href="/send-temporary-email">Send Temp Email</a> <a href="/email-testing-for-qa">QA API Testing</a> <a href="/custom-domain-temp-email">Custom Domain</a></nav></header>`,
+    `<header><nav aria-label="主导航"><a href="/">Vmail</a> <a href="/api-docs">API 文档</a> <a href="/temporary-email-with-password">24 小时密码找回</a> <a href="/cloudflare-temp-email">开源 Cloudflare 架构</a> <a href="/send-temporary-email">收发临时邮件</a> <a href="/email-testing-for-qa">自动化测试 API</a> <a href="/custom-domain-temp-email">自定义域名</a></nav></header>`,
     `<main>`,
     `<h1>${escapeHtml(page.h1)}</h1>`,
     `<p>${escapeHtml(page.summary)}</p>`,
@@ -246,7 +247,7 @@ export function buildSsrFallbackHtml(page: PublicPageMeta): string {
 
   if (page.kind === "api-docs") {
     sections.push(
-      `<section><h2>REST API v1 Endpoints</h2><ul><li>POST /api/v1/mailboxes — Create a disposable mailbox (60–86400s TTL)</li><li>GET /api/v1/mailboxes/:id — Get mailbox metadata</li><li>GET /api/v1/mailboxes/:id/messages — List messages with cursor pagination</li><li>GET /api/v1/mailboxes/:id/messages/:messageId — Read full message HTML/text</li><li>DELETE /api/v1/mailboxes/:id/messages/:messageId — Delete a message</li></ul></section>`,
+      `<section><h2>REST API v1 接口</h2><ul><li>POST /api/v1/mailboxes — 创建一次性临时邮箱（有效期 60–86400 秒）</li><li>GET /api/v1/mailboxes/:id — 获取邮箱元数据</li><li>GET /api/v1/mailboxes/:id/messages — 游标分页查询邮件列表</li><li>GET /api/v1/mailboxes/:id/messages/:messageId — 读取邮件完整 HTML/文本内容</li><li>DELETE /api/v1/mailboxes/:id/messages/:messageId — 删除一封邮件</li></ul></section>`,
     );
   }
 
@@ -257,21 +258,22 @@ export function buildSsrFallbackHtml(page: PublicPageMeta): string {
           `<details><summary>${escapeHtml(faq.question)}</summary><p>${escapeHtml(faq.answer)}</p></details>`,
       )
       .join("");
-    sections.push(`<section><h2>FAQ</h2>${faqHtml}</section>`);
+    sections.push(`<section><h2>常见问题</h2>${faqHtml}</section>`);
   }
 
   const localeLinks = SEO_LOCALES.map(
     (locale) =>
       `<a href="${escapeHtml(locale.path)}" hreflang="${escapeHtml(locale.hreflang)}">${escapeHtml(locale.nativeName)}</a>`,
   ).join(" ");
-  const featureLinks = FEATURE_LANDINGS.map(
-    (feature) =>
-      `<a href="${escapeHtml(feature.path)}">${escapeHtml(feature.h1)}</a>`,
-  ).join(" ");
+  const featureLinks = FEATURE_LANDINGS.map((feature) => {
+    const slug = feature.path.replace(/^\//, "");
+    const label = FEATURE_LANDING_ZH_LABELS[slug] || feature.h1;
+    return `<a href="${escapeHtml(feature.path)}">${escapeHtml(label)}</a>`;
+  }).join(" ");
 
   sections.push(
     `</main>`,
-    `<footer><nav aria-label="Guides">${featureLinks} <a href="/api-docs">API Docs</a> <a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav><nav aria-label="Languages">${localeLinks}</nav></footer>`,
+    `<footer><nav aria-label="产品指南与法律信息">${featureLinks} <a href="/api-docs">API 文档</a> <a href="/about">关于</a> <a href="/privacy">隐私政策</a> <a href="/terms">服务条款</a></nav><nav aria-label="语言">${localeLinks}</nav></footer>`,
   );
 
   const shellStyle = `<style>.vmail-ssr-shell{background:linear-gradient(160deg,#eef0fb 0%,#e9eef9 48%,#f3eefb 100%);color:#1f1b3a;padding:2rem;font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto}.vmail-ssr-shell h1{font-size:1.8rem;color:#1f1b3a;margin:.5rem 0}.vmail-ssr-shell h2{font-size:1.1rem;color:#1f1b3a;margin:1rem 0 .4rem}.vmail-ssr-shell p,.vmail-ssr-shell li{color:#64748b}.vmail-ssr-shell a{color:#7c3aed;text-decoration:none}.vmail-ssr-shell pre{background:#fff;border:1px solid #e9e7f1;border-radius:.6rem;padding:.8rem;color:#1f1b3a;overflow:auto}.vmail-ssr-shell table{border-collapse:collapse;width:100%}.vmail-ssr-shell th,.vmail-ssr-shell td{border:1px solid #e9e7f1;padding:.5rem}.vmail-ssr-shell footer{margin-top:2rem;border-top:1px solid #e9e7f1;padding-top:1rem}</style>`;
