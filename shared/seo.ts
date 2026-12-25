@@ -1362,38 +1362,38 @@ export const STATIC_PAGES: Record<
   { title: string; description: string; h1: string; summary: string }
 > = {
   "/about": {
-    title: "About Vmail — Open-Source Temporary Email on Cloudflare",
+    title: "关于 Vmail — 基于 Cloudflare 的开源临时邮箱",
     description:
-      "Learn about Vmail.dev, an open-source temporary email service built on Cloudflare Workers and D1 with 24-hour password recovery and REST API.",
-    h1: "About Vmail.dev",
+      "了解 Vmail：基于 Cloudflare Workers 与 D1 构建的开源临时邮箱服务，支持 24 小时密码找回与 REST API。",
+    h1: "关于 Vmail",
     summary:
-      "Vmail.dev is a fast, privacy-first virtual temporary email service running 100% on the Cloudflare network.",
+      "Vmail 是一款极速、隐私优先的虚拟临时邮箱服务，100% 运行在 Cloudflare 网络之上。",
   },
   "/privacy": {
-    title: "Privacy Policy — Vmail Temporary Email",
+    title: "隐私政策 — Vmail 临时邮箱",
     description:
-      "Read the Vmail.dev Privacy Policy covering temporary mailbox data retention, Cloudflare storage, and automatic deletion after expiration.",
-    h1: "Privacy Policy",
+      "阅读 Vmail 隐私政策，了解临时邮箱的数据留存、Cloudflare 存储以及过期后的自动删除规则。",
+    h1: "隐私政策",
     summary:
-      "Vmail minimizes data collection and automatically deletes expired temporary emails from Cloudflare D1 storage.",
+      "Vmail 尽可能减少数据收集，并自动从 Cloudflare D1 存储中删除过期的临时邮箱。",
   },
   "/terms": {
-    title: "Terms of Service — Vmail Temporary Email",
+    title: "服务条款 — Vmail 临时邮箱",
     description:
-      "Review the Vmail.dev Terms of Service, acceptable use guidelines, and usage rules for temporary mailboxes and API access.",
-    h1: "Terms of Service",
+      "查阅 Vmail 服务条款、可接受使用准则，以及临时邮箱与 API 访问的使用规则。",
+    h1: "服务条款",
     summary:
-      "Terms governing the responsible use of Vmail.dev temporary email addresses, outbound messaging, and REST API.",
+      "规范负责任使用 Vmail 临时邮箱地址、发件与 REST API 的相关条款。",
   },
 };
 
 export const API_DOCS_META = {
-  title: "Temp Mail API Documentation — Vmail REST API v1",
+  title: "临时邮箱 API 文档 — Vmail REST API v1",
   description:
-    "Official Vmail REST API v1 docs. Create disposable mailboxes, list messages with cursor pagination, read full email bodies, and automate QA tests.",
-  h1: "Vmail Temp Mail REST API Documentation",
+    "Vmail REST API v1 官方文档：创建一次性邮箱、游标分页列出邮件、读取完整邮件正文，并自动化 QA 测试。",
+  h1: "Vmail 临时邮箱 REST API 文档",
   summary:
-    "Create disposable mailboxes, list incoming emails with cursor pagination, read full HTML/text bodies, and delete messages through Vmail's free REST API v1.",
+    "通过 Vmail 免费 REST API v1 创建一次性邮箱、游标分页列出收件、读取完整 HTML/纯文本正文，并删除邮件。",
   faqs: [
     {
       question: "How do I get a free Vmail API key?",
@@ -1458,20 +1458,23 @@ export function resolvePublicRoute(pathname: string): PublicPageMeta {
 
   const locale = LOCALE_BY_PATH.get(lower);
   if (locale) {
+    // 私有部署：默认根路径（英文 slug ""）替换为简体中文；其余语言路由保持原样
+    const zhHome = SEO_LOCALES.find((l) => l.i18nCode === "zh") ?? locale;
+    const eff = locale.path === "" ? zhHome : locale;
     return {
       kind: "home",
-      path: locale.path,
-      canonicalPath: locale.path,
-      title: locale.title,
-      description: locale.description,
-      htmlLang: locale.htmlLang,
-      i18nCode: locale.i18nCode,
+      path: eff.path,
+      canonicalPath: eff.path,
+      title: eff.title,
+      description: eff.description,
+      htmlLang: eff.htmlLang,
+      i18nCode: eff.i18nCode,
       robots: "index, follow",
-      h1: locale.h1,
-      summary: locale.summary,
+      h1: eff.h1,
+      summary: eff.summary,
       includeHreflang: true,
-      faqs: locale.faqs,
-      locale,
+      faqs: eff.faqs,
+      locale: eff,
     };
   }
 

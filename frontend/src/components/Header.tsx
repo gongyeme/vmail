@@ -94,7 +94,7 @@ export function Header() {
             aria-label={
               zh ? "在 GitHub 上为 Vmail 点 Star" : "Star Vmail on GitHub"
             }
-            title="Star on GitHub"
+            title="在 GitHub 上为 Vmail 点 Star"
           >
             <img src="/brand/github.svg" width="18" height="18" alt="" />
             <span>Star</span>

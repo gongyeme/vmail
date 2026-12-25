@@ -150,7 +150,7 @@ export function DashboardLayout() {
         <button
           className="mobile-close dash-icon-button"
           onClick={() => setOpen(false)}
-          aria-label="Close menu"
+          aria-label="关闭菜单"
         >
           <Icon name="close" />
         </button>

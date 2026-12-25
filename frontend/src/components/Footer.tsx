@@ -12,7 +12,7 @@ export function Footer() {
     <footer className="public-footer mx-auto mt-auto w-full max-w-[1440px] border-t border-[#eceaf3] px-5 pb-10 pt-10 text-[#475569] md:px-10">
       <div className="mb-8 flex flex-col gap-6 border-b border-[#eceaf3] pb-8 md:flex-row md:items-start md:justify-between">
         <nav
-          aria-label="Product guides and legal"
+          aria-label="产品指南与法律信息"
           className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#8a86a3]"
         >
           {FEATURE_LANDINGS.map((feature) => (
@@ -87,7 +87,7 @@ export function Footer() {
           </a>
           <a
             href="mailto:hi@oiov.dev"
-            title="Email"
+            title="邮件"
             className="text-[#8a86a3] hover:text-[#1f1b3a]"
           >
             <MailIcon className="h-6 w-6" />

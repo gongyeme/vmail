@@ -170,7 +170,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
               <button
                 onClick={() => toast.dismiss(toastInstance.id)}
                 className="p-1 rounded-full text-gray-500 hover:bg-slate-100 hover:text-[#1f1b3a] focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                aria-label="Close">
+                aria-label="关闭">
                 <Close className="h-5 w-5" />
               </button>
             </div>
@@ -669,7 +669,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
             type="button"
             className="create-modal-close"
             onClick={() => setShowCreateModal(false)}
-            aria-label="Close"
+            aria-label="关闭"
           >
             <Close className="size-5" />
           </button>

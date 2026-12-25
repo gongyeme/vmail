@@ -13,7 +13,7 @@ export function FeatureLanding({ feature }: { feature: FeatureLandingConfig }) {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 pb-20 pt-28 text-[#1f1b3a] md:px-10">
       <nav
-        aria-label="Breadcrumb"
+        aria-label="面包屑导航"
         className="mb-6 flex items-center gap-2 text-xs text-gray-500"
       >
         <Link to="/" className="hover:text-[#1f1b3a]">
@@ -124,9 +124,9 @@ export function FeatureLanding({ feature }: { feature: FeatureLandingConfig }) {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-gray-500">
               <tr>
-                <th className="p-4">Capability</th>
+                <th className="p-4">功能</th>
                 <th className="p-4 text-cyan-700">Vmail</th>
-                <th className="p-4">Typical alternative</th>
+                <th className="p-4">同类替代</th>
               </tr>
             </thead>
             <tbody>
@@ -149,7 +149,7 @@ export function FeatureLanding({ feature }: { feature: FeatureLandingConfig }) {
 
       <section className="mt-10 rounded-xl border border-cyan-100 bg-white/60 p-6">
         <h2 className="text-xl font-semibold text-[#1f1b3a]">
-          Frequently asked questions
+          常见问题
         </h2>
         <div className="mt-4 divide-y divide-[#eceaf3]">
           {feature.faqs.map((faq) => (
@@ -167,7 +167,7 @@ export function FeatureLanding({ feature }: { feature: FeatureLandingConfig }) {
 
       <section className="mt-10">
         <h2 className="mb-4 text-lg font-semibold text-[#1f1b3a]">
-          Related Vmail guides
+          相关指南
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
           {siblings.map((sibling) => (

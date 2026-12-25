@@ -258,7 +258,7 @@ export function MailList({
               )}
               <button
                 className="p-1 rounded"
-                title="refresh"
+                title="刷新邮件"
                 onClick={onRefresh} // feat: 添加手动刷新事件
                 // fix: 只有在创建地址后，刷新按钮才可用, 且在加载中时禁用
                 disabled={!isAddressCreated || isFetching}>
