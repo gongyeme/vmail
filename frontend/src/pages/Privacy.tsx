@@ -5,113 +5,81 @@ export function Privacy() {
     <div>
       <div className="max-w-[1400px] ">
         <p className="mt-8">
-          At Vmail.DEV, we value the privacy of our users and are committed to
-          protecting their personal information. This Privacy Policy outlines
-          the practices we follow regarding the collection, use, storage, and
-          deletion of data on our one-time email website.
+          在 Vmail，我们重视用户隐私，并致力于保护个人信息。本隐私政策说明了我们在本一次性邮箱网站上，对数据进行收集、使用、存储与删除的相关做法。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Collection of Information">
-          1. Collection of Information
+          1. 信息收集
         </h2>
         <p className="mt-4">
-          We only collect and store an email name for the duration of the
-          session. This information is necessary to facilitate the functioning
-          of our one-time email service.
+          我们仅在会话期间收集并存储邮箱名称。该信息是一次性邮箱服务正常运行所必需的。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Storage of Emails">
-          2. Storage of Emails
+          2. 邮件存储
         </h2>
         <p className="mt-4">
-          All emails sent and received through our one-time email service are
-          temporarily stored in Cloudflare data centers. This storage is
-          essential for the proper delivery and retrieval of emails during the
-          active session.
+          通过本一次性邮箱服务收发的所有邮件，会临时存储在 Cloudflare 数据中心。这一存储是在活跃会话期间正常投递和检索邮件所必需的。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Deletion of Emails">
-          3. Deletion of Emails
+          3. 邮件删除
         </h2>
         <p className="mt-4">
-          Once an email expires, we ensure the complete deletion of the email
-          from our system. This means that all associated data, including the
-          email content and any related information, will be permanently removed
-          from our servers.
+          邮件过期后，我们会确保将其从系统中彻底删除。也就是说，包括邮件内容及相关信息在内的所有关联数据，都会从服务器上永久移除。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Data Security">
-          4. Data Security
+          4. 数据安全
         </h2>
         <p className="mt-4">
-          We take appropriate measures to protect the personal information and
-          emails stored on our website. However, it is important to note that no
-          method of data transmission or storage is completely secure. While we
-          strive to use commercially acceptable means to protect user data, we
-          cannot guarantee absolute security.
+          我们采取适当措施保护本站存储的个人信息与邮件。但请注意，任何数据传输或存储方式都无法做到绝对安全。我们会尽力采用业界普遍认可的手段保护用户数据，但无法保证绝对安全。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Third-Party Services">
-          5. Third-Party Services
+          5. 第三方服务
         </h2>
         <p className="mt-4">
-          We may use third-party services, such as Cloudflare, to assist in the
-          operation and maintenance of our website. These third-party services
-          may have access to certain user data, including email names and
-          content, solely for the purpose of providing their services. We ensure
-          that any third-party services we use are reputable and have
-          appropriate data protection measures in place.
+          我们可能使用 Cloudflare 等第三方服务协助网站的运营与维护。这些第三方服务可能仅为提供其服务而接触到邮箱名称、内容等特定用户数据。我们确保所使用的第三方服务均信誉良好，并具备相应的数据保护措施。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="">
-          6. Information Sharing
+          6. 信息共享
         </h2>
         <p className="mt-4">
-          We do not share, sell, or disclose any personal information or email
-          content to third parties, except as required by law or as necessary to
-          protect our rights, property, or safety.
+          除法律要求，或为保护我们的权利、财产或安全所必需外，我们不会向第三方共享、出售或披露任何个人信息或邮件内容。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Cookies">
-          7. Cookies
+          7. Cookie
         </h2>
         <p className="mt-4">
-          We may use cookies to enhance the user experience on our website.
-          These cookies may collect non-personal information and are used solely
-          for website analytics and functionality purposes.
+          我们可能使用 Cookie 来提升本站的使用体验。这些 Cookie 可能收集非个人信息，仅用于网站分析与功能实现。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Children's Privacy">
-          8. Children's Privacy
+          8. 未成年人隐私
         </h2>
         <p className="mt-4">
-          Our website is not intended for use by individuals under the age of
-          13. We do not knowingly collect personal information from children. If
-          you believe that we may have inadvertently collected personal
-          information from a child under 13, please contact us immediately, and
-          we will take appropriate steps to delete such information.
+          本站不面向 13 岁以下人群使用。我们不会有意收集儿童的个人信息。如果你认为我们可能不慎收集了 13 岁以下儿童的个人信息，请立即联系我们，我们将采取相应措施删除该信息。
         </p>
 
         <h2
           className="mt-8 text-2xl font-bold"
           id="Changes to the Privacy Policy">
-          9. Changes to the Privacy Policy
+          9. 隐私政策变更
         </h2>
         <p className="mt-4">
-          We reserve the right to modify or update this Privacy Policy at any
-          time. Any changes made will be effective immediately upon posting the
-          revised Privacy Policy on our website. It is advisable to review this
-          Privacy Policy periodically for any updates.
+          我们保留随时修改或更新本隐私政策的权利。任何变更在修订后的隐私政策于本站发布后即刻生效。建议定期查阅本隐私政策，了解最新更新。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Contact Us">
-          10. Contact Us
+          10. 联系我们
         </h2>
         <p className="mt-4">
-          If you have any questions, concerns, or feedback regarding this
-          Privacy Policy or our website's privacy practices, please contact us.
+          如果你对本隐私政策或本站的隐私做法有任何疑问、顾虑或反馈，请联系我们。
         </p>
-        <p className="mt-8">Last updated: 2024-03-15</p>
+        <p className="mt-8">最后更新：2024-03-15</p>
       </div>
     </div>
   );

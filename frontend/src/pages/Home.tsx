@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from "react";
+import clsx from "clsx";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,7 @@ import { toast } from "react-hot-toast";
 import { SiteStats } from "../components/SiteStats";
 import { MailList } from "../components/MailList.tsx";
 import { CopyButton } from "../components/CopyButton.tsx";
+import RefreshIcon from "../components/icons/RefreshIcon.tsx";
 import { Modal } from "../components/modal.tsx";
 // feat: 导入 loginByPassword
 import {
@@ -41,7 +43,8 @@ import { HomeSeoSection } from "../components/HomeSeoSection.tsx";
 import { trackEvent } from "../lib/analytics.ts";
 import { SEO_LOCALES, type SeoLocaleConfig } from "../../../shared/seo";
 
-export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) {
+const defaultLocale = SEO_LOCALES.find((l) => l.i18nCode === "zh") ?? SEO_LOCALES[0];
+export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
   const config = useConfig();
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -79,6 +82,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
   const [showCreateModal, setShowCreateModal] = useState(false); // 新建邮箱弹窗
   const [creating, setCreating] = useState(false); // 建箱请求中
   const [mailboxHasPassword, setMailboxHasPassword] = useState(false); // 当前箱是否设过密码
+  const [autoCreated, setAutoCreated] = useState(false); // 进页面是否已自动分配过临时箱
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
 
@@ -297,7 +301,13 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     }
   };
 
-  // 进页面不自动建箱，由用户点「新邮箱」按钮触发创建。
+  // 进页面若无邮箱，自动分配一个 6 位随机临时箱（有人机验证时不自动建）
+  useEffect(() => {
+    if (address || autoCreated || !config) return;
+    if (config.turnstileEnabled) return;
+    setAutoCreated(true);
+    void handleCreateAddress();
+  }, [address, autoCreated, config]);
 
   // 停止使用当前邮箱地址
   const handleStopAddress = () => {
@@ -313,6 +323,24 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
     setExpiryTimestamp(undefined); // 清除过期时间状态
     setMailboxHasPassword(false); // 重置密码标记
     queryClient.invalidateQueries({ queryKey: ["emails"] }); // 清理缓存
+  };
+
+  // 更换为新的随机邮箱：销毁当前箱后重新随机创建一个
+  const handleRefreshMailbox = async () => {
+    if (creating) return;
+    Cookies.remove("userMailbox");
+    Cookies.remove("mailboxToken");
+    Cookies.remove("emailExpiry");
+    setAddress(undefined);
+    setMailboxToken("");
+    setExpiryTimestamp(undefined);
+    setSelectedEmail(null);
+    setHasReceivedEmail(false);
+    setMailboxHasPassword(false);
+    setLocalPart("");
+    setMailboxPassword("");
+    queryClient.invalidateQueries({ queryKey: ["emails"] });
+    await handleCreateAddress();
   };
 
   // feat: 手动刷新邮件
@@ -556,9 +584,20 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
             <label className="mb-label">{t("Email address")}</label>
             <div className="mb-field">
               <span className="mb-value">{address || "···"}</span>
+              <button
+                type="button"
+                className="p-1 rounded-md ml-auto focus:outline-none focus-visible:outline-none"
+                onClick={handleRefreshMailbox}
+                title={t("New random mailbox")}
+                aria-label={t("New random mailbox")}
+              >
+                <RefreshIcon
+                  className={clsx("h-5 w-5 text-gray-400", creating && "animate-spin")}
+                />
+              </button>
               <CopyButton
                 text={address || ""}
-                className="p-1 rounded-md ml-auto"
+                className="p-1 rounded-md"
                 onCopy={() =>
                   trackEvent("mailbox_copied", { locale: locale.i18nCode })
                 }

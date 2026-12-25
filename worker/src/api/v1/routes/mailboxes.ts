@@ -45,7 +45,7 @@ router.post("/", async (c) => {
   if (!domain || !domains.includes(domain))
     return failure("VALIDATION_ERROR", "Invalid domain", 400);
   const address =
-    (body.localPart ?? crypto.randomUUID().replaceAll("-", "").slice(0, 7)) +
+    (body.localPart ?? crypto.randomUUID().replaceAll("-", "").slice(0, 6)) +
     "@" +
     domain;
   const now = new Date(),

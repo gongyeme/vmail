@@ -880,6 +880,15 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
   },
 ];
 
+// 私有部署：落地页链接的简体中文短标签（落地页正文仍为英文，仅导航入口中文化）
+export const FEATURE_LANDING_ZH_LABELS: Record<string, string> = {
+  "temporary-email-with-password": "24 小时密码找回",
+  "cloudflare-temp-email": "开源 Cloudflare 架构",
+  "send-temporary-email": "收发临时邮件",
+  "email-testing-for-qa": "自动化测试 API",
+  "custom-domain-temp-email": "自定义域名",
+};
+
 export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
   {
     slug: "temporary-email-with-password",

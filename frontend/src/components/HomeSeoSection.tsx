@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
-import { FEATURE_LANDINGS, type SeoLocaleConfig } from "../../../shared/seo";
+import {
+  FEATURE_LANDINGS,
+  FEATURE_LANDING_ZH_LABELS,
+  type SeoLocaleConfig,
+} from "../../../shared/seo";
 
 export function HomeSeoSection({ locale }: { locale: SeoLocaleConfig }) {
   return (
@@ -90,14 +94,14 @@ export function HomeSeoSection({ locale }: { locale: SeoLocaleConfig }) {
               to={feature.path}
               className="hover:text-cyan-600 hover:underline"
             >
-              {feature.h1}
+              {FEATURE_LANDING_ZH_LABELS[feature.slug] ?? feature.h1}
             </Link>
           ))}
           <Link
             to="/api-docs"
             className="hover:text-cyan-600 hover:underline"
           >
-            Temp Mail REST API
+            临时邮箱 REST API
           </Link>
         </div>
       </div>

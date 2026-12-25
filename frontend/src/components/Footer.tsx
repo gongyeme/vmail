@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import Twitter from "./icons/Twitter.tsx";
 import GitHub from "./icons/GitHub.tsx";
 import MailIcon from "./icons/MailIcon.tsx";
-import { FEATURE_LANDINGS } from "../../../shared/seo";
+import { FEATURE_LANDINGS, FEATURE_LANDING_ZH_LABELS } from "../../../shared/seo";
 
 /**
  * 网站的页脚组件
@@ -21,20 +21,20 @@ export function Footer() {
               to={feature.path}
               className="hover:text-[#1f1b3a]"
             >
-              {feature.h1}
+              {FEATURE_LANDING_ZH_LABELS[feature.slug] ?? feature.h1}
             </Link>
           ))}
           <Link to="/api-docs" className="hover:text-[#1f1b3a]">
-            API Docs
+            临时邮箱 REST API
           </Link>
           <Link to="/about" className="hover:text-[#1f1b3a]">
-            About
+            关于
           </Link>
           <Link to="/privacy" className="hover:text-[#1f1b3a]">
-            Privacy
+            隐私政策
           </Link>
           <Link to="/terms" className="hover:text-[#1f1b3a]">
-            Terms
+            服务条款
           </Link>
         </nav>
 
@@ -49,7 +49,7 @@ export function Footer() {
             VMAIL.DEV
           </Link>
           <p className="mt-4 text-sm text-[#8a86a3] sm:ml-4 sm:mt-0 sm:border-l sm:border-[#e2e8f0] sm:pl-4">
-            © 2024-2026 Products of{" "}
+            © 2024-2026 由{" "}
             <a
               className="font-semibold underline hover:text-[#1f1b3a]"
               href="https://www.oiov.dev"
@@ -57,8 +57,8 @@ export function Footer() {
               rel="noopener noreferrer"
             >
               oiov
-            </a>
-            .
+            </a>{" "}
+            出品
           </p>
         </div>
         <div className="mt-4 inline-flex justify-center space-x-5 sm:ml-auto sm:mt-0 sm:justify-start">

@@ -5,37 +5,31 @@ export function About() {
     <div>
       <div className="max-w-[1400px] ">
         <p className="mt-8">
-          <strong>Vmail.DEV </strong> is a Virtual temporary email service.{" "}
+          <strong>Vmail</strong> 是一款虚拟临时邮箱服务。
         </p>
         <p className="mt-4">
-          You can get a temporary email without revealing any personal
-          information, which greatly protects your privacy.{" "}
+          无需透露任何个人信息即可获取临时邮箱，充分保护你的隐私。
         </p>
         <p className="mt-4">
-          It supports selecting one domain names, making it convenient for you
-          to use in different scenarios.{" "}
+          支持选择域名，方便在不同场景下使用。
         </p>
         <p className="mt-4">
-          100% running on the <strong>Cloudflare </strong> network, providing
-          you with a super-fast experience.{" "}
+          100% 运行在 <strong>Cloudflare</strong> 网络之上，为你提供极速体验。
         </p>
 
         <p className="mt-4">
-          Misuse of the temporary email service not only violates our terms of
-          service but can also impact the normal use of other users. We
-          encourage each user to use our services responsibly to ensure that
-          resources are allocated and used appropriately.
+          滥用临时邮箱服务不仅违反我们的服务条款，也会影响其他用户的正常使用。请每位用户负责任地使用我们的服务，确保资源得到合理分配与使用。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="copyrights">
-          <a href="#copyrights">Copyrights </a>
+          <a href="#copyrights">版权声明</a>
         </h2>
         <p className="mt-4">
-          All copyrights belong to{" "}
+          全部版权归{" "}
           <a href="https://vmail.dev" rel="nofollow">
-            <strong>Vmail.DEV </strong>{" "}
-          </a>
-          .{" "}
+            <strong>Vmail.DEV</strong>
+          </a>{" "}
+          所有。
         </p>
       </div>
     </div>

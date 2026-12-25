@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRef } from "react";
 import { Icon } from "../dashboard/Icon";
-import { FEATURE_LANDINGS } from "../../../shared/seo";
+import { FEATURE_LANDINGS, FEATURE_LANDING_ZH_LABELS } from "../../../shared/seo";
 import "./header.css";
 
 export function Header() {
@@ -61,7 +61,7 @@ export function Header() {
                   to={feature.path}
                   onClick={closeResources}
                 >
-                  {feature.eyebrow}
+                  {FEATURE_LANDING_ZH_LABELS[feature.slug] ?? feature.eyebrow}
                 </Link>
               ))}
               <Link to="/about" onClick={closeResources}>

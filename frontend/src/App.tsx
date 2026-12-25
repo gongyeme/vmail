@@ -66,6 +66,10 @@ import { SiteUnlock } from "./components/SiteUnlock.tsx";
 import { AuthPage } from "./components/AuthPage.tsx";
 import { Layout } from "./Layout.tsx";
 import { FEATURE_LANDINGS, SEO_LOCALES } from "../../shared/seo";
+
+// 私有部署：首页固定使用简体中文 SEO 文案
+const zhHomeLocale =
+  SEO_LOCALES.find((l) => l.i18nCode === "zh") ?? SEO_LOCALES[0];
 import { useSeoHead } from "./hooks/useSeoHead.ts";
 
 declare global {
@@ -221,9 +225,10 @@ function App() {
                   <Route
                     key={locale.path}
                     path={locale.path}
-                    element={<Home locale={locale} />}
+                    element={<Home locale={zhHomeLocale} />}
                   />
                 ))}
+                {/* 兜底：根路径再次映射中文首页 */}
                 {FEATURE_LANDINGS.map((feature) => (
                   <Route
                     key={feature.path}
@@ -235,7 +240,7 @@ function App() {
                 <Route
                   path="/about"
                   element={
-                    <StaticPageShell title="About Vmail.dev">
+                    <StaticPageShell title="关于">
                       <About />
                     </StaticPageShell>
                   }
@@ -243,7 +248,7 @@ function App() {
                 <Route
                   path="/privacy"
                   element={
-                    <StaticPageShell title="Privacy Policy">
+                    <StaticPageShell title="隐私政策">
                       <Privacy />
                     </StaticPageShell>
                   }
@@ -251,7 +256,7 @@ function App() {
                 <Route
                   path="/terms"
                   element={
-                    <StaticPageShell title="Terms of Service">
+                    <StaticPageShell title="服务条款">
                       <Terms />
                     </StaticPageShell>
                   }
