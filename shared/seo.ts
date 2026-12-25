@@ -1460,7 +1460,7 @@ export function resolvePublicRoute(pathname: string): PublicPageMeta {
   if (locale) {
     // 私有部署：默认根路径（英文 slug ""）替换为简体中文；其余语言路由保持原样
     const zhHome = SEO_LOCALES.find((l) => l.i18nCode === "zh") ?? locale;
-    const eff = locale.path === "" ? zhHome : locale;
+    const eff = locale.path === "/" ? zhHome : locale;
     return {
       kind: "home",
       path: eff.path,
