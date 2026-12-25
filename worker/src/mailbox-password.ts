@@ -2,7 +2,8 @@
 // 存储格式：pbkdf2$<iterations>$<saltB64Url>$<hashB64Url>
 
 const encoder = new TextEncoder();
-const ITERATIONS = 120_000;
+// Cloudflare Worker 的 Web Crypto PBKDF2 迭代次数上限为 100000，不可超过。
+const ITERATIONS = 100_000;
 const KEY_BITS = 256;
 
 const encode = (bytes: Uint8Array) =>
