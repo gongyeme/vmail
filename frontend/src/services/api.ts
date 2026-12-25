@@ -61,8 +61,13 @@ export async function verifyTurnstile(
     body: JSON.stringify({ token, domain, localPart: localPart || undefined, password: password || undefined }),
   });
   if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || "Turnstile verification failed");
+    const errorData = await response.json().catch(() => ({}));
+    const code: string = errorData?.error?.code || errorData?.code || "";
+    const message: string = errorData?.message || errorData?.error?.message || "Request failed";
+    const err: Error & { code?: string; status?: number } = new Error(message);
+    err.code = code;
+    err.status = response.status;
+    throw err;
   }
   return response.json();
 }

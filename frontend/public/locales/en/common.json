@@ -173,5 +173,10 @@
   "Cancel": "Cancel",
   "Create": "Create",
   "Waiting for emails": "Waiting for emails",
-  "Mail sent to this address will appear here in real time.": "Mail sent to this address will appear here in real time."
+  "Mail sent to this address will appear here in real time.": "Mail sent to this address will appear here in real time.",
+  "This prefix is already in use, pick another one.": "This prefix is already in use, pick another one.",
+  "Account pending approval, contact admin.": "Account pending approval, contact admin.",
+  "Please sign in again.": "Please sign in again.",
+  "Account is banned.": "Account is banned.",
+  "Daily mailbox creation limit reached.": "Daily mailbox creation limit reached."
 }

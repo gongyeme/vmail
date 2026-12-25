@@ -279,9 +279,20 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
           ? t("Email created successfully. Your mailbox password has been saved.")
           : t("Email created successfully"),
       );
-    } catch (error) {
-      toast.error(t("Failed to verify captcha"));
-      console.error("Turnstile verification failed:", error);
+    } catch (error: any) {
+      const code = error?.code || "";
+      const reasonMap: Record<string, string> = {
+        MAILBOX_TAKEN: t("This prefix is already in use, pick another one."),
+        PENDING_APPROVAL: t("Account pending approval, contact admin."),
+        UNAUTHORIZED: t("Please sign in again."),
+        ACCOUNT_BANNED: t("Account is banned."),
+        QUOTA_EXCEEDED: t("Daily mailbox creation limit reached."),
+        MAILBOX_LIMIT: t("Daily mailbox creation limit reached."),
+      };
+      const reason =
+        reasonMap[code] || error?.message || t("Failed to verify captcha");
+      toast.error(reason);
+      console.error("Create mailbox failed:", code, error);
     } finally {
       setCreating(false);
     }

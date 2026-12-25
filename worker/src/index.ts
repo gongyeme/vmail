@@ -66,7 +66,7 @@ export interface Env extends Omit<CloudflareBindings, 'RESEND_API_KEY' | 'MAILCH
 // 初始化 Hono 应用
 type AppVariables = { parsedBody: any; mailbox: string; senderId: string; accountId: string; apiKey: { id: string; userId: string; rateLimit: number } };
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
-app.onError((error, c) => { console.error('Request failed', error.message); return failure('SERVICE_UNAVAILABLE', 'Service temporarily unavailable', 503); });
+app.onError((error, c) => { console.error('Request failed', error?.message, error?.stack); return failure('SERVICE_UNAVAILABLE', String(error?.message || 'Service temporarily unavailable'), 503); });
 app.use('/api/*', bodyLimit({ maxSize: 131072 }));
 app.use('/api/*', edgeGuard);
 app.use('/api/*', async (c, next) => { if (c.env.SUSPEND_DATABASE_ACCESS === 'true') return failure('SERVICE_PAUSED', 'Service temporarily paused', 503); await next(); });

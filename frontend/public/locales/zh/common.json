@@ -173,5 +173,10 @@
   "Cancel": "取消",
   "Create": "创建",
   "Waiting for emails": "等待邮件",
-  "Mail sent to this address will appear here in real time.": "发送到这个地址的邮件会实时出现在这里。"
+  "Mail sent to this address will appear here in real time.": "发送到这个地址的邮件会实时出现在这里。",
+  "This prefix is already in use, pick another one.": "该前缀已被占用，换一个试试。",
+  "Account pending approval, contact admin.": "账号待批准，请联系管理员开通。",
+  "Please sign in again.": "登录已失效，请重新登录。",
+  "Account is banned.": "账号已被封禁。",
+  "Daily mailbox creation limit reached.": "今日创建邮箱数量已达上限。"
 }

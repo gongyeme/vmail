@@ -78,6 +78,20 @@ routes.get("/me", (c) =>
   c.json({ user: c.get("account"), maxKeys: MAX_API_KEYS }),
 );
 
+// 临时诊断：仅管理员查看 mailboxes 表结构与迁移记录（定位写库异常）
+routes.get("/debug/columns", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const cols = await c.env.DB.prepare("PRAGMA table_info(mailboxes)").all();
+  let migrations: unknown = [];
+  try {
+    const m = await c.env.DB.prepare("SELECT name FROM d1_migrations ORDER BY id").all();
+    migrations = m.results;
+  } catch {
+    migrations = "migrations table unavailable";
+  }
+  return c.json({ columns: cols.results, migrations });
+});
+
 routes.get("/sending", async (c) => {
   const quota = await c.env.ACCESS.getByName(
     "user:" + c.get("account").id,
