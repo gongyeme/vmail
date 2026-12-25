@@ -92,6 +92,38 @@ routes.get("/debug/columns", async (c) => {
   return c.json({ columns: cols.results, migrations });
 });
 
+// 临时诊断：仅管理员删除指定邮箱及其邮件（清理测试数据）
+routes.post("/debug/purge-mailbox", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const body = await c.req.json<{ address?: string }>();
+  if (!body.address) return failure("VALIDATION_ERROR", "address required", 400);
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(body.address),
+    c.env.DB.prepare("DELETE FROM mailboxes WHERE address=?").bind(body.address),
+  ]);
+  return c.json({ success: true });
+});
+
+// 临时诊断：仅管理员删除指定用户及其名下邮箱、会话、凭证（清理测试数据）
+routes.post("/debug/purge-user", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const body = await c.req.json<{ id?: string }>();
+  if (!body.id) return failure("VALIDATION_ERROR", "id required", 400);
+  const boxes = await c.env.DB.prepare("SELECT address FROM mailboxes WHERE user_id=?").bind(body.id).all();
+  const emailDeletes = (boxes.results as { address: string }[]).map((b) =>
+    c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(b.address),
+  );
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM mailboxes WHERE user_id=?").bind(body.id),
+    ...emailDeletes,
+    c.env.DB.prepare("DELETE FROM auth_session WHERE user_id=?").bind(body.id),
+    c.env.DB.prepare("DELETE FROM auth_account WHERE user_id=?").bind(body.id),
+    c.env.DB.prepare("DELETE FROM auth_apikey WHERE reference_id=?").bind(body.id),
+    c.env.DB.prepare("DELETE FROM auth_user WHERE id=?").bind(body.id),
+  ]);
+  return c.json({ success: true, mailboxes: boxes.results.length });
+});
+
 routes.get("/sending", async (c) => {
   const quota = await c.env.ACCESS.getByName(
     "user:" + c.get("account").id,
