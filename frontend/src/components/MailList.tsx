@@ -140,7 +140,7 @@ export function MailList({
         />
         <div
           onClick={() => onSelectEmail(email)}
-          className="cursor-pointer flex-1 flex flex-col items-start gap-2 rounded-lg border border-zinc-600 p-3 text-left text-sm transition-all hover:bg-zinc-700">
+          className="cursor-pointer flex-1 flex flex-col items-start gap-2 rounded-xl border border-cyan-100 p-3 text-left text-sm transition-all hover:bg-slate-50">
           <div className="flex w-full flex-col gap-1">
             <div className="flex items-center">
               <div className="flex items-center gap-2">
@@ -159,7 +159,7 @@ export function MailList({
             </div>
             <div className="text-xs font-medium">{email.subject}</div>
           </div>
-          <div className="line-clamp-2 text-xs text-zinc-300 font-normal w-full">
+          <div className="line-clamp-2 text-xs text-gray-500 font-normal w-full">
             {(email.text || email.html || "").substring(0, 300)}
           </div>
         </div>
@@ -168,14 +168,14 @@ export function MailList({
   };
 
   return (
-    <div className="mail-panel rounded-md border border-cyan-50/20 text-white">
+    <div className="mail-panel rounded-2xl border border-cyan-100 bg-white/70 text-[#1f1b3a] shadow-sm">
       {/* 邮件列表头部 */}
-      <div className="w-full rounded-t-md p-2 flex items-center bg-zinc-800 text-zinc-200 gap-2">
+      <div className="w-full rounded-t-2xl p-3 flex items-center bg-white/80 text-[#1f1b3a] gap-2 border-b border-cyan-100">
         <div className="flex items-center justify-start gap-2 font-bold">
           <MailIcon className="size-6" />
           {t("INBOX")}
           {isAddressCreated && emails.length > 0 && !selectedEmail && (
-            <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-zinc-600 rounded-full">
+            <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-cyan-700 bg-cyan-100 rounded-full">
               {emails.length}
             </span>
           )}
@@ -232,7 +232,7 @@ export function MailList({
                 <>
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded bg-zinc-700 border-zinc-600 text-cyan-600 focus:ring-cyan-500"
+                    className="h-4 w-4 rounded bg-white border-zinc-300 text-cyan-600 focus:ring-cyan-500"
                     title="全选"
                     checked={
                       selectedIds.length === emails.length && emails.length > 0

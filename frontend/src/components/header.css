@@ -5,10 +5,10 @@
   right: 0;
   height: 76px;
   z-index: 30;
-  background: #1d2320ef;
+  background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(20px);
-  border-bottom: 1px solid #ffffff0d;
-  color: #eef3f0;
+  border-bottom: 1px solid #eceaf3;
+  color: #1f1b3a;
 }
 .public-header-inner {
   max-width: 1440px;
@@ -28,32 +28,32 @@
   letter-spacing: -0.8px;
 }
 .public-brand > span {
-  background: #2d806c;
-  border: 1px solid #5b9b8744;
+  background: #7c3aed;
+  border: 1px solid #7c3aed;
   border-radius: 11px;
   width: 35px;
   height: 35px;
   display: grid;
   place-items: center;
-  color: #dcefe7;
+  color: #ffffff;
 }
 .public-nav {
   display: flex;
   align-items: center;
   gap: 30px;
   font-size: 12px;
-  color: #99a9a3;
+  color: #64748b;
 }
 .public-nav > a {
   padding: 10px 0;
   white-space: nowrap;
 }
 .public-nav > a.active {
-  color: #f1f8f3;
+  color: #1f1b3a;
 }
 .public-nav a:hover,
 .public-nav button:hover {
-  color: #c2e9d8;
+  color: #7c3aed;
 }
 .public-resources {
   position: relative;
@@ -73,11 +73,11 @@
   top: 35px;
   left: -15px;
   width: 220px;
-  background: #252a2a;
-  border: 1px solid #404c45;
+  background: #ffffff;
+  border: 1px solid #eceaf3;
   border-radius: 10px;
   padding: 7px;
-  box-shadow: 0 10px 40px #0005;
+  box-shadow: 0 10px 40px rgba(109, 92, 241, 0.16);
 }
 .public-resources button,
 .public-resources a {
@@ -86,10 +86,12 @@
   width: 100%;
   padding: 9px 11px;
   border-radius: 6px;
+  color: #475569;
 }
 .public-resources button:hover,
 .public-resources a:hover {
-  background: #303b35;
+  background: #f1f0f8;
+  color: #7c3aed;
 }
 .public-actions {
   display: flex;
@@ -99,24 +101,24 @@
 }
 .public-actions select {
   background: transparent;
-  color: #9baa9f;
+  color: #475569;
   font-size: 11px;
   max-width: 90px;
   border: 0;
   cursor: pointer;
 }
 .public-actions option {
-  background: #232824;
-  color: white;
+  background: #ffffff;
+  color: #1f1b3a;
 }
 .public-account-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid #536b5d;
-  background: #dfece1;
-  color: #294c39;
+  border: 1px solid #ddd6fe;
+  background: #f0ecfe;
+  color: #7c3aed;
   border-radius: 8px;
   padding: 8px 13px;
   font-size: 12px;
@@ -124,7 +126,7 @@
   white-space: nowrap;
 }
 .public-account-button:hover {
-  background: #ebf4ec;
+  background: #e9e2fd;
 }
 .public-avatar {
   width: 20px;
@@ -132,11 +134,11 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #b9d1bd;
+  background: #ddd6fe;
   font-size: 10px;
 }
 .public-header :focus-visible {
-  outline: 2px solid #9bc3af;
+  outline: 2px solid #7c3aed;
   outline-offset: 5px;
 }
 @media (max-width: 760px) {
@@ -208,17 +210,17 @@
   gap: 8px;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid #536b5d;
+  border: 1px solid #ddd6fe;
   border-radius: 8px;
-  color: #dfece1;
+  color: #475569;
   font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
   flex-shrink: 0;
 }
 .public-github-star:hover {
-  background: #2c3c31;
-  border-color: #80a88e;
+  background: #f1f0f8;
+  border-color: #c4b5fd;
 }
 .public-github-star img {
   display: block;

@@ -156,16 +156,16 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
       toast(
         (toastInstance) => (
           // 优化：为弹窗添加独立的标题栏和关闭按钮，并调整整体样式
-          <div className="w-full max-w-lg p-4 bg-slate-800 text-white rounded-lg shadow-lg border border-slate-700">
+          <div className="w-full max-w-lg p-4 bg-white text-[#1f1b3a] rounded-2xl shadow-lg border border-slate-200">
             {/* 标题栏：包含图标、标题和关闭按钮 */}
-            <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-700">
+            <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <PasswordIcon className="h-6 w-6 text-cyan-400" />
+                <PasswordIcon className="h-6 w-6 text-cyan-600" />
                 <h3 className="text-lg font-semibold">{t("View password")}</h3>
               </div>
               <button
                 onClick={() => toast.dismiss(toastInstance.id)}
-                className="p-1 rounded-full text-gray-400 hover:bg-slate-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className="p-1 rounded-full text-gray-500 hover:bg-slate-100 hover:text-[#1f1b3a] focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 aria-label="Close">
                 <Close className="h-5 w-5" />
               </button>
@@ -173,16 +173,16 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
 
             {/* 内容区域 */}
             <div>
-              <p className="text-sm text-gray-300">
+              <p className="text-sm text-gray-600">
                 {t("Save your password and continue using this email in 1 day")}
               </p>
-              <div className="mt-2 flex items-center text-sm bg-slate-700 px-2 py-1 rounded">
-                <span className="flex-1 font-mono break-all text-gray-100">
+              <div className="mt-2 flex items-center text-sm bg-slate-100 px-2 py-1 rounded">
+                <span className="flex-1 font-mono break-all text-gray-800">
                   {password}
                 </span>
                 <CopyButton text={password} className="p-1" />
               </div>
-              <p className="mt-3 text-xs text-yellow-400">
+              <p className="mt-3 text-xs text-amber-600">
                 {t(
                   "Remember your password, otherwise your email will expire and cannot be retrieved",
                 )}
@@ -504,10 +504,10 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
           </div>
         </InfoModal>
       )}
-      <div className="home-sidebar flex flex-col text-white items-start gap-2">
+      <div className="home-sidebar flex flex-col items-start gap-4">
         {/* 左侧信息面板 */}
-        <div className="w-full mb-4 md:max-w-[350px] shrink-0 group group-hover:before:duration-500 group-hover:after:duration-500 after:duration-500 hover:border-cyan-600 hover:before:[box-shadow:_20px_20px_20px_30px_#438461] duration-500 before:duration-500 hover:duration-500 hover:after:-right-8 hover:before:right-12 hover:before:-bottom-8 hover:before:blur origin-left hover:decoration-2 relative bg-neutral-800 border text-left p-4 rounded-lg overflow-hidden border-cyan-50/20 before:absolute before:w-12 before:h-12 before:content[''] before:right-1 before:top-1 before:z-10 before:bg-emerald-700 before:rounded-full before:blur-lg  after:absolute after:z-10 after:w-20 after:h-20 after:content['']  after:bg-lime-200 after:right-8 after:top-3 after:rounded-full after:blur-lg">
-          <h1 className="text-gray-50 text-xl font-bold mb-3 group-hover:text-cyan-500 duration-500">
+        <div className="w-full mb-4 shrink-0 group relative bg-neutral-800 border text-left p-5 rounded-2xl overflow-hidden border-cyan-100 shadow-sm">
+          <h1 className="text-[#1f1b3a] text-xl font-bold mb-3 group-hover:text-cyan-600 duration-500">
             {locale.h1}
           </h1>
           {config.showAff && locale.i18nCode.startsWith("zh") && (
@@ -521,7 +521,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
               Vmail & Nbility 联动注册送 Claude Code、Codex 免费额度
             </button>
           )}
-          <div className="flex flex-col gap-4 text-sm text-gray-200">
+          <div className="flex flex-col gap-4 text-sm text-gray-600">
             <a
               href="https://github.com/oiov/vmail"
               target="_blank"
@@ -549,11 +549,11 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
 
         {/* 根据是否存在邮箱地址显示不同内容 */}
         {address ? (
-          <div className="w-full md:max-w-[350px] mb-4">
-            <div className="mb-4 font-semibold text-sm">
+          <div className="w-full mb-4 bg-white/70 border border-cyan-100 rounded-2xl p-5 shadow-sm">
+            <div className="mb-4 font-semibold text-sm text-[#1f1b3a]">
               {t("Email address")}
             </div>
-            <div className="flex items-center text-zinc-100 bg-white/10 backdrop-blur-xl shadow-inner px-4 py-4 rounded-md w-full">
+            <div className="flex items-center text-[#1f1b3a] bg-slate-50 border border-cyan-100 px-4 py-4 rounded-xl w-full">
               <span className="truncate">{address}</span>
               <CopyButton
                 text={address}
@@ -572,19 +572,19 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
             )}
             <button
               onClick={handleStopAddress}
-              className="py-2.5 rounded-md w-full bg-cyan-600 hover:opacity-90 disabled:cursor-not-allowed disabled:bg-zinc-500">
+              className="py-2.5 rounded-xl w-full bg-cyan-600 text-white hover:bg-cyan-700 disabled:cursor-not-allowed disabled:bg-zinc-300">
               {t("Stop")}
             </button>
           </div>
         ) : (
-          <div className="w-full md:max-w-[350px]">
+          <div className="w-full bg-white/70 border border-cyan-100 rounded-2xl p-5 shadow-sm">
             {/* 邮箱域名后缀选择 */}
             <div className="mb-4">
-              <div className="mb-3 font-semibold">{t("Domain")}</div>
+              <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Domain")}</div>
               <select
                 value={selectedDomain}
                 onChange={(e) => setSelectedDomain(e.target.value)}
-                className="w-full p-2.5 rounded-md bg-white/10 text-white border border-cyan-50/20">
+                className="w-full p-2.5 rounded-xl bg-slate-50 text-[#1f1b3a] border border-cyan-100">
                 {config.emailDomain.map((domain) => (
                   <option key={domain} value={domain} className="text-black">
                     @{domain}
@@ -594,13 +594,13 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
             </div>
             {config.turnstileEnabled && (
               <div className="text-sm relative mb-4">
-                <div className="mb-3 font-semibold">{t("Validater")}</div>
-                <div className="[&_iframe]:!w-full h-[65px] max-w-full bg-gray-700">
+                <div className="mb-3 font-semibold text-[#1f1b3a]">{t("Validater")}</div>
+                <div className="[&_iframe]:!w-full h-[65px] max-w-full">
                   <Turnstile
-                    className="w-full border border-cyan-50/20"
+                    className="w-full"
                     siteKey={config.turnstileKey}
                     onSuccess={setTurnstileToken}
-                    options={{ theme: "dark", size: "flexible" }}
+                    options={{ theme: "light", size: "flexible" }}
                   />
                 </div>
               </div>
@@ -608,7 +608,7 @@ export function Home({ locale = SEO_LOCALES[0] }: { locale?: SeoLocaleConfig }) 
             <button
               onClick={handleCreateAddress}
               disabled={config.turnstileEnabled && !turnstileToken}
-              className="py-2.5 rounded-md w-full bg-cyan-600 hover:opacity-90 disabled:cursor-not-allowed disabled:bg-zinc-500">
+              className="py-2.5 rounded-xl w-full bg-cyan-600 text-white hover:bg-cyan-700 disabled:cursor-not-allowed disabled:bg-zinc-300">
               {t("Create temporary email")}
             </button>
             <p

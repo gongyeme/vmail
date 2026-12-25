@@ -274,7 +274,8 @@ export function buildSsrFallbackHtml(page: PublicPageMeta): string {
     `<footer><nav aria-label="Guides">${featureLinks} <a href="/api-docs">API Docs</a> <a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav><nav aria-label="Languages">${localeLinks}</nav></footer>`,
   );
 
-  return `<div class="vmail-ssr-shell" style="padding:2rem;color:#eef3f0;background:#1d2120;font-family:system-ui,-apple-system,sans-serif">${sections.join("")}</div>`;
+  const shellStyle = `<style>.vmail-ssr-shell{background:linear-gradient(160deg,#eef0fb 0%,#e9eef9 48%,#f3eefb 100%);color:#1f1b3a;padding:2rem;font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto}.vmail-ssr-shell h1{font-size:1.8rem;color:#1f1b3a;margin:.5rem 0}.vmail-ssr-shell h2{font-size:1.1rem;color:#1f1b3a;margin:1rem 0 .4rem}.vmail-ssr-shell p,.vmail-ssr-shell li{color:#64748b}.vmail-ssr-shell a{color:#7c3aed;text-decoration:none}.vmail-ssr-shell pre{background:#fff;border:1px solid #e9e7f1;border-radius:.6rem;padding:.8rem;color:#1f1b3a;overflow:auto}.vmail-ssr-shell table{border-collapse:collapse;width:100%}.vmail-ssr-shell th,.vmail-ssr-shell td{border:1px solid #e9e7f1;padding:.5rem}.vmail-ssr-shell footer{margin-top:2rem;border-top:1px solid #e9e7f1;padding-top:1rem}</style>`;
+  return `<div class="vmail-ssr-shell">${shellStyle}${sections.join("")}</div>`;
 }
 
 export function renderSeoHtml(

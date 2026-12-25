@@ -68,18 +68,18 @@ messages = requests.get(
     ],
   ];
   return (
-    <main className="public-docs mx-auto w-full max-w-5xl px-5 pb-20 pt-28 text-white md:px-10">
+    <main className="public-docs mx-auto w-full max-w-5xl px-5 pb-20 pt-28 text-[#1f1b3a] md:px-10">
       <div className="mb-10">
         <h1 className="text-4xl font-semibold">
           {zh ? "Vmail 临时邮箱 REST API 文档" : API_DOCS_META.h1}
         </h1>
-        <p className="my-4 text-zinc-400">
+        <p className="my-4 text-gray-500">
           {zh
             ? "通过 REST API 创建临时邮箱、查询邮件列表、读取和删除邮件。"
             : "Create mailboxes, list messages, and read or delete email through the REST API."}
         </p>
-        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-zinc-700 p-5">
-          <p className="flex-1 text-sm text-zinc-400">
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-cyan-100 p-5">
+          <p className="flex-1 text-sm text-gray-500">
             {zh
               ? "登录后可免费创建 API Key，每个账号最多 3 个。"
               : "Sign in to create up to 3 free API keys."}
@@ -102,10 +102,10 @@ messages = requests.get(
         </div>
       </div>{" "}
       <section className="space-y-6">
-        <div className="rounded-xl border border-zinc-700 p-5 text-sm leading-7 text-zinc-400">
+        <div className="rounded-xl border border-cyan-100 p-5 text-sm leading-7 text-gray-500">
           <p>
             Base URL:{" "}
-            <code className="break-all text-cyan-200">
+            <code className="break-all text-cyan-700">
               {window.location.origin}/api/v1
             </code>
           </p>
@@ -118,24 +118,24 @@ messages = requests.get(
         <h2 className="text-2xl font-semibold">
           {zh ? "快速开始" : "Quick start"}
         </h2>
-        <p className="text-sm leading-6 text-zinc-400">
+        <p className="text-sm leading-6 text-gray-500">
           {zh
             ? "通过 Authorization: Bearer 或 X-API-Key 请求头传入密钥。密钥只能在服务端使用，请勿放入公开的前端代码。"
             : "Pass your key in the Authorization: Bearer or X-API-Key header. Keep it on your server; never expose it in public frontend code."}
         </p>
-        <div className="relative rounded-xl border border-zinc-700 bg-black/30 p-5">
+        <div className="relative rounded-xl border border-cyan-100 bg-slate-50 p-5">
           <div className="absolute right-3 top-3">
             <CopyButton
               text={sample}
               onCopy={() => trackEvent("api_docs_copy_code", { lang: "curl" })}
             />
           </div>
-          <pre className="overflow-x-auto pr-7 text-xs leading-7 text-cyan-100">
+          <pre className="overflow-x-auto pr-7 text-xs leading-7 text-gray-700">
             <code>{sample}</code>
           </pre>
         </div>
-        <div className="relative rounded-xl border border-zinc-700 bg-black/30 p-5">
-          <div className="mb-2 text-xs font-medium text-zinc-400">
+        <div className="relative rounded-xl border border-cyan-100 bg-slate-50 p-5">
+          <div className="mb-2 text-xs font-medium text-gray-500">
             Node.js / Playwright (fetch)
           </div>
           <div className="absolute right-3 top-3">
@@ -144,12 +144,12 @@ messages = requests.get(
               onCopy={() => trackEvent("api_docs_copy_code", { lang: "node" })}
             />
           </div>
-          <pre className="overflow-x-auto pr-7 text-xs leading-7 text-cyan-100">
+          <pre className="overflow-x-auto pr-7 text-xs leading-7 text-gray-700">
             <code>{nodeSample}</code>
           </pre>
         </div>
-        <div className="relative rounded-xl border border-zinc-700 bg-black/30 p-5">
-          <div className="mb-2 text-xs font-medium text-zinc-400">
+        <div className="relative rounded-xl border border-cyan-100 bg-slate-50 p-5">
+          <div className="mb-2 text-xs font-medium text-gray-500">
             Python (requests)
           </div>
           <div className="absolute right-3 top-3">
@@ -160,13 +160,13 @@ messages = requests.get(
               }
             />
           </div>
-          <pre className="overflow-x-auto pr-7 text-xs leading-7 text-cyan-100">
+          <pre className="overflow-x-auto pr-7 text-xs leading-7 text-gray-700">
             <code>{pythonSample}</code>
           </pre>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-zinc-700">
+        <div className="overflow-x-auto rounded-xl border border-cyan-100">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-800 text-zinc-400">
+            <thead className="bg-slate-50 text-gray-500">
               <tr>
                 <th className="p-4">Method</th>
                 <th className="p-4">Endpoint</th>
@@ -175,24 +175,24 @@ messages = requests.get(
             </thead>
             <tbody>
               {endpoints.map(([method, path, description]) => (
-                <tr key={method + path} className="border-t border-zinc-800">
-                  <td className="p-4 font-mono text-xs text-cyan-300">
+                <tr key={method + path} className="border-t border-cyan-100">
+                  <td className="p-4 font-mono text-xs text-cyan-600">
                     {method}
                   </td>
                   <td className="p-4 font-mono text-xs">{path}</td>
-                  <td className="p-4 text-zinc-400">{description}</td>
+                  <td className="p-4 text-gray-500">{description}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="text-sm leading-7 text-zinc-400">
+        <p className="text-sm leading-7 text-gray-500">
           {zh
             ? "创建请求支持 localPart、domain、expiresIn（60–86400 秒）。邮箱属于账号，3 个 Key 均可访问。列表最多返回 50 封摘要，使用 pagination.nextCursor 获取下一页，不提供总数和页码。"
             : "Creation accepts localPart, domain and expiresIn (60–86400 seconds). Mailboxes belong to your account and are accessible with any of your 3 keys. Lists return up to 50 summaries; pass pagination.nextCursor for the next page. Total counts and page numbers are not returned."}
         </p>
-        <div className="rounded-xl border border-zinc-700 p-5 text-sm leading-7 text-zinc-400">
-          <h3 className="mb-2 font-medium text-white">
+        <div className="rounded-xl border border-cyan-100 p-5 text-sm leading-7 text-gray-500">
+          <h3 className="mb-2 font-medium text-[#1f1b3a]">
             {zh ? "额度与轮询" : "Quotas and polling"}
           </h3>
           {zh
@@ -201,23 +201,23 @@ messages = requests.get(
         </div>
       </section>
       <ApiReference zh={zh} domain={config.emailDomain?.[0] || "example.com"} />
-      <section className="mt-12 rounded-xl border border-zinc-700 bg-[#1e2621] p-6">
-        <h2 className="text-xl font-semibold text-white">
+      <section className="mt-12 rounded-xl border border-cyan-100 bg-white/60 p-6">
+        <h2 className="text-xl font-semibold text-[#1f1b3a]">
           {zh ? "常见问题与相关指南" : "API FAQ & Guides"}
         </h2>
         <div className="mt-4 divide-y divide-zinc-800">
           {API_DOCS_META.faqs.map((faq) => (
             <details key={faq.question} className="py-3" open>
-              <summary className="cursor-pointer list-none text-sm font-medium text-white">
+              <summary className="cursor-pointer list-none text-sm font-medium text-[#1f1b3a]">
                 {faq.question}
               </summary>
-              <p className="mt-2 text-sm leading-6 text-zinc-400">
+              <p className="mt-2 text-sm leading-6 text-gray-500">
                 {faq.answer}
               </p>
             </details>
           ))}
         </div>
-        <div className="mt-5 flex flex-wrap gap-4 border-t border-zinc-800 pt-4 text-xs text-cyan-300">
+        <div className="mt-5 flex flex-wrap gap-4 border-t border-cyan-100 pt-4 text-xs text-cyan-600">
           <Link to="/email-testing-for-qa" className="hover:underline">
             Automated Email Testing for QA & Playwright →
           </Link>

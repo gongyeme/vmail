@@ -92,7 +92,7 @@ export function SiteStats() {
       <div className="site-stats">
         <div className="site-stats-grid animate-pulse">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-20 bg-zinc-700/50 rounded-lg"></div>
+            <div key={i} className="h-20 bg-white/60 rounded-xl"></div>
           ))}
         </div>
       </div>

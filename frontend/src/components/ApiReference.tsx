@@ -3,11 +3,11 @@ import { CopyButton } from "./CopyButton";
 type Row = [string, string, string];
 function Code({ text }: { text: string }) {
   return (
-    <div className="relative min-w-0 rounded-lg border border-zinc-800 bg-black/30 p-4">
+    <div className="relative min-w-0 rounded-lg border border-cyan-100 bg-slate-50 p-4">
       <div className="absolute right-2 top-2">
         <CopyButton text={text} />
       </div>
-      <pre className="overflow-x-auto pr-8 text-xs leading-6 text-zinc-300">
+      <pre className="overflow-x-auto pr-8 text-xs leading-6 text-gray-700">
         <code>{text}</code>
       </pre>
     </div>
@@ -15,9 +15,9 @@ function Code({ text }: { text: string }) {
 }
 function Fields({ rows, zh }: { rows: Row[]; zh: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-800">
+    <div className="overflow-x-auto rounded-lg border border-cyan-100">
       <table className="w-full text-left text-sm">
-        <thead className="bg-zinc-900 text-zinc-400">
+        <thead className="bg-slate-50 text-gray-500">
           <tr>
             <th className="p-3">{zh ? "字段" : "Field"}</th>
             <th className="p-3">{zh ? "类型" : "Type"}</th>
@@ -26,10 +26,10 @@ function Fields({ rows, zh }: { rows: Row[]; zh: boolean }) {
         </thead>
         <tbody>
           {rows.map(([name, type, description]) => (
-            <tr key={name} className="border-t border-zinc-800">
-              <td className="p-3 font-mono text-xs text-cyan-200">{name}</td>
-              <td className="p-3 text-xs text-zinc-400">{type}</td>
-              <td className="min-w-48 p-3 leading-6 text-zinc-400">
+            <tr key={name} className="border-t border-cyan-100">
+              <td className="p-3 font-mono text-xs text-cyan-700">{name}</td>
+              <td className="p-3 text-xs text-gray-500">{type}</td>
+              <td className="min-w-48 p-3 leading-6 text-gray-500">
                 {description}
               </td>
             </tr>
@@ -261,7 +261,7 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
         <h2 id="reference-title" className="text-2xl font-semibold">
           {t("接口参考", "API reference")}
         </h2>
-        <p className="mt-3 text-sm leading-7 text-zinc-400">
+        <p className="mt-3 text-sm leading-7 text-gray-500">
           {t(
             "以下接口均需要 API Key，无需在 API 请求中携带浏览器登录 Cookie。邮箱属于账号，同一账号的所有有效 Key 均可访问。时间字段使用 ISO 8601 格式。",
             "All endpoints require an API key; browser session cookies are not needed for API requests. Mailboxes belong to your account and can be accessed with any of its active keys. Timestamps use ISO 8601.",
@@ -275,14 +275,14 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
             <a
               key={e.id}
               href={"#" + e.id}
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-cyan-300 hover:bg-zinc-800"
+              className="rounded-lg border border-cyan-200 px-3 py-2 text-sm text-cyan-700 hover:bg-slate-50"
             >
               {e.title}
             </a>
           ))}
           <a
             href="#api-errors"
-            className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-cyan-300"
+            className="rounded-lg border border-cyan-200 px-3 py-2 text-sm text-cyan-700"
           >
             {t("错误处理", "Error handling")}
           </a>
@@ -292,16 +292,16 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
         <article
           id={e.id}
           key={e.id}
-          className="scroll-mt-24 space-y-5 border-t border-zinc-800 pt-8"
+          className="scroll-mt-24 space-y-5 border-t border-cyan-100 pt-8"
         >
           <h3 className="text-xl font-semibold">{e.title}</h3>
           <p className="break-all font-mono text-sm">
-            <span className="mr-3 rounded bg-cyan-950 px-2 py-1 text-cyan-300">
+            <span className="mr-3 rounded bg-cyan-100 px-2 py-1 text-cyan-700">
               {e.method}
             </span>
             /api/v1{e.path}
           </p>
-          <p className="text-sm leading-7 text-zinc-400">{e.description}</p>
+          <p className="text-sm leading-7 text-gray-500">{e.description}</p>
           <h4 className="text-sm font-medium">
             {e.method === "POST"
               ? t("请求体 · JSON", "Request body · JSON")
@@ -318,7 +318,7 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
           <Code text={e.response} />
           {e.id === "list-messages" && (
             <>
-              <p className="text-sm leading-7 text-zinc-400">
+              <p className="text-sm leading-7 text-gray-500">
                 {t(
                   "pagination.nextCursor 为 null 表示没有下一页。非空时用下面的方式请求下一页。游标是不透明字符串，不应自行生成或修改。轮询新邮件时从不带 cursor 的第一页开始。v3 不再提供 page、total、totalPages 或实时 messageCount。",
                   "A null pagination.nextCursor means there is no next page. Otherwise, request the next page as shown below. Cursors are opaque; do not generate or modify them. Poll for new messages from the first page without a cursor. v3 does not return page, total, totalPages or a live messageCount.",
@@ -384,7 +384,7 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
       ))}
       <section
         id="api-errors"
-        className="scroll-mt-24 space-y-5 border-t border-zinc-800 pt-8"
+        className="scroll-mt-24 space-y-5 border-t border-cyan-100 pt-8"
       >
         <h3 className="text-xl font-semibold">
           {t("错误处理与重试", "Errors and retries")}
@@ -398,7 +398,7 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
             message: "Shared user quota exceeded",
           })}
         />
-        <p className="text-sm leading-7 text-zinc-400">
+        <p className="text-sm leading-7 text-gray-500">
           {t(
             "客户端应根据 HTTP 状态码和 error.code 判断错误，error.message 用于说明。部分错误没有顶层 message。",
             "Use the HTTP status and error.code for error handling; error.message describes the issue. Some errors omit the top-level message.",
@@ -470,7 +470,7 @@ export function ApiReference({ zh, domain }: { zh: boolean; domain: string }) {
             ],
           ]}
         />
-        <p className="text-sm leading-7 text-zinc-400">
+        <p className="text-sm leading-7 text-gray-500">
           {t(
             "X-RateLimit-Remaining 表示本次请求涉及的账号额度中最小的剩余值。失败请求可能消耗额度；删除或重建 Key 不重置额度。建议从每 60 秒轮询开始，空闲时延长间隔。创建请求未收到响应时不要无限重试：API 不提供幂等键，随机地址重试可能创建多个邮箱。",
             "X-RateLimit-Remaining reports the smallest remaining account quota applicable to the request. Failed requests may consume quota; rotating keys does not reset it. Start polling every 60 seconds and increase the interval when idle. Do not retry mailbox creation indefinitely after a lost response: the API has no idempotency keys and random-address retries can create multiple mailboxes.",

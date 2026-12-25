@@ -9,45 +9,45 @@ import { FEATURE_LANDINGS, SEO_LOCALES } from "../../../shared/seo";
  */
 export function Footer() {
   return (
-    <footer className="public-footer mx-auto mt-auto w-full max-w-[1440px] border-t border-[#ffffff0d] px-5 pb-10 pt-10 text-white md:px-10">
-      <div className="mb-8 flex flex-col gap-6 border-b border-[#ffffff0d] pb-8 md:flex-row md:items-start md:justify-between">
+    <footer className="public-footer mx-auto mt-auto w-full max-w-[1440px] border-t border-[#eceaf3] px-5 pb-10 pt-10 text-[#475569] md:px-10">
+      <div className="mb-8 flex flex-col gap-6 border-b border-[#eceaf3] pb-8 md:flex-row md:items-start md:justify-between">
         <nav
           aria-label="Product guides and legal"
-          className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#9eaea3]"
+          className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#8a86a3]"
         >
           {FEATURE_LANDINGS.map((feature) => (
             <Link
               key={feature.slug}
               to={feature.path}
-              className="hover:text-white"
+              className="hover:text-[#1f1b3a]"
             >
               {feature.h1}
             </Link>
           ))}
-          <Link to="/api-docs" className="hover:text-white">
+          <Link to="/api-docs" className="hover:text-[#1f1b3a]">
             API Docs
           </Link>
-          <Link to="/about" className="hover:text-white">
+          <Link to="/about" className="hover:text-[#1f1b3a]">
             About
           </Link>
-          <Link to="/privacy" className="hover:text-white">
+          <Link to="/privacy" className="hover:text-[#1f1b3a]">
             Privacy
           </Link>
-          <Link to="/terms" className="hover:text-white">
+          <Link to="/terms" className="hover:text-[#1f1b3a]">
             Terms
           </Link>
         </nav>
 
         <nav
           aria-label="Languages"
-          className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#9eaea3] md:max-w-md md:justify-end"
+          className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#8a86a3] md:max-w-md md:justify-end"
         >
           {SEO_LOCALES.map((locale) => (
             <Link
               key={locale.path}
               to={locale.path}
               hrefLang={locale.hreflang}
-              className="hover:text-white"
+              className="hover:text-[#1f1b3a]"
             >
               {locale.nativeName}
             </Link>
@@ -63,10 +63,10 @@ export function Footer() {
           >
             VMAIL.DEV
           </Link>
-          <p className="mt-4 text-sm text-gray-400 sm:ml-4 sm:mt-0 sm:border-l sm:border-gray-600 sm:pl-4">
+          <p className="mt-4 text-sm text-[#8a86a3] sm:ml-4 sm:mt-0 sm:border-l sm:border-[#e2e8f0] sm:pl-4">
             © 2024-2026 Products of{" "}
             <a
-              className="font-semibold underline hover:text-gray-300"
+              className="font-semibold underline hover:text-[#1f1b3a]"
               href="https://www.oiov.dev"
               target="_blank"
               rel="noopener noreferrer"
@@ -83,7 +83,7 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             title="LikeDo"
-            className="scale-[1.2] text-gray-400 hover:text-gray-300"
+            className="scale-[1.2] text-[#8a86a3] hover:text-[#1f1b3a]"
           >
             <img src="/likedo.svg" alt="LikeDo" className="h-6 w-6" />
           </a>
@@ -92,7 +92,7 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             title="AttachReady"
-            className="scale-[1.1] text-gray-400 hover:text-gray-300"
+            className="scale-[1.1] text-[#8a86a3] hover:text-[#1f1b3a]"
           >
             <img
               src="/attachready.png"
@@ -103,7 +103,7 @@ export function Footer() {
           <a
             href="mailto:hi@oiov.dev"
             title="Email"
-            className="text-gray-400 hover:text-gray-300"
+            className="text-[#8a86a3] hover:text-[#1f1b3a]"
           >
             <MailIcon className="h-6 w-6" />
           </a>
@@ -112,7 +112,7 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             title="Twitter"
-            className="text-gray-400 hover:text-gray-300"
+            className="text-[#8a86a3] hover:text-[#1f1b3a]"
           >
             <Twitter />
           </a>
@@ -121,7 +121,7 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             title="Github"
-            className="text-gray-400 hover:text-gray-300"
+            className="text-[#8a86a3] hover:text-[#1f1b3a]"
           >
             <GitHub />
           </a>
