@@ -1,4 +1,4 @@
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   keepPreviousData,
@@ -47,6 +47,7 @@ type Detail = {
 };
 export function Admin() {
   const client = useQueryClient();
+  const navigate = useNavigate();
   const [roleError, setRoleError] = useState(""),
     [roleBusy, setRoleBusy] = useState(false);
   const { data: account, isLoading } = useAccount(),
@@ -175,6 +176,31 @@ export function Admin() {
       await client.invalidateQueries({ queryKey: ["admin"] });
     } catch (e) {
       setRoleError(e instanceof Error ? e.message : "Approval failed");
+    } finally {
+      setRoleBusy(false);
+    }
+  };
+  const deleteAccount = async () => {
+    if (!details.data) return;
+    const target = details.data.user;
+    const label = target.username || target.email;
+    const ok = window.confirm(
+      zh
+        ? `确定删除账号「${label}」吗？其名下邮箱、会话、API Key 将一并清除，此操作不可恢复。`
+        : `Delete account "${label}"? Its mailboxes, sessions and API keys will be removed. This cannot be undone.`,
+    );
+    if (!ok) return;
+    setRoleBusy(true);
+    setRoleError("");
+    try {
+      await accountRequest(
+        "/admin/users/" + encodeURIComponent(target.id),
+        { method: "DELETE" },
+      );
+      await client.invalidateQueries({ queryKey: ["admin"] });
+      navigate("/dashboard/admin/users?" + listQuery);
+    } catch (e) {
+      setRoleError(e instanceof Error ? e.message : "Delete account failed");
     } finally {
       setRoleBusy(false);
     }
@@ -461,6 +487,16 @@ export function Admin() {
                                 : zh
                                   ? "封禁用户"
                                   : "Ban user"}
+                            </button>
+                          )}
+                        {details.data.user?.id !== account.id &&
+                          details.data.user?.role !== "admin" && (
+                            <button
+                              disabled={roleBusy}
+                              onClick={() => void deleteAccount()}
+                              className="rounded-lg border border-red-900 bg-red-950/40 px-4 py-2 text-sm text-red-200 hover:border-red-600 disabled:opacity-40"
+                            >
+                              {zh ? "删除账号" : "Delete account"}
                             </button>
                           )}
                       </div>

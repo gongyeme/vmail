@@ -18,11 +18,13 @@ async function request(
   path: string,
   cookie = "",
   overrides: Partial<Env> = {},
+  init?: RequestInit,
 ) {
   const ctx = createExecutionContext();
   const response = await worker.fetch(
     new Request("http://localhost:8787/api/account" + path, {
-      headers: { Cookie: cookie },
+      ...init,
+      headers: { Cookie: cookie, Origin: "http://localhost:8787", ...init?.headers },
     }),
     { ...bindings, ...overrides },
     ctx,
@@ -478,5 +480,61 @@ describe("administrator reporting", () => {
       expect(
         (await request("/admin/outbound?" + query, admin.cookie)).status,
       ).toBe(400);
+  });
+
+  it("allows an admin to delete a user and cascade their mailboxes, session, account, keys and usage", async () => {
+    const admin = await user("admin");
+    const victim = await user("user");
+    const now = Date.now();
+    const secs = Math.floor(now / 1000);
+    const boxAddr = crypto.randomUUID() + "@delete.test";
+    await bindings.DB.batch([
+      bindings.DB.prepare(
+        "INSERT INTO mailboxes (id,address,domain,api_key_id,user_id,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+      ).bind(crypto.randomUUID(), boxAddr, "delete.test", "web", victim.id, secs + 86400, secs, secs),
+      bindings.DB.prepare(
+        'INSERT INTO emails (id,message_from,message_to,headers,"from",message_id,subject,text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      ).bind(crypto.randomUUID(), "from@example.test", boxAddr, "[]", "{}", crypto.randomUUID(), "s", "b", now, now),
+      bindings.DB.prepare(
+        "INSERT INTO auth_account (id,account_id,provider_id,user_id,password,created_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+      ).bind(crypto.randomUUID(), victim.id, "credential", victim.id, "hashed", now, now),
+      bindings.DB.prepare(
+        "INSERT INTO auth_apikey (id,key,reference_id,enabled,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+      ).bind(crypto.randomUUID(), "k-" + crypto.randomUUID(), victim.id, 1, now + day, now, now),
+      bindings.DB.prepare(
+        "INSERT INTO usage_daily VALUES (?,?,?,?,?,?,?)",
+      ).bind(new Date(now).toISOString().slice(0, 10), victim.id, "", 3, 1, 1, now),
+    ]);
+
+    const del = await request(
+      "/admin/users/" + encodeURIComponent(victim.id),
+      admin.cookie,
+      {},
+      { method: "DELETE" },
+    );
+    expect(del.status).toBe(200);
+
+    const leftover = await bindings.DB.prepare(
+      "SELECT (SELECT COUNT(*) FROM auth_user WHERE id=?) u, (SELECT COUNT(*) FROM mailboxes WHERE user_id=?) m, (SELECT COUNT(*) FROM auth_session WHERE user_id=?) s, (SELECT COUNT(*) FROM auth_account WHERE user_id=?) a, (SELECT COUNT(*) FROM auth_apikey WHERE reference_id=?) k, (SELECT COUNT(*) FROM usage_daily WHERE owner_id=?) g",
+    )
+      .bind(victim.id, victim.id, victim.id, victim.id, victim.id, victim.id)
+      .first<Record<string, number>>();
+    expect(leftover).toMatchObject({ u: 0, m: 0, s: 0, a: 0, k: 0, g: 0 });
+    const emailLeft = await bindings.DB.prepare(
+      "SELECT COUNT(*) n FROM emails WHERE message_to=?",
+    ).bind(boxAddr).first<{ n: number }>();
+    expect(emailLeft?.n).toBe(0);
+  });
+
+  it("refuses to delete yourself, another administrator, unknown users, and rejects ordinary users", async () => {
+    const admin = await user("admin");
+    const otherAdmin = await user("admin");
+    const ordinary = await user();
+    const del = (id: string, cookie: string) =>
+      request("/admin/users/" + encodeURIComponent(id), cookie, {}, { method: "DELETE" });
+    expect((await del(admin.id, admin.cookie)).status).toBe(403);
+    expect((await del(otherAdmin.id, admin.cookie)).status).toBe(403);
+    expect((await del(crypto.randomUUID(), admin.cookie)).status).toBe(404);
+    expect((await del(admin.id, ordinary.cookie)).status).toBe(403);
   });
 });

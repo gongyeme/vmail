@@ -166,26 +166,39 @@ routes.post("/admin/mailboxes/delete", async (c) => {
   return c.json({ success: true, deleted: addresses.length });
 });
 
-// 临时诊断：仅管理员删除指定用户及其名下邮箱、会话、凭证（清理测试数据）
-routes.post("/debug/purge-user", async (c) => {
+// 管理员删除指定用户：级联清理名下邮箱/邮件、会话、凭证、API Key、用量记录与账号本体。
+routes.delete("/admin/users/:id", async (c) => {
   if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
-  const body = await c.req.json<{ id?: string }>();
-  if (!body.id) return failure("VALIDATION_ERROR", "id required", 400);
-  const boxes = await c.env.DB.prepare("SELECT address FROM mailboxes WHERE user_id=?").bind(body.id).all();
+  const id = c.req.param("id");
+  if (id === c.get("account").id)
+    return failure("FORBIDDEN", "You cannot delete your own account", 403);
+  const target = await c.env.DB.prepare(
+    "SELECT id, username, email, role FROM auth_user WHERE id = ?",
+  )
+    .bind(id)
+    .first<{ username?: string | null; email: string; role: string }>();
+  if (!target) return failure("NOT_FOUND", "User not found", 404);
+  // 不允许删除当前管理员或名单内的引导管理员。
+  if (matchesAdmin(target, c.env) || effectiveUser(target, c.env).role === "admin")
+    return failure("FORBIDDEN", "Cannot delete an administrator account", 403);
+  const boxes = await c.env.DB.prepare("SELECT address FROM mailboxes WHERE user_id=?")
+    .bind(id)
+    .all();
   const boxRows = boxes.results as { address: string }[];
-  for (const b of boxRows) releaseMailboxLedger(c.env, b.address, body.id);
+  for (const b of boxRows) releaseMailboxLedger(c.env, b.address, id);
   const emailDeletes = boxRows.map((b) =>
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(b.address),
   );
   await c.env.DB.batch([
-    c.env.DB.prepare("DELETE FROM mailboxes WHERE user_id=?").bind(body.id),
+    c.env.DB.prepare("DELETE FROM mailboxes WHERE user_id=?").bind(id),
     ...emailDeletes,
-    c.env.DB.prepare("DELETE FROM auth_session WHERE user_id=?").bind(body.id),
-    c.env.DB.prepare("DELETE FROM auth_account WHERE user_id=?").bind(body.id),
-    c.env.DB.prepare("DELETE FROM auth_apikey WHERE reference_id=?").bind(body.id),
-    c.env.DB.prepare("DELETE FROM auth_user WHERE id=?").bind(body.id),
+    c.env.DB.prepare("DELETE FROM auth_session WHERE user_id=?").bind(id),
+    c.env.DB.prepare("DELETE FROM auth_account WHERE user_id=?").bind(id),
+    c.env.DB.prepare("DELETE FROM auth_apikey WHERE reference_id=?").bind(id),
+    c.env.DB.prepare("DELETE FROM usage_daily WHERE owner_id=?").bind(id),
+    c.env.DB.prepare("DELETE FROM auth_user WHERE id=?").bind(id),
   ]);
-  return c.json({ success: true, mailboxes: boxes.results.length });
+  return c.json({ success: true, mailboxes: boxRows.length });
 });
 
 routes.get("/sending", async (c) => {
