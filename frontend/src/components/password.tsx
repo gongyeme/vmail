@@ -76,7 +76,7 @@ export default function PasswordModal({
           <input
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            type="password"
+            type="text"
             name="password"
             placeholder={t("Enter your password *")}
             required

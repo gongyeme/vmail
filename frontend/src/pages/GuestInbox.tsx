@@ -152,7 +152,7 @@ export function GuestInbox() {
             className="mt-5 w-full rounded-xl border border-cyan-100 bg-slate-50 px-4 py-2.5 outline-none focus:ring-2 focus:ring-cyan-500 text-[#1f1b3a]"
           />
           <input
-            type="password"
+            type="text"
             value={pwdInput}
             onChange={(e) => setPwdInput(e.target.value)}
             placeholder={zh ? "邮箱密码" : "Mailbox password"}

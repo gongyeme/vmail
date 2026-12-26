@@ -81,6 +81,10 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
   const [showCreateModal, setShowCreateModal] = useState(false); // 新建邮箱弹窗
   const [creating, setCreating] = useState(false); // 建箱请求中
   const [mailboxHasPassword, setMailboxHasPassword] = useState(false); // 当前箱是否设过密码
+  // 前端暂存的邮箱明文密码（仅本机 cookie，不落库；清缓存/换设备后清空）
+  const [plainPassword, setPlainPassword] = useState<string>(
+    () => Cookies.get("mailboxPlainPassword") ?? "",
+  );
   const [autoCreated, setAutoCreated] = useState(false); // 进页面是否已自动分配过临时箱
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
@@ -272,6 +276,13 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
       setExpiryTimestamp(expires); // 更新状态
       setHasReceivedEmail(false); // 重置接收邮件状态
       setMailboxHasPassword(!!mailboxPassword);
+      if (mailboxPassword) {
+        Cookies.set("mailboxPlainPassword", mailboxPassword, { expires: 1 });
+        setPlainPassword(mailboxPassword);
+      } else {
+        Cookies.remove("mailboxPlainPassword");
+        setPlainPassword("");
+      }
       setMailboxPassword(""); // 清空密码框，避免留存
       setLocalPart("");
       trackEvent("mailbox_created", { domain: selectedDomain, locale: locale.i18nCode });
@@ -314,6 +325,8 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
     Cookies.remove("mailboxToken");
     // feat: 移除过期时间 cookie
     Cookies.remove("emailExpiry");
+    Cookies.remove("mailboxPlainPassword");
+    setPlainPassword("");
     setAddress(undefined);
     setMailboxToken("");
     mailboxMetaSignatureRef.current = null;
@@ -330,6 +343,8 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
     Cookies.remove("userMailbox");
     Cookies.remove("mailboxToken");
     Cookies.remove("emailExpiry");
+    Cookies.remove("mailboxPlainPassword");
+    setPlainPassword("");
     setAddress(undefined);
     setMailboxToken("");
     setExpiryTimestamp(undefined);
@@ -416,6 +431,8 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
       setMailboxToken(data.mailboxToken || "");
       setExpiryTimestamp(expires); // 更新状态
       setMailboxHasPassword(true); // 凭密码登录，当前箱为密码保护箱
+      Cookies.set("mailboxPlainPassword", password, { expires: 1 });
+      setPlainPassword(password);
       setShowPasswordModal(false); // 关闭模态框
       trackEvent("mailbox_recovered", { locale: locale.i18nCode });
       toast.success(t("Login successful"));
@@ -427,8 +444,8 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
     }
   };
 
-  // feat: 获取密码（基于当前邮箱地址和 COOKIES_SECRET 加密）
-  const getPassword = () => mailboxToken;
+  // feat: 获取密码（优先前端暂存的明文；无暂存时回退签名令牌）
+  const getPassword = () => plainPassword || mailboxToken;
   const handleSelectEmail = async (email: Email) => {
     try { setSelectedEmail(await getEmailById(email.id)); }
     catch { toast.error(t("Failed to get emails")); }
@@ -613,13 +630,16 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
           <div className="mb-row">
             <label className="mb-label">{t("Password")}</label>
             <div className="mb-field">
-              <span className="mb-value muted">
+              <span className="mb-value muted break-all">
                 {address
                   ? mailboxHasPassword
-                    ? "••••"
+                    ? plainPassword || "••••"
                     : t("Public inbox, no password")
                   : "···"}
               </span>
+              {plainPassword && (
+                <CopyButton text={plainPassword} className="p-1 rounded-md" />
+              )}
               <button
                 type="button"
                 className="mb-btn ghost ml-auto"
@@ -703,7 +723,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
           <div className="create-field">
             <label className="create-label">{t("Password")}</label>
             <input
-              type="password"
+              type="text"
               value={mailboxPassword}
               onChange={(e) => setMailboxPassword(e.target.value)}
               placeholder={
