@@ -353,9 +353,13 @@ export function createSeoHtmlResponse(
   requestUrl: string,
   betterAuthUrl: string | undefined,
   initialConfig?: PublicAppConfig,
+  forceNoindex = false,
 ): Response {
   const parsedUrl = new URL(requestUrl);
-  const page = resolvePublicRoute(parsedUrl.pathname);
+  const basePage = resolvePublicRoute(parsedUrl.pathname);
+  const page = forceNoindex
+    ? { ...basePage, robots: "noindex, nofollow" as const }
+    : basePage;
   const origin = getCanonicalOrigin(betterAuthUrl, requestUrl);
   const status = page.kind === "not-found" ? 404 : 200;
   const html = renderSeoHtml(templateHtml, page, origin, initialConfig);
@@ -364,7 +368,7 @@ export function createSeoHtmlResponse(
     "Content-Type": "text/html; charset=utf-8",
     "X-Robots-Tag": page.robots,
   });
-  if (page.kind === "private" || page.kind === "not-found") {
+  if (forceNoindex || page.kind === "private" || page.kind === "not-found") {
     headers.set("Cache-Control", "no-store");
   } else {
     headers.set("Cache-Control", "public, max-age=300");

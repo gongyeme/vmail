@@ -739,33 +739,23 @@ export default {
       }
     }
 
+    const guest = isGuestHost(env, url.hostname);
     const htmlResponse = createSeoHtmlResponse(
       templateHtml,
       request.url,
       env.BETTER_AUTH_URL,
       buildPublicConfig(env),
+      guest,
     );
-
-    // 访客专用域名：不参与搜索引擎收录，且不做边缘缓存。
-    let finalResponse = htmlResponse;
-    if (isGuestHost(env, url.hostname)) {
-      const guestHeaders = new Headers(htmlResponse.headers);
-      guestHeaders.set('X-Robots-Tag', 'noindex, nofollow');
-      guestHeaders.set('Cache-Control', 'no-store');
-      finalResponse = new Response(htmlResponse.body, {
-        status: htmlResponse.status,
-        headers: guestHeaders,
-      });
-    }
 
     if (request.method === 'HEAD') {
       return new Response(null, {
-        status: finalResponse.status,
-        headers: finalResponse.headers,
+        status: htmlResponse.status,
+        headers: htmlResponse.headers,
       });
     }
 
-    return finalResponse;
+    return htmlResponse;
   },
 
   // 定时任务 (清理过期邮件)
