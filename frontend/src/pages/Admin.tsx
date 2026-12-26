@@ -51,6 +51,7 @@ export function Admin() {
   const navigate = useNavigate();
   const [roleError, setRoleError] = useState(""),
     [roleBusy, setRoleBusy] = useState(false);
+  const [verifyBusyId, setVerifyBusyId] = useState<string | null>(null);
   const { data: account, isLoading } = useAccount(),
     { i18n } = useTranslation(),
     zh = i18n.language.startsWith("zh");
@@ -189,21 +190,24 @@ export function Admin() {
       setRoleBusy(false);
     }
   };
-  const verifyUser = async () => {
-    if (!details.data) return;
-    setRoleBusy(true);
+  const verifyById = async (id: string) => {
+    setVerifyBusyId(id);
     setRoleError("");
     try {
       await accountRequest(
-        "/admin/users/" + encodeURIComponent(selected) + "/verify",
+        "/admin/users/" + encodeURIComponent(id) + "/verify",
         { method: "PATCH" },
       );
       await client.invalidateQueries({ queryKey: ["admin"] });
     } catch (e) {
       setRoleError(e instanceof Error ? e.message : "Verification failed");
     } finally {
-      setRoleBusy(false);
+      setVerifyBusyId(null);
     }
+  };
+  const verifyUser = () => {
+    if (!details.data) return;
+    return verifyById(selected);
   };
   const deleteAccount = async () => {
     if (!details.data) return;
@@ -287,7 +291,8 @@ export function Admin() {
       setRoleBusy(false);
     }
   };
-  const totals = details.data?.usage.reduce(
+  const detailMailboxes = details.data?.mailboxes ?? [];
+  const totals = (details.data?.usage ?? []).reduce(
     (sum, row) => ({
       calls: sum.calls + row.api_calls,
       boxes: sum.boxes + row.mailboxes_created,
@@ -506,16 +511,33 @@ export function Admin() {
                             {new Date(user.created_at).toLocaleDateString()}
                           </td>
                           <td>
-                            <Link
-                              to={
-                                "/dashboard/admin/users/" +
-                                encodeURIComponent(user.id) +
-                                "?" +
-                                listQuery
-                              }
-                            >
-                              {zh ? "查看详情" : "View details"} →
-                            </Link>
+                            <div className="flex items-center gap-3">
+                              <Link
+                                to={
+                                  "/dashboard/admin/users/" +
+                                  encodeURIComponent(user.id) +
+                                  "?" +
+                                  listQuery
+                                }
+                              >
+                                {zh ? "查看详情" : "View details"} →
+                              </Link>
+                              {user.email_verified === 0 && (
+                                <button
+                                  disabled={verifyBusyId === user.id}
+                                  onClick={() => void verifyById(user.id)}
+                                  className="rounded-lg border border-emerald-600 px-2.5 py-1 text-xs text-emerald-300 hover:border-emerald-400 disabled:opacity-40"
+                                >
+                                  {verifyBusyId === user.id
+                                    ? zh
+                                      ? "验证中…"
+                                      : "Verifying…"
+                                    : zh
+                                      ? "标记已验证"
+                                      : "Mark verified"}
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -596,7 +618,7 @@ export function Admin() {
                     )}
                     {details.data.user && details.data.user.email_verified === 0 && (
                       <button
-                        disabled={roleBusy}
+                        disabled={verifyBusyId !== null}
                         onClick={() => void verifyUser()}
                         className="mb-5 ml-3 rounded-lg border border-emerald-600 px-4 py-2 text-sm text-emerald-300 hover:border-emerald-400 disabled:opacity-40"
                       >
@@ -674,7 +696,7 @@ export function Admin() {
                     </Link>
                     <h3 className="mb-3 font-medium">API Keys</h3>
                     <div className="mb-7 space-y-2">
-                      {details.data.keys.map((key) => (
+                      {(details.data.keys ?? []).map((key) => (
                         <div
                           key={key.id}
                           className="flex justify-between gap-3 rounded-lg bg-zinc-800/60 p-3 text-sm"
@@ -695,7 +717,7 @@ export function Admin() {
                             </p>
                           </div>
                           <span className="text-cyan-300">
-                            {details.data.usage
+                            {(details.data.usage ?? [])
                               .filter((r) => r.key_id === key.id)
                               .reduce((n, r) => n + r.api_calls, 0)
                               .toLocaleString()}{" "}
@@ -727,7 +749,7 @@ export function Admin() {
                           </tr>
                         </thead>
                         <tbody>
-                          {details.data.usage.map((row) => (
+                          {(details.data.usage ?? []).map((row) => (
                             <tr
                               key={row.date + row.key_id}
                               className="border-t border-zinc-800"
@@ -759,15 +781,15 @@ export function Admin() {
                         <input
                           type="checkbox"
                           checked={
-                            details.data.mailboxes.length > 0 &&
-                            selectedBoxes.length === details.data.mailboxes.length
+                            detailMailboxes.length > 0 &&
+                            selectedBoxes.length === detailMailboxes.length
                           }
                           onChange={() =>
                             setSelectedBoxes(
                               selectedBoxes.length ===
-                                details.data.mailboxes.length
+                                detailMailboxes.length
                                 ? []
-                                : details.data.mailboxes.map((b) => b.address),
+                                : detailMailboxes.map((b) => b.address),
                             )
                           }
                         />
@@ -782,7 +804,7 @@ export function Admin() {
                       </button>
                     </div>
                     <div className="space-y-2">
-                      {details.data.mailboxes.map((box) => {
+                      {detailMailboxes.map((box) => {
                         const checked = selectedBoxes.includes(box.address);
                         return (
                           <div
