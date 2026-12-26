@@ -18,7 +18,7 @@ import { nanoid } from 'nanoid/non-secure';
 import PostalMime from 'postal-mime';
 import { EmailMessage } from 'cloudflare:email';
 // 导入加解密工具函数
-import { decrypt } from './utils';
+import { decrypt, isTrustedOrigin } from './utils';
 // 导入 v1 API
 import v1Api from './api/v1';
 import { isOpenApiEnabled, requireOpenApi } from './openapi';
@@ -48,6 +48,8 @@ export interface Env extends Omit<CloudflareBindings, 'RESEND_API_KEY' | 'MAILCH
   BETTER_AUTH_SECRET?: string;
   API_KEY_SECRET?: string;
   BETTER_AUTH_URL: string;
+  // 额外的可信站点来源，逗号分隔；根域与 www 变体已自动包含，一般无需配置。
+  BETTER_AUTH_TRUSTED_ORIGINS?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
@@ -369,7 +371,7 @@ api.post('/mailbox-token/refresh', mailboxAuth, async (c) => {
 // Unified, authenticated email sending endpoint.
 api.post('/send', async (c, next) => {
   if (!authReady(c.env)) return failure('LOGIN_REQUIRED', 'Sign in to send email', 401);
-  if (c.req.header('Origin') !== new URL(c.env.BETTER_AUTH_URL).origin) return failure('FORBIDDEN', 'Invalid request origin', 403);
+  if (!isTrustedOrigin(c.env.BETTER_AUTH_URL, c.req.header('Origin'), c.env.BETTER_AUTH_TRUSTED_ORIGINS)) return failure('FORBIDDEN', 'Invalid request origin', 403);
   const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!session) return failure('LOGIN_REQUIRED', 'Sign in to send email', 401);
   if ((await c.env.ACCESS.getByName('user:' + session.user.id).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);

@@ -8,6 +8,7 @@ import * as schema from "./auth-schema";
 import type { Env } from "./index";
 import { generateUserKey, hashToken } from "./key-token";
 import { getD1DB } from "./database/db";
+import { trustedOriginList } from "./utils";
 
 // 放宽判定：邮箱密码登录只需站点密钥与对外地址；社交 OAuth 与 API Key 密钥均为可选。
 export function authReady(env: Env) {
@@ -29,6 +30,11 @@ export function createAuth(env: Env, creatingFor?: string) {
   const allowedEmails = parseEmailList(env.ALLOWED_EMAILS);
   return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
+    // 根域与 www 子域同属一套站点，二者 origin 都需列入可信来源，避免 www 登录被 403。
+    trustedOrigins: trustedOriginList(
+      env.BETTER_AUTH_URL,
+      env.BETTER_AUTH_TRUSTED_ORIGINS,
+    ),
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(drizzle(env.DB), { provider: "sqlite", schema }),

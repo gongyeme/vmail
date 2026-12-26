@@ -17,6 +17,7 @@ import { z } from "zod";
 import { recoverMailbox } from "./mailbox-recovery";
 import { adminOverview } from "./admin-overview";
 import { paginationQuery, pageInfo } from "./pagination";
+import { isTrustedOrigin } from "./utils";
 function effectiveUser<
   T extends { email: string; role: string; email_verified?: number },
 >(row: T, env: Env): T {
@@ -45,7 +46,11 @@ routes.use("*", async (c, next) => {
   if (budget) return budget;
   if (
     !["GET", "HEAD"].includes(c.req.method) &&
-    c.req.header("Origin") !== new URL(c.env.BETTER_AUTH_URL!).origin
+    !isTrustedOrigin(
+      c.env.BETTER_AUTH_URL,
+      c.req.header("Origin"),
+      c.env.BETTER_AUTH_TRUSTED_ORIGINS,
+    )
   )
     return failure("FORBIDDEN", "Invalid request origin", 403);
   const session = await createAuth(c.env).api.getSession({

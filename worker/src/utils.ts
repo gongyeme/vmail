@@ -31,3 +31,39 @@ export function decrypt(encryptedText: string, secret: string): string {
   }
   return result;
 }
+/**
+ * 由对外站点地址派生可信来源列表：主 origin + 其 www 变体，再叠加逗号分隔的额外来源。
+ * 根域与 www 子域共用同一套前端与 API，避免 www 访问被 Origin 校验拦截。
+ */
+export function trustedOriginList(baseURL: string, extraRaw?: string): string[] {
+  const origins = new Set<string>();
+  try {
+    const baseOrigin = new URL(baseURL).origin;
+    origins.add(baseOrigin);
+    const u = new URL(baseOrigin);
+    const host = u.hostname;
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    if (!host.startsWith('www.') && host !== 'localhost' && !isIp) {
+      u.hostname = `www.${host}`;
+      origins.add(u.origin);
+    }
+  } catch {
+    // baseURL 非法时仅返回额外来源，不抛错。
+  }
+  for (const extra of (extraRaw ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)) {
+    origins.add(extra);
+  }
+  return [...origins];
+}
+
+/** 判断请求 Origin 是否在可信来源内（Origin 为空视为不可信）。 */
+export function isTrustedOrigin(
+  baseURL: string,
+  origin: string | null | undefined,
+  extraRaw?: string,
+): boolean {
+  return Boolean(origin) && trustedOriginList(baseURL, extraRaw).includes(origin!);
+}
