@@ -354,12 +354,19 @@ export function createSeoHtmlResponse(
   betterAuthUrl: string | undefined,
   initialConfig?: PublicAppConfig,
   forceNoindex = false,
+  siteTitle?: string,
 ): Response {
   const parsedUrl = new URL(requestUrl);
   const basePage = resolvePublicRoute(parsedUrl.pathname);
   const page = forceNoindex
-    ? { ...basePage, robots: "noindex, nofollow" as const }
-    : basePage;
+    ? {
+        ...basePage,
+        robots: "noindex, nofollow" as const,
+        ...(siteTitle ? { title: siteTitle } : {}),
+      }
+    : siteTitle
+      ? { ...basePage, title: siteTitle }
+      : basePage;
   const origin = getCanonicalOrigin(betterAuthUrl, requestUrl);
   const status = page.kind === "not-found" ? 404 : 200;
   const html = renderSeoHtml(templateHtml, page, origin, initialConfig);

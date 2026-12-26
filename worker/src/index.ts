@@ -746,6 +746,7 @@ export default {
       env.BETTER_AUTH_URL,
       buildPublicConfig(env),
       guest,
+      guest ? "邮闪闪⚡️" : undefined,
     );
 
     if (request.method === 'HEAD') {

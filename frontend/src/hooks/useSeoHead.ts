@@ -32,7 +32,13 @@ export function useSeoHead(pathname: string) {
     const origin = window.location.origin;
     const canonicalUrl = new URL(page.canonicalPath, origin).href;
 
-    document.title = page.title;
+    // 访客专用域名：独立品牌名，不沿用主站 SEO 标题。
+    const guestHosts = window.__VMAIL_CONFIG__?.guestDomains ?? [];
+    const currentHost = window.location.hostname.toLowerCase().split(":")[0];
+    const isGuest = guestHosts.includes(currentHost);
+    const siteTitle = isGuest ? "邮闪闪⚡️" : page.title;
+
+    document.title = siteTitle;
     document.documentElement.lang = page.htmlLang;
 
     upsertMeta('meta[name="description"]', {
@@ -45,7 +51,7 @@ export function useSeoHead(pathname: string) {
     });
     upsertMeta('meta[property="og:title"]', {
       property: "og:title",
-      content: page.title,
+      content: siteTitle,
     });
     upsertMeta('meta[property="og:description"]', {
       property: "og:description",
@@ -57,7 +63,7 @@ export function useSeoHead(pathname: string) {
     });
     upsertMeta('meta[name="twitter:title"]', {
       name: "twitter:title",
-      content: page.title,
+      content: siteTitle,
     });
     upsertMeta('meta[name="twitter:description"]', {
       name: "twitter:description",

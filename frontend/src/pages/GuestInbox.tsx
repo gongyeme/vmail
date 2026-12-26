@@ -130,12 +130,12 @@ export function GuestInbox() {
           className="w-full max-w-md rounded-2xl border border-cyan-100 bg-white/80 p-8 shadow-sm"
         >
           <img
-            src="/logo.png"
-            alt="邮啊邮"
+            src="/logo-guest.png"
+            alt="邮闪闪⚡️"
             className="mb-6 h-12 w-12 rounded-xl"
           />
           <h1 className="text-2xl font-semibold text-[#1f1b3a]">
-            {zh ? "邮箱收件箱" : "Mailbox inbox"}
+            邮闪闪⚡️
           </h1>
           <p className="mt-2 text-sm text-gray-600">
             {zh
