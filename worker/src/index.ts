@@ -18,7 +18,7 @@ import { nanoid } from 'nanoid/non-secure';
 import PostalMime from 'postal-mime';
 import { EmailMessage } from 'cloudflare:email';
 // 导入加解密工具函数
-import { decrypt, isTrustedOrigin } from './utils';
+import { decrypt, isTrustedOrigin, parseGuestHosts } from './utils';
 // 导入 v1 API
 import v1Api from './api/v1';
 import { isOpenApiEnabled, requireOpenApi } from './openapi';
@@ -50,6 +50,8 @@ export interface Env extends Omit<CloudflareBindings, 'RESEND_API_KEY' | 'MAILCH
   BETTER_AUTH_URL: string;
   // 额外的可信站点来源，逗号分隔；根域与 www 变体已自动包含，一般无需配置。
   BETTER_AUTH_TRUSTED_ORIGINS?: string;
+  // 访客只读收件箱专用域名，逗号分隔；命中这些 Host 的请求直接进入只读收件箱入口。
+  GUEST_DOMAINS?: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
@@ -133,6 +135,18 @@ function isSiteUnlocked(request: Request, env: Env): boolean {
   });
 }
 
+// 访客专用域名列表（小写，去掉端口）。
+function guestHostList(env: Env): string[] {
+  return parseGuestHosts(env.GUEST_DOMAINS);
+}
+
+// 判断当前请求是否来自访客专用域名。
+function isGuestHost(env: Env, host: string | null | undefined): boolean {
+  if (!host) return false;
+  const h = host.toLowerCase().split(':')[0];
+  return guestHostList(env).includes(h);
+}
+
 function shouldBypassSiteGate(pathname: string): boolean {
   if (
     pathname === '/' ||
@@ -188,6 +202,7 @@ function buildPublicConfig(env: Env): PublicAppConfig {
     enabledSenders,
     sendChannel: sendChannel || '',
     senderEmail: sendChannel ? env.SENDER_EMAIL : '',
+    guestDomains: guestHostList(env),
   };
 }
 
@@ -372,7 +387,7 @@ api.post('/mailbox-token/refresh', mailboxAuth, async (c) => {
 // Unified, authenticated email sending endpoint.
 api.post('/send', async (c, next) => {
   if (!authReady(c.env)) return failure('LOGIN_REQUIRED', 'Sign in to send email', 401);
-  if (!isTrustedOrigin(c.env.BETTER_AUTH_URL, c.req.header('Origin'), c.env.BETTER_AUTH_TRUSTED_ORIGINS)) return failure('FORBIDDEN', 'Invalid request origin', 403);
+  if (!isTrustedOrigin(c.env.BETTER_AUTH_URL, c.req.header('Origin'), c.env.BETTER_AUTH_TRUSTED_ORIGINS, guestHostList(c.env))) return failure('FORBIDDEN', 'Invalid request origin', 403);
   const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!session) return failure('LOGIN_REQUIRED', 'Sign in to send email', 401);
   if ((await c.env.ACCESS.getByName('user:' + session.user.id).accessState()).banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
@@ -686,7 +701,7 @@ export default {
       return createSitemapResponse(request.url, env.BETTER_AUTH_URL);
     }
 
-    if (!shouldBypassSiteGate(url.pathname) && !isSiteUnlocked(request, env)) {
+    if (!shouldBypassSiteGate(url.pathname) && !isGuestHost(env, url.hostname) && !isSiteUnlocked(request, env)) {
       return new Response(JSON.stringify({ message: 'Site is locked' }), {
         status: 401,
         headers: {
@@ -731,14 +746,26 @@ export default {
       buildPublicConfig(env),
     );
 
-    if (request.method === 'HEAD') {
-      return new Response(null, {
+    // 访客专用域名：不参与搜索引擎收录，且不做边缘缓存。
+    let finalResponse = htmlResponse;
+    if (isGuestHost(env, url.hostname)) {
+      const guestHeaders = new Headers(htmlResponse.headers);
+      guestHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+      guestHeaders.set('Cache-Control', 'no-store');
+      finalResponse = new Response(htmlResponse.body, {
         status: htmlResponse.status,
-        headers: htmlResponse.headers,
+        headers: guestHeaders,
       });
     }
 
-    return htmlResponse;
+    if (request.method === 'HEAD') {
+      return new Response(null, {
+        status: finalResponse.status,
+        headers: finalResponse.headers,
+      });
+    }
+
+    return finalResponse;
   },
 
   // 定时任务 (清理过期邮件)

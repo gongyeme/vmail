@@ -25,6 +25,8 @@ export interface AppConfig {
   sendChannel: "" | "resend" | "mailchannels" | "cloudflare";
   // 后端配置的、发件渠道允许或已验证的发件邮箱
   senderEmail: string;
+  // 访客只读收件箱专用域名（小写，去端口）
+  guestDomains: string[];
 }
 
 // 创建 React Context

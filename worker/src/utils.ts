@@ -35,7 +35,15 @@ export function decrypt(encryptedText: string, secret: string): string {
  * 由对外站点地址派生可信来源列表：主 origin + 其 www 变体，再叠加逗号分隔的额外来源。
  * 根域与 www 子域共用同一套前端与 API，避免 www 访问被 Origin 校验拦截。
  */
-export function trustedOriginList(baseURL: string, extraRaw?: string): string[] {
+/** 解析逗号分隔的访客域名列表：小写、去端口、去空。 */
+export function parseGuestHosts(raw: string | undefined): string[] {
+  return (raw ?? '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase().split(':')[0])
+    .filter(Boolean);
+}
+
+export function trustedOriginList(baseURL: string, extraRaw?: string, guestHosts: string[] = []): string[] {
   const origins = new Set<string>();
   try {
     const baseOrigin = new URL(baseURL).origin;
@@ -56,6 +64,10 @@ export function trustedOriginList(baseURL: string, extraRaw?: string): string[] 
     .filter(Boolean)) {
     origins.add(extra);
   }
+  // 访客专用域名（只读收件箱入口）同样视为可信来源，避免其前端调用被 Origin 校验拦截。
+  for (const guestHost of guestHosts.map((h) => h.trim().toLowerCase()).filter(Boolean)) {
+    origins.add(`https://${guestHost}`);
+  }
   return [...origins];
 }
 
@@ -64,6 +76,7 @@ export function isTrustedOrigin(
   baseURL: string,
   origin: string | null | undefined,
   extraRaw?: string,
+  guestHosts: string[] = [],
 ): boolean {
-  return Boolean(origin) && trustedOriginList(baseURL, extraRaw).includes(origin!);
+  return Boolean(origin) && trustedOriginList(baseURL, extraRaw, guestHosts).includes(origin!);
 }

@@ -239,9 +239,15 @@ function App() {
     );
   }
   // 独立只读收件箱入口：不要求站点账号会话，也不经过站点解锁门。
-  const isGuest =
+  // 命中访客专用域名（按 Host），或访问 /inbox 路径，均视为访客入口。
+  const guestHosts = config.guestDomains ?? [];
+  const guestHost =
     typeof window !== "undefined" &&
-    window.location.pathname.startsWith("/inbox");
+    guestHosts.includes(window.location.hostname.toLowerCase().split(":")[0]);
+  const isGuest =
+    guestHost ||
+    (typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/inbox"));
 
   if (!isUnlocked && !isGuest) {
     return (
@@ -278,6 +284,8 @@ function App() {
             }
           >
             <Routes>
+              {/* 访客专用域名：根路径直接进只读收件箱，不挂站点导航与账号会话 */}
+              {guestHost && <Route path="/" element={<GuestInbox />} />}
               {/* 独立只读收件箱：不挂站点导航与账号会话 */}
               <Route path="/inbox" element={<GuestInbox />} />
               {/* 使用 Layout 组件作为所有页面的布局框架 */}

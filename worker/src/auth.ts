@@ -9,7 +9,7 @@ import * as schema from "./auth-schema";
 import type { Env } from "./index";
 import { generateUserKey, hashToken } from "./key-token";
 import { getD1DB } from "./database/db";
-import { trustedOriginList } from "./utils";
+import { trustedOriginList, parseGuestHosts } from "./utils";
 
 // 放宽判定：邮箱密码登录只需站点密钥与对外地址；社交 OAuth 与 API Key 密钥均为可选。
 export function authReady(env: Env) {
@@ -45,6 +45,7 @@ export function createAuth(env: Env, creatingFor?: string) {
     trustedOrigins: trustedOriginList(
       env.BETTER_AUTH_URL,
       env.BETTER_AUTH_TRUSTED_ORIGINS,
+      parseGuestHosts(env.GUEST_DOMAINS),
     ),
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,

@@ -31,6 +31,7 @@ export type PublicAppConfig = {
   enabledSenders: string[];
   sendChannel: string;
   senderEmail: string;
+  guestDomains: string[];
 };
 
 const FALLBACK_HTML_TEMPLATE = `<!doctype html>

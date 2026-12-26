@@ -17,7 +17,7 @@ import { z } from "zod";
 import { recoverMailbox } from "./mailbox-recovery";
 import { adminOverview } from "./admin-overview";
 import { paginationQuery, pageInfo } from "./pagination";
-import { isTrustedOrigin } from "./utils";
+import { isTrustedOrigin, parseGuestHosts } from "./utils";
 /** 删除邮箱时同步释放 DO 账本：清邮箱侧活跃/归属标记，并从用户活跃占用中移除。 */
 function releaseMailboxLedger(env: Env, address: string, ownerId?: string | null) {
   env.ACCESS.getByName("mailbox:" + address).clearMailbox();
@@ -148,6 +148,7 @@ routes.use("*", async (c, next) => {
       c.env.BETTER_AUTH_URL,
       c.req.header("Origin"),
       c.env.BETTER_AUTH_TRUSTED_ORIGINS,
+      parseGuestHosts(c.env.GUEST_DOMAINS),
     )
   )
     return failure("FORBIDDEN", "Invalid request origin", 403);
