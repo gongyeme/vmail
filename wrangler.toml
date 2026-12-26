@@ -1,6 +1,10 @@
 name = "vmail"
 main = "worker/src/index.ts"
 
+# 不对外暴露 *.workers.dev 子域与预览 URL，仅走自定义域名
+workers_dev = false
+preview_urls = false
+
 # 打包配置
 minify = true
 compatibility_flags = [ "nodejs_compat" ]
