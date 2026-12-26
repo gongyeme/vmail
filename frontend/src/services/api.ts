@@ -148,9 +148,10 @@ export interface SessionUser {
 const PLACEHOLDER_EMAIL_SUFFIX = "@local.vmail";
 
 // 获取当前账号会话；401/403 视为未登录（未批准或已失效）。
-export async function getAccountSession(): Promise<{ user: SessionUser } | null> {
+export async function getAccountSession(signal?: AbortSignal): Promise<{ user: SessionUser } | null> {
   const res = await fetch(`${API_BASE_URL}/auth/get-session`, {
     headers: { "Content-Type": "application/json" },
+    signal,
   });
   if (res.status === 401 || res.status === 403) return null;
   if (!res.ok) throw new Error("Unable to load session");

@@ -87,7 +87,6 @@ export default function PasswordModal({
             {t(
               "Remember your mailbox address and password; otherwise your email cannot be retrieved"
             )}
-            .
           </p>
           <button
             type="submit"

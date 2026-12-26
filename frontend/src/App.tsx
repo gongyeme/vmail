@@ -104,15 +104,42 @@ function App() {
   // 账号会话：loading / authed / anon。私有站点必须登录后才能进入。
   const [sessionState, setSessionState] = useState<"loading" | "authed" | "anon">("loading");
   const [sessionVersion, setSessionVersion] = useState(0);
+  const [configError, setConfigError] = useState(false);
 
   useEffect(() => {
-    if (config) {
-      return;
-    }
-    // 组件挂载后，从后端 /config 接口获取前端配置
-    axios.get<AppConfig>("/config").then((res) => {
-      setConfig(res.data);
-    });
+    if (config) return;
+    let ctrl: AbortController | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    let cancelled = false;
+    // 组件挂载后，从后端 /config 接口获取前端配置；超时中止并重试一次，避免网络抖动时永久转圈。
+    const load = async () => {
+      ctrl = new AbortController();
+      const hardTimer = setTimeout(() => ctrl!.abort(), 8000);
+      try {
+        const res = await axios.get<AppConfig>("/config", { signal: ctrl.signal });
+        if (!cancelled) {
+          setConfig(res.data);
+          setConfigError(false);
+        }
+      } catch {
+        if (cancelled) return;
+        if (attempts < 1) {
+          attempts += 1;
+          retryTimer = setTimeout(load, 1500);
+        } else {
+          setConfigError(true);
+        }
+      } finally {
+        clearTimeout(hardTimer);
+      }
+    };
+    load();
+    return () => {
+      cancelled = true;
+      ctrl?.abort();
+      clearTimeout(retryTimer);
+    };
   }, [config]);
 
   useEffect(() => {
@@ -136,9 +163,16 @@ function App() {
 
   useEffect(() => {
     if (!config) return;
-    getAccountSession()
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    getAccountSession(ctrl.signal)
       .then((session) => setSessionState(session ? "authed" : "anon"))
-      .catch(() => setSessionState("anon"));
+      .catch(() => setSessionState("anon"))
+      .finally(() => clearTimeout(timer));
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
   }, [config, sessionVersion]);
 
   const handleUnlock = async (password: string) => {
@@ -154,11 +188,23 @@ function App() {
     }
   };
 
-  // 在配置加载完成前，显示加载中状态
+  // 在配置加载完成前，显示加载中状态；超时失败后给出刷新入口，避免白屏卡死。
   if (!config) {
     return (
-      <div className="bg-[#eef0fb] text-[#475569] w-screen h-screen flex items-center justify-center">
-        Loading...
+      <div className="bg-[#eef0fb] text-[#475569] w-screen h-screen flex flex-col items-center justify-center gap-4 px-6">
+        {configError ? (
+          <>
+            <p className="text-center">加载缓慢，请检查网络后刷新页面重试。</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="rounded-md bg-cyan-600 px-5 py-2 text-white hover:opacity-90"
+            >
+              刷新页面
+            </button>
+          </>
+        ) : (
+          "Loading..."
+        )}
       </div>
     );
   }
