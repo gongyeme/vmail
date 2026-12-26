@@ -132,6 +132,30 @@
 .public-account-button:hover {
   background: #e9e2fd;
 }
+.public-signout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.public-signout-button:hover {
+  background: #f9fafb;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+.public-signout-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 .public-avatar {
   width: 20px;
   height: 20px;
@@ -187,6 +211,11 @@
     font-size: 10px;
   }
   .public-account-button {
+    font-size: 11px;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .public-signout-button {
     font-size: 11px;
     padding: 7px 10px;
     gap: 6px;

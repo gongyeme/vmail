@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useConfig } from "../hooks/useConfig";
 export interface Account {
   id: string;
@@ -181,18 +181,50 @@ export function LoginDialog({
 export function AccountButton() {
   const { data: account } = useAccount(),
     [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
     { i18n } = useTranslation(),
-    zh = i18n.language.startsWith("zh");
+    zh = i18n.language.startsWith("zh"),
+    queryClient = useQueryClient(),
+    navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/sign-out", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      if (res.ok) {
+        queryClient.clear();
+        navigate("/");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <>
       {account ? (
-        <Link className="public-account-button" to="/dashboard">
-          <span className="public-avatar">
-            {account.name.slice(0, 1).toUpperCase()}
-          </span>
-          {zh ? "控制台" : "Dashboard"}
-          <span>↗</span>
-        </Link>
+        <>
+          <Link className="public-account-button" to="/dashboard">
+            <span className="public-avatar">
+              {account.name.slice(0, 1).toUpperCase()}
+            </span>
+            {zh ? "控制台" : "Dashboard"}
+            <span>↗</span>
+          </Link>
+          <button
+            type="button"
+            className="public-signout-button"
+            onClick={() => void handleSignOut()}
+            disabled={busy}
+            title={zh ? "退出登录" : "Sign out"}
+          >
+            {zh ? "退出登录" : "Sign out"}
+          </button>
+        </>
       ) : (
         <button className="public-account-button" onClick={() => setOpen(true)}>
           {zh ? "登录 / 注册" : "Sign in"}
