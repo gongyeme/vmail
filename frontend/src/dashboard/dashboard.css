@@ -422,11 +422,11 @@
 .mailbox-delete:hover {
   background: #fef2f2;
 }
-[data-theme="dark"] .mailbox-delete {
+[data-theme="dark"] .dash-secondary.mailbox-delete {
   color: #f87171;
   border-color: #7f3d3d;
 }
-[data-theme="dark"] .mailbox-delete:hover {
+[data-theme="dark"] .dash-secondary.mailbox-delete:hover {
   background: #3a2727;
 }
 .status-badge {
