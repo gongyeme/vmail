@@ -57,7 +57,19 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : zh ? "操作失败" : "Failed");
+      const code = (err as { code?: string })?.code || "";
+      const reasonMap: Record<string, string> = {
+        INVALID_USERNAME_OR_PASSWORD: zh
+          ? "用户名或密码错误"
+          : "Invalid username or password",
+        PENDING_APPROVAL: zh
+          ? "账号尚未获得批准，请联系管理员。"
+          : "Your account is pending approval.",
+        ACCOUNT_BANNED: zh ? "账号已被封禁。" : "Account is banned.",
+        FORBIDDEN: zh ? "账号无权登录或尚未批准。" : "Forbidden.",
+      };
+      const fallback = err instanceof Error ? err.message : zh ? "操作失败" : "Failed";
+      setError(reasonMap[code] || fallback);
     } finally {
       setBusy(false);
     }

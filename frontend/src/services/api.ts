@@ -159,6 +159,19 @@ export async function getAccountSession(signal?: AbortSignal): Promise<{ user: S
   return data?.user ? data : null;
 }
 
+function throwAuthError(data: unknown, fallback: string): never {
+  const body = (data ?? {}) as {
+    message?: string;
+    code?: string;
+    error?: { message?: string; code?: string };
+  };
+  const err = new Error(body.message || body.error?.message || fallback) as Error & {
+    code?: string;
+  };
+  err.code = body.code || body.error?.code || "";
+  throw err;
+}
+
 export async function signUpUsername(
   username: string,
   password: string,
@@ -172,7 +185,7 @@ export async function signUpUsername(
     body: JSON.stringify({ email, password, name }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || data.error?.message || "Sign up failed");
+  if (!res.ok) throwAuthError(data, "Sign up failed");
   return data;
 }
 
@@ -186,7 +199,7 @@ export async function signInUsername(
     body: JSON.stringify({ username, password }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || data.error?.message || "Sign in failed");
+  if (!res.ok) throwAuthError(data, "Sign in failed");
   return data;
 }
 
