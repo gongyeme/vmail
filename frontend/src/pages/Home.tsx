@@ -130,7 +130,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
     queryFn: () => getMailboxMeta(address!),
     enabled: !!address && !!mailboxToken,
     refetchInterval: () =>
-      document.visibilityState === "visible" ? 60000 : false,
+      document.visibilityState === "visible" ? 5000 : false,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     retry: false,
