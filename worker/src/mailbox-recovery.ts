@@ -41,11 +41,15 @@ export async function recoverMailbox(
   )
     return result("INVALID_ADDRESS");
   const user = await env.DB.prepare(
-    "SELECT email_verified,banned FROM auth_user WHERE id=?",
+    "SELECT email_verified,banned,status FROM auth_user WHERE id=?",
   )
     .bind(userId)
-    .first<{ email_verified: number; banned: number }>();
-  if (!user || !user.email_verified) return result("ACCOUNT_NOT_VERIFIED");
+    .first<{ email_verified: number; banned: number; status: string }>();
+  // 自用私有部署不强制邮箱验证：已批准（status=active）的本地账号即使 email_verified 为 0 也放行；
+  // 仅未批准（pending）或不存在的账号拦截。
+  if (!user) return result("ACCOUNT_NOT_VERIFIED");
+  if (!user.email_verified && user.status !== "active")
+    return result("ACCOUNT_NOT_VERIFIED");
   const userLedger = env.ACCESS.getByName("user:" + userId);
   if (user.banned || (await userLedger.accessState()).banned)
     return result("ACCOUNT_BANNED");

@@ -496,7 +496,7 @@ describe("mailbox recovery", () => {
       .run();
     expect((await recoverMailbox(bindings, data)).code).toBe("ACCOUNT_BANNED");
     await bindings.DB.prepare(
-      "UPDATE auth_user SET banned=0,email_verified=0 WHERE id=?",
+      "UPDATE auth_user SET banned=0,email_verified=0,status='pending' WHERE id=?",
     )
       .bind(owner.id)
       .run();
