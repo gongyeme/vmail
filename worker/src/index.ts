@@ -747,6 +747,7 @@ export default {
       buildPublicConfig(env),
       guest,
       guest ? "邮闪闪⚡️" : undefined,
+      guest,
     );
 
     if (request.method === 'HEAD') {

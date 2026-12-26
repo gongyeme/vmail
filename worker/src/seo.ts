@@ -355,6 +355,7 @@ export function createSeoHtmlResponse(
   initialConfig?: PublicAppConfig,
   forceNoindex = false,
   siteTitle?: string,
+  guestBrand = false,
 ): Response {
   const parsedUrl = new URL(requestUrl);
   const basePage = resolvePublicRoute(parsedUrl.pathname);
@@ -369,7 +370,18 @@ export function createSeoHtmlResponse(
       : basePage;
   const origin = getCanonicalOrigin(betterAuthUrl, requestUrl);
   const status = page.kind === "not-found" ? 404 : 200;
-  const html = renderSeoHtml(templateHtml, page, origin, initialConfig);
+  let html = renderSeoHtml(templateHtml, page, origin, initialConfig);
+
+  if (guestBrand) {
+    html = html.replace(
+      /<link rel="icon"[^>]*href="\/favicon\.ico"[^>]*\/?>/i,
+      '<link rel="icon" type="image/x-icon" href="/favicon-guest.ico" />',
+    );
+    html = html.replace(
+      /<link rel="apple-touch-icon"[^>]*href="\/logo\.png"[^>]*\/?>/i,
+      '<link rel="apple-touch-icon" href="/logo-guest-touch.png" />',
+    );
+  }
 
   const headers = new Headers({
     "Content-Type": "text/html; charset=utf-8",

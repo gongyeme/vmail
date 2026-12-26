@@ -41,6 +41,18 @@ export function useSeoHead(pathname: string) {
     document.title = siteTitle;
     document.documentElement.lang = page.htmlLang;
 
+    if (isGuest) {
+      upsertLink('link[rel="icon"]', {
+        rel: "icon",
+        type: "image/x-icon",
+        href: "/favicon-guest.ico",
+      });
+      upsertLink('link[rel="apple-touch-icon"]', {
+        rel: "apple-touch-icon",
+        href: "/logo-guest-touch.png",
+      });
+    }
+
     upsertMeta('meta[name="description"]', {
       name: "description",
       content: page.description,
