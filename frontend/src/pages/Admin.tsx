@@ -17,6 +17,7 @@ type User = {
   role: string;
   banned: number;
   status: string;
+  email_verified: number;
   created_at: number;
 };
 type UserList = {
@@ -184,6 +185,22 @@ export function Admin() {
       await client.invalidateQueries({ queryKey: ["admin"] });
     } catch (e) {
       setRoleError(e instanceof Error ? e.message : "Approval failed");
+    } finally {
+      setRoleBusy(false);
+    }
+  };
+  const verifyUser = async () => {
+    if (!details.data) return;
+    setRoleBusy(true);
+    setRoleError("");
+    try {
+      await accountRequest(
+        "/admin/users/" + encodeURIComponent(selected) + "/verify",
+        { method: "PATCH" },
+      );
+      await client.invalidateQueries({ queryKey: ["admin"] });
+    } catch (e) {
+      setRoleError(e instanceof Error ? e.message : "Verification failed");
     } finally {
       setRoleBusy(false);
     }
@@ -575,6 +592,15 @@ export function Admin() {
                           : zh
                             ? "批准通过"
                             : "Approve"}
+                      </button>
+                    )}
+                    {details.data.user && details.data.user.email_verified === 0 && (
+                      <button
+                        disabled={roleBusy}
+                        onClick={() => void verifyUser()}
+                        className="mb-5 ml-3 rounded-lg border border-emerald-600 px-4 py-2 text-sm text-emerald-300 hover:border-emerald-400 disabled:opacity-40"
+                      >
+                        {zh ? "标记已验证" : "Mark verified"}
                       </button>
                     )}
                     <div className="mb-5 space-y-3">
