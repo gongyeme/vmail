@@ -583,13 +583,13 @@ export function AccountPage() {
             </span>
             <div>
               <h2>{a?.name}</h2>
-              <p className="metric-note">{a?.email}</p>
+              <p className="metric-note">{a?.username || a?.email}</p>
             </div>
           </div>
           <dl className="account-fields">
             {[
               [zh ? "显示名称" : "Name", a?.name],
-              [zh ? "电子邮箱" : "Email", a?.email],
+              [zh ? "用户名" : "Username", a?.username || a?.email],
               [zh ? "账号 ID" : "Account ID", a?.id],
               [
                 zh ? "角色" : "Role",

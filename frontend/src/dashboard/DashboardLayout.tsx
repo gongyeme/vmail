@@ -182,7 +182,7 @@ export function DashboardLayout() {
             </span>
             <span>
               <strong>{account.name}</strong>
-              <small>{account.email}</small>
+              <small>{account.username || account.email}</small>
             </span>
             <Icon name="chevron" size={15} />
           </Link>

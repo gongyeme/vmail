@@ -8,6 +8,8 @@ export const user = sqliteTable(
     status: text("status").notNull().default("pending"),
     id: text("id").primaryKey(),
     name: text("name").notNull(),
+    // 登录用户名（新体系）；旧数据为 NULL，email 列保留作内部唯一占位键。
+    username: text("username").unique(),
     email: text("email").notNull().unique(),
     emailVerified: integer("email_verified", { mode: "boolean" })
       .notNull()

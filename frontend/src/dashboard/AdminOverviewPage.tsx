@@ -484,7 +484,7 @@ export function AdminOverviewPage() {
                                 encodeURIComponent(row.id)
                               }
                             >
-                              {row.name || row.email}
+                              {row.name || row.username || row.email}
                             </Link>
                           </td>
                           <td>{format(row.apiCalls)}</td>

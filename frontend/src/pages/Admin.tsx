@@ -12,6 +12,7 @@ import { Pagination } from "../dashboard/Pagination";
 type User = {
   id: string;
   name: string;
+  username?: string | null;
   email: string;
   role: string;
   banned: number;
@@ -299,8 +300,8 @@ export function Admin() {
                     <thead>
                       <tr>
                         {(zh
-                          ? ["用户", "邮箱", "角色", "状态", "注册时间", ""]
-                          : ["User", "Email", "Role", "Status", "Joined", ""]
+                          ? ["用户", "用户名", "角色", "状态", "注册时间", ""]
+                          : ["User", "Username", "Role", "Status", "Joined", ""]
                         ).map((x, i) => (
                           <th key={i}>{x}</th>
                         ))}
@@ -310,7 +311,7 @@ export function Admin() {
                       {users.data?.users.map((user) => (
                         <tr key={user.id}>
                           <td>{user.name}</td>
-                          <td>{user.email}</td>
+                          <td>{user.username || user.email}</td>
                           <td>{user.role}</td>
                           <td>
                             <span
@@ -382,7 +383,7 @@ export function Admin() {
                       {details.data.user?.name}
                     </h2>
                     <p className="mb-5 mt-1 text-sm text-zinc-400">
-                      {details.data.user?.email}
+                      {details.data.user?.username || details.data.user?.email}
                     </p>
                     <div className="mb-7 grid grid-cols-3 gap-3">
                       {[
@@ -567,7 +568,7 @@ export function Admin() {
                     <AdminMailboxRecovery
                       key={selected}
                       userId={selected}
-                      email={details.data.user.email}
+                      email={details.data.user.username || details.data.user.email}
                     />
                     <div className="mb-3 flex items-center gap-3">
                       <label className="flex items-center gap-2 text-sm">

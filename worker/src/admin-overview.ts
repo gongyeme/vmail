@@ -48,7 +48,7 @@ export async function adminOverview(env: Env): Promise<AdminOverview> {
     ),
   ];
   const adminCondition =
-    "role='admin' OR lower(email) IN (SELECT value FROM json_each(?))";
+    "role='admin' OR lower(email) IN (SELECT value FROM json_each(?)) OR lower(username) IN (SELECT value FROM json_each(?))";
 
   // Each aggregate is bounded by a date window or a single inventory table. Do not fetch message bodies or credentials.
   const statements = [
@@ -58,7 +58,7 @@ export async function adminOverview(env: Env): Promise<AdminOverview> {
       COALESCE(SUM(created_at>=? AND created_at<=?),0) AS registeredToday,
       COALESCE(SUM(created_at>=? AND created_at<=?),0) AS registered7Days,
       COALESCE(SUM(created_at>=? AND created_at<=?),0) AS registered30Days FROM auth_user`,
-    ).bind(JSON.stringify(admins), todayStart, now, since7, now, since30, now),
+    ).bind(JSON.stringify(admins), JSON.stringify(admins), todayStart, now, since7, now, since30, now),
     env.DB.prepare(
       `SELECT COUNT(*) AS total, COALESCE(SUM(expires_at>?),0) AS active,
       COALESCE(SUM(expires_at>? AND COALESCE(user_id,'')<>''),0) AS activeOwned,
@@ -118,7 +118,7 @@ export async function adminOverview(env: Env): Promise<AdminOverview> {
       "SELECT domain,COUNT(*) AS total,COALESCE(SUM(expires_at>?),0) AS active FROM mailboxes GROUP BY domain ORDER BY total DESC,domain LIMIT 20",
     ).bind(Math.floor(now / 1000)),
     env.DB.prepare(
-      `SELECT u.id,u.name,u.email,SUM(d.api_calls) AS apiCalls,SUM(d.mailboxes_created) AS mailboxesCreated,SUM(d.emails_received) AS emailsReceived
+      `SELECT u.id,u.name,u.username,u.email,SUM(d.api_calls) AS apiCalls,SUM(d.mailboxes_created) AS mailboxesCreated,SUM(d.emails_received) AS emailsReceived
       FROM usage_daily d JOIN auth_user u ON u.id=d.owner_id WHERE d.date>=? AND d.date<=?
       GROUP BY u.id HAVING SUM(d.api_calls+d.mailboxes_created+d.emails_received)>0
       ORDER BY apiCalls DESC,emailsReceived DESC,u.id LIMIT 10`,

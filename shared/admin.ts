@@ -80,6 +80,7 @@ export type AdminOverview = {
   topUsers: {
     id: string;
     name: string;
+    username?: string | null;
     email: string;
     apiCalls: number;
     mailboxesCreated: number;

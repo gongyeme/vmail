@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { signInEmail, signUpEmail, getAccountSession } from "../services/api";
+import { signInUsername, signUpUsername, getAccountSession } from "../services/api";
 
 interface AuthPageProps {
   onSuccess: () => void;
@@ -13,7 +13,7 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
   const zh = i18n.language.startsWith("zh");
   const [mode, setMode] = useState<Mode>("signIn");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,14 +29,14 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
     e.preventDefault();
     setError("");
     setNotice("");
-    if (!email.trim() || !password.trim()) {
-      setError(zh ? "请填写邮箱和密码" : "Email and password are required");
+    if (!username.trim() || !password.trim()) {
+      setError(zh ? "请填写用户名和密码" : "Username and password are required");
       return;
     }
     setBusy(true);
     try {
       if (mode === "signUp") {
-        await signUpEmail(email.trim().toLowerCase(), password, name.trim() || email.trim().split("@")[0]);
+        await signUpUsername(username.trim().toLowerCase(), password, name.trim() || username.trim());
         // 未在白名单内的账号需管理员批准；此处会话不会签发成功。
         setNotice(
           zh
@@ -44,7 +44,7 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
             : "Registered. Please wait for administrator approval.",
         );
       } else {
-        await signInEmail(email.trim().toLowerCase(), password);
+        await signInUsername(username.trim().toLowerCase(), password);
         const session = await getAccountSession();
         if (session) {
           onSuccess();
@@ -94,11 +94,11 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
           />
         )}
         <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={zh ? "邮箱" : "Email"}
-          autoComplete="email"
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder={zh ? "用户名" : "Username"}
+          autoComplete="username"
           className="mt-4 w-full rounded-xl border border-cyan-100 bg-slate-50 px-4 py-2.5 outline-none focus:ring-2 focus:ring-cyan-500 text-[#1f1b3a]"
         />
         <input

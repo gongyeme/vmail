@@ -77,7 +77,7 @@ app.all('/api/auth/*', async c => {
   if (!authReady(c.env)) return failure('AUTH_UNAVAILABLE', 'Sign-in is not configured yet', 503);
   // Issuance goes through our session-checked wrapper; plugin HTTP endpoints cannot bypass it.
   const path = c.req.path.slice('/api/auth'.length);
-  if (!['/sign-in/social', '/sign-up/email', '/sign-in/email', '/get-session', '/sign-out', '/error'].includes(path) && !/^\/callback\/(github|google)$/.test(path)) return failure('NOT_FOUND', 'Not found', 404);
+  if (!['/sign-in/social', '/sign-up/email', '/sign-in/email', '/sign-in/username', '/get-session', '/sign-out', '/error'].includes(path) && !/^\/callback\/(github|google)$/.test(path)) return failure('NOT_FOUND', 'Not found', 404);
   const budget = await reserveGlobal(c.env, c.req.header('CF-Connecting-IP') ?? 'auth');
   if (budget) return budget;
   return createAuth(c.env).handler(c.req.raw);

@@ -23,22 +23,37 @@ function releaseMailboxLedger(env: Env, address: string, ownerId?: string | null
   env.ACCESS.getByName("mailbox:" + address).clearMailbox();
   if (ownerId) env.ACCESS.getByName("user:" + ownerId).releaseMailbox(address);
 }
+function adminIdentifiers(env: Env): string[] {
+  return (env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean);
+}
+function matchesAdmin(
+  row: { username?: string | null; email?: string | null },
+  env: Env,
+): boolean {
+  const idents = adminIdentifiers(env);
+  const email = row.email?.toLowerCase() ?? "";
+  const username = row.username?.toLowerCase() ?? "";
+  return idents.some((v) => v === email || (Boolean(username) && v === username));
+}
 function effectiveUser<
-  T extends { email: string; role: string; email_verified?: number },
+  T extends {
+    email?: string | null;
+    username?: string | null;
+    role: string;
+    email_verified?: number;
+  },
 >(row: T, env: Env): T {
-  if (
-    (env.ADMIN_EMAILS ?? "")
-      .split(",")
-      .some((email) => email.trim().toLowerCase() === row.email.toLowerCase())
-  )
-    return { ...row, role: "admin" };
+  if (matchesAdmin(row, env)) return { ...row, role: "admin" };
   return row;
 }
 const routes = new Hono<{
   Bindings: Env;
   Variables: {
     ownedAddress: string;
-    account: { id: string; name: string; email: string; role: string };
+    account: { id: string; name: string; username?: string | null; email: string; role: string };
   };
 }>();
 routes.use("*", async (c, next) => {
@@ -68,18 +83,19 @@ routes.use("*", async (c, next) => {
   )
     return failure("ACCOUNT_BANNED", "Account is banned", 403);
   const row = await c.env.DB.prepare(
-    "SELECT id, name, email, role FROM auth_user WHERE id = ?",
+    "SELECT id, name, username, email, role FROM auth_user WHERE id = ?",
   )
     .bind(session.user.id)
-    .first<{ id: string; name: string; email: string; role: string }>();
+    .first<{
+      id: string;
+      name: string;
+      username?: string | null;
+      email: string;
+      role: string;
+    }>();
   if (!row) return failure("UNAUTHORIZED", "Account not found", 401);
-  const admins = (c.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((v) => v.trim().toLowerCase())
-    .filter(Boolean);
-  // 自用私有部署：匹配 ADMIN_EMAILS 即视为管理员（邮箱密码登录无 OAuth 验证环节）。
-  if (admins.includes(row.email.toLowerCase()))
-    row.role = "admin";
+  // 自用私有部署：匹配 ADMIN_EMAILS 名单（用户名或历史邮箱）即视为管理员。
+  if (matchesAdmin(row, c.env)) row.role = "admin";
   c.set("account", row);
   c.header("Cache-Control", "no-store");
   await next();
@@ -540,18 +556,12 @@ routes.patch("/admin/users/:id/role", async (c) => {
       403,
     );
   const target = await c.env.DB.prepare(
-    "SELECT email FROM auth_user WHERE id = ?",
+    "SELECT username, email FROM auth_user WHERE id = ?",
   )
     .bind(id)
-    .first<{ email: string }>();
+    .first<{ username?: string | null; email: string }>();
   if (!target) return failure("NOT_FOUND", "User not found", 404);
-  if (
-    (c.env.ADMIN_EMAILS ?? "")
-      .split(",")
-      .some(
-        (email) => email.trim().toLowerCase() === target.email.toLowerCase(),
-      )
-  )
+  if (matchesAdmin(target, c.env))
     return failure(
       "FORBIDDEN",
       "This administrator is managed by ADMIN_EMAILS",
@@ -595,10 +605,15 @@ routes.patch("/admin/users/:id/ban", async (c) => {
   if (typeof body.banned !== "boolean")
     return failure("VALIDATION_ERROR", "banned must be boolean", 400);
   const target = await c.env.DB.prepare(
-    "SELECT email, role, email_verified FROM auth_user WHERE id=?",
+    "SELECT username, email, role, email_verified FROM auth_user WHERE id=?",
   )
     .bind(id)
-    .first<{ email: string; role: string; email_verified: number }>();
+    .first<{
+      username?: string | null;
+      email: string;
+      role: string;
+      email_verified: number;
+    }>();
   if (!target) return failure("NOT_FOUND", "User not found", 404);
   if (
     id === c.get("account").id ||
@@ -805,12 +820,12 @@ routes.get("/admin/logs", async (c) => {
   const ids = [...new Set(logs.map((row) => row.user_id))];
   const users = ids.length
     ? await c.env.DB.prepare(
-        "SELECT id,name,email FROM auth_user WHERE id IN (" +
+        "SELECT id,name,username,email FROM auth_user WHERE id IN (" +
           ids.map(() => "?").join(",") +
           ")",
       )
         .bind(...ids)
-        .all<{ id: string; name: string; email: string }>()
+        .all<{ id: string; name: string; username?: string | null; email: string }>()
     : { results: [] };
   const last = logs.at(-1);
   return c.json({
@@ -843,12 +858,13 @@ routes.get("/admin/users", async (c) => {
   const pagination = pageInfo(total, query.data.page, pageSize);
   const direction = query.data.sort === "oldest" ? "ASC" : "DESC";
   const result = await c.env.DB.prepare(
-    `SELECT id, name, email, image, role, banned, status, email_verified, created_at FROM auth_user ORDER BY created_at ${direction}, id ${direction} LIMIT ? OFFSET ?`,
+    `SELECT id, name, username, email, image, role, banned, status, email_verified, created_at FROM auth_user ORDER BY created_at ${direction}, id ${direction} LIMIT ? OFFSET ?`,
   )
     .bind(pageSize, (pagination.page - 1) * pageSize)
     .all<{
       id: string;
       name: string;
+      username?: string | null;
       email: string;
       role: string;
       status: string;
@@ -867,7 +883,7 @@ routes.get("/admin/users/:id", async (c) => {
   const cursor = c.req.query("cursor") ?? "";
   const results = await c.env.DB.batch<Record<string, unknown>>([
     c.env.DB.prepare(
-      "SELECT id, name, email, role, banned, status, email_verified, created_at FROM auth_user WHERE id = ?",
+      "SELECT id, name, username, email, role, banned, status, email_verified, created_at FROM auth_user WHERE id = ?",
     ).bind(id),
     c.env.DB.prepare(
       "SELECT id, name, start, enabled, created_at, expires_at FROM auth_apikey WHERE reference_id = ? ORDER BY created_at DESC LIMIT 100",
@@ -884,6 +900,7 @@ routes.get("/admin/users/:id", async (c) => {
     user: results[0].results[0]
       ? effectiveUser(
           results[0].results[0] as {
+            username?: string | null;
             email: string;
             role: string;
             email_verified: number;

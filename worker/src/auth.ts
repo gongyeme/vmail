@@ -1,5 +1,6 @@
 import { APIError } from "better-auth/api";
 import { betterAuth } from "better-auth";
+import { username as usernamePlugin } from "better-auth/plugins";
 import { apiKey } from "@better-auth/api-key";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { drizzle } from "drizzle-orm/d1";
@@ -15,7 +16,7 @@ export function authReady(env: Env) {
   return Boolean(env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL);
 }
 
-// 解析逗号分隔邮箱列表，小写去空白。
+// 解析逗号分隔标识列表（用户名或历史邮箱），小写去空白。
 function parseEmailList(raw: string | undefined): Set<string> {
   return new Set(
     (raw ?? "")
@@ -25,9 +26,19 @@ function parseEmailList(raw: string | undefined): Set<string> {
   );
 }
 
+// 用户名体系下，注册不再填真实邮箱；用内部占位邮箱满足 better-auth 的唯一非空 email 列。
+const PLACEHOLDER_EMAIL_SUFFIX = "@local.vmail";
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.]{3,30}$/;
+
+// 从占位邮箱解析登录用户名；非占位邮箱返回 null。
+function usernameFromEmail(email: string): string | null {
+  if (!email.endsWith(PLACEHOLDER_EMAIL_SUFFIX)) return null;
+  return email.slice(0, -PLACEHOLDER_EMAIL_SUFFIX.length);
+}
+
 export function createAuth(env: Env, creatingFor?: string) {
-  const adminEmails = parseEmailList(env.ADMIN_EMAILS);
-  const allowedEmails = parseEmailList(env.ALLOWED_EMAILS);
+  const adminIdentifiers = parseEmailList(env.ADMIN_EMAILS);
+  const allowedIdentifiers = parseEmailList(env.ALLOWED_EMAILS);
   return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     // 根域与 www 子域同属一套站点，二者 origin 都需列入可信来源，避免 www 登录被 403。
@@ -50,12 +61,28 @@ export function createAuth(env: Env, creatingFor?: string) {
         create: {
           before: async (user) => {
             const email = (user.email ?? "").toLowerCase();
-            // 管理员邮箱：直接授予 admin 且已批准；白名单普通邮箱：已批准；其余 pending 待审批。
-            if (adminEmails.has(email)) {
-              return { data: { status: "active", role: "admin" } };
+            const rawUsername =
+              (user as { username?: string }).username ?? usernameFromEmail(email);
+            let normalizedUsername: string | undefined;
+            if (rawUsername) {
+              normalizedUsername = rawUsername.toLowerCase();
+              if (!USERNAME_PATTERN.test(normalizedUsername)) {
+                throw new APIError("BAD_REQUEST", { message: "Invalid username" });
+              }
             }
-            const status = allowedEmails.has(email) ? "active" : "pending";
-            return { data: { status } };
+            // 名单同时兼容新用户名与历史邮箱；管理员直接批准，白名单账号批准，其余待审批。
+            const ident = (normalizedUsername ?? email).toLowerCase();
+            const usernameField = normalizedUsername
+              ? { username: normalizedUsername }
+              : {};
+            if (adminIdentifiers.has(ident) || adminIdentifiers.has(email)) {
+              return { data: { status: "active", role: "admin", ...usernameField } };
+            }
+            const status =
+              allowedIdentifiers.has(ident) || allowedIdentifiers.has(email)
+                ? "active"
+                : "pending";
+            return { data: { status, ...usernameField } };
           },
         },
       },
@@ -117,6 +144,7 @@ export function createAuth(env: Env, creatingFor?: string) {
       },
     },
     plugins: [
+      usernamePlugin({ displayUsername: false }),
       apiKey({
         // Better Auth manages issuance and hashed records. The request path uses
         // the authoritative DO registry + atomic per-user quotas, not verifyApiKey

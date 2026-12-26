@@ -138,10 +138,14 @@ export async function refreshMailboxToken(
 export interface SessionUser {
   id: string;
   name: string;
+  username?: string | null;
   email: string;
   role: string;
   status?: string;
 }
+
+// 用户名体系下注册用的内部占位邮箱后缀（与后端 auth.ts 保持一致）。
+const PLACEHOLDER_EMAIL_SUFFIX = "@local.vmail";
 
 // 获取当前账号会话；401/403 视为未登录（未批准或已失效）。
 export async function getAccountSession(): Promise<{ user: SessionUser } | null> {
@@ -154,11 +158,13 @@ export async function getAccountSession(): Promise<{ user: SessionUser } | null>
   return data?.user ? data : null;
 }
 
-export async function signUpEmail(
-  email: string,
+export async function signUpUsername(
+  username: string,
   password: string,
   name: string,
 ): Promise<{ user: SessionUser }> {
+  // 复用原生邮箱注册端点，用占位邮箱满足其唯一非空 email 列，真实登录名走 username。
+  const email = `${username.toLowerCase()}${PLACEHOLDER_EMAIL_SUFFIX}`;
   const res = await fetch(`${API_BASE_URL}/auth/sign-up/email`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -169,14 +175,14 @@ export async function signUpEmail(
   return data;
 }
 
-export async function signInEmail(
-  email: string,
+export async function signInUsername(
+  username: string,
   password: string,
 ): Promise<{ user: SessionUser }> {
-  const res = await fetch(`${API_BASE_URL}/auth/sign-in/email`, {
+  const res = await fetch(`${API_BASE_URL}/auth/sign-in/username`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ username, password }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || data.error?.message || "Sign in failed");

@@ -6,6 +6,7 @@ import { useConfig } from "../hooks/useConfig";
 export interface Account {
   id: string;
   name: string;
+  username?: string | null;
   email: string;
   role: string;
 }

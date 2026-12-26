@@ -135,7 +135,7 @@ export function ApiKeys() {
         {account ? (
           <>
             <p className="mb-4 text-sm text-zinc-400">
-              {account.email}
+              {account.username || account.email}
               {account.role === "admin" && (
                 <Link
                   to="/dashboard/admin/users"

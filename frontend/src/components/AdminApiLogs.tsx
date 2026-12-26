@@ -10,7 +10,7 @@ type Log = {
   route: string;
   status: number;
   duration_ms: number;
-  user: { name: string; email: string } | null;
+  user: { name: string; username?: string | null; email: string } | null;
 };
 export function AdminApiLogs({
   zh,
@@ -113,7 +113,7 @@ export function AdminApiLogs({
                     <span className="block">
                       {row.user?.name ?? row.user_id}
                     </span>
-                    <span className="text-zinc-400">{row.user?.email}</span>
+                    <span className="text-zinc-400">{row.user?.username || row.user?.email}</span>
                   </button>
                 </td>
                 <td className="p-3 font-mono" title={row.key_id}>
