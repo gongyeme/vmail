@@ -546,7 +546,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "zh-CN",
     hreflang: "zh-Hans",
     nativeName: "简体中文",
-    title: "邮啊邮 — 免费临时邮箱（支持24小时密码恢复、发信与开源 REST API）",
+    title: "邮啊邮 — 免费临时邮箱",
     description:
       "一键免费创建临时邮箱，无需注册。支持 24 小时签名密码找回、收发邮件、多域名切换与开放 REST API，100% 运行于 Cloudflare Workers 的开源一次性邮箱。",
     h1: "免费虚拟临时邮箱",
