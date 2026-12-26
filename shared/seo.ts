@@ -1633,7 +1633,6 @@ export function buildJsonLd(page: PublicPageMeta, origin: string): object[] {
           "@id": orgId,
           name: "邮啊邮",
           url: origin,
-          sameAs: ["https://github.com/oiov/vmail"],
         },
       },
     );

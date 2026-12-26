@@ -116,7 +116,9 @@ test("edge HTML rendering injects localized metadata, JSON-LD, and SSR fallback"
   assert.match(homeHtml, /<link rel="canonical" href="https:\/\/vmail\.dev\/" \/>/);
   assert.match(homeHtml, /hreflang="ja"/);
   assert.match(homeHtml, /application\/ld\+json/);
-  assert.match(homeHtml, /免费虚拟临时邮箱/);
+  // 首页不渲染 SEO 介绍段，SSR 仅留空壳
+  assert.match(homeHtml, /<div id="root"><div class="vmail-ssr-shell"><\/div><\/div>/);
+  assert.doesNotMatch(homeHtml, /免费虚拟临时邮箱/);
 
   const jaRes = createSeoHtmlResponse(
     SAMPLE_TEMPLATE,
@@ -127,7 +129,7 @@ test("edge HTML rendering injects localized metadata, JSON-LD, and SSR fallback"
   const jaHtml = await jaRes.text();
   assert.match(jaHtml, /<html lang="ja">/);
   assert.match(jaHtml, /<link rel="canonical" href="https:\/\/vmail\.dev\/ja" \/>/);
-  assert.match(jaHtml, /捨てメアド/);
+  assert.match(jaHtml, /<div id="root"><div class="vmail-ssr-shell"><\/div><\/div>/);
 
   const featureRes = createSeoHtmlResponse(
     SAMPLE_TEMPLATE,

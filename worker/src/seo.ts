@@ -193,6 +193,11 @@ export function buildSsrFallbackHtml(page: PublicPageMeta): string {
     return `<main><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.summary)}</p></main>`;
   }
 
+  // 首页不渲染 SEO 介绍段，仅保留空占位，由前端挂载后填充
+  if (page.kind === "home") {
+    return `<div class="vmail-ssr-shell"></div>`;
+  }
+
   const sections: string[] = [
     `<header><nav aria-label="主导航"><a href="/">邮啊邮</a> <a href="/api-docs">API 文档</a> <a href="/temporary-email-with-password">24 小时密码找回</a> <a href="/cloudflare-temp-email">开源 Cloudflare 架构</a> <a href="/send-temporary-email">收发临时邮件</a> <a href="/email-testing-for-qa">自动化测试 API</a> <a href="/custom-domain-temp-email">自定义域名</a></nav></header>`,
     `<main>`,
