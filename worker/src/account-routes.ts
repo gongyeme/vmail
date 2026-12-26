@@ -255,6 +255,55 @@ routes.post("/admin/mailboxes/delete", async (c) => {
   return c.json({ success: true, deleted: addresses.length });
 });
 
+// 管理员：从台账重新启用一个已删除邮箱，归属沿用历史归属账号。
+routes.post("/admin/mailboxes/reactivate", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const body = await c.req.json<{ address?: string }>();
+  const address = (body.address ?? "").trim().toLowerCase();
+  if (!address) return failure("VALIDATION_ERROR", "address required", 400);
+
+  // 已在 mailboxes 中有效存在（在用/过期）：不重复启用。
+  const existing = await c.env.DB.prepare(
+    "SELECT user_id FROM mailboxes WHERE address=? AND (expires_at IS NULL OR expires_at > ?)",
+  )
+    .bind(address, Math.floor(Date.now() / 1000))
+    .first<{ user_id: string | null }>();
+  if (existing) return failure("MAILBOX_TAKEN", "This mailbox is already in use", 409);
+
+  // 取台账里的历史归属。
+  const history = await c.env.DB.prepare(
+    "SELECT user_id, domain FROM mailbox_history WHERE address=?",
+  )
+    .bind(address)
+    .first<{ user_id: string | null; domain: string }>();
+  if (!history) return failure("NOT_FOUND", "No ledger record for this address", 404);
+  if (!history.user_id)
+    return failure("VALIDATION_ERROR", "This anonymous mailbox has no owner to restore to", 400);
+
+  const result = await recoverMailbox(c.env, {
+    userId: history.user_id,
+    actorId: c.get("account").id,
+    address,
+    reason: "Admin reactivates from mailbox ledger",
+    allowClaim: true,
+    dryRun: false,
+  });
+  if (result.code === "RECOVERED") return c.json({ success: true, address });
+  const messages: Record<string, string> = {
+    MAILBOX_LIMIT: "Active mailbox limit reached. Wait for another mailbox to expire.",
+    OWNERSHIP_CONFLICT: "Mailbox ownership requires administrator review.",
+    INVALID_ADDRESS: "This mailbox domain is no longer available.",
+    RECOVERY_BUSY: "Mailbox recovery is in progress. Please retry shortly.",
+    ACCOUNT_BANNED: "Account is banned",
+    ACCOUNT_NOT_VERIFIED: "A verified account is required",
+  };
+  return failure(
+    result.code,
+    messages[result.code] ?? "Reactivation incomplete. Please retry.",
+    result.code === "MAILBOX_LIMIT" ? 429 : result.code === "RETRY_REQUIRED" ? 503 : 409,
+  );
+});
+
 // 管理员：手动创建账号（直接生效，可指定角色与准入状态）。
 routes.post("/admin/users", async (c) => {
   if (c.get("account").role !== "admin")

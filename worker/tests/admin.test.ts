@@ -608,6 +608,36 @@ describe("administrator reporting", () => {
     expect(otherMine.records.every((r) => r.userId === other.id)).toBe(true);
   });
 
+  it("protects ledger reactivation and validates the target mailbox", async () => {
+    const admin = await user("admin");
+    const owner = await user("user");
+    const other = await user("user");
+    const secs = Math.floor(Date.now() / 1000);
+    const activeBox = crypto.randomUUID() + "@react.test";
+    const orphan = crypto.randomUUID() + "@react.test";
+    const missing = crypto.randomUUID() + "@react.test";
+    await bindings.DB.batch([
+      bindings.DB.prepare(
+        "INSERT INTO mailboxes (id,address,domain,api_key_id,user_id,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+      ).bind(crypto.randomUUID(), activeBox, "react.test", "web", owner.id, secs + 86400, secs, secs),
+      bindings.DB.prepare(
+        "INSERT INTO mailbox_history (address,domain,user_id,status,created_at,released_at,last_message_at) VALUES (?,?,?,?,?,?,?)",
+      ).bind(orphan, "react.test", null, "released", secs - 86400, secs - 100, null),
+    ]);
+
+    const post = (address: string, cookie: string) =>
+      request("/admin/mailboxes/reactivate", cookie, {}, {
+        method: "POST",
+        body: JSON.stringify({ address }),
+      });
+
+    expect((await post(activeBox, "")).status).toBe(401);
+    expect((await post(activeBox, other.cookie)).status).toBe(403);
+    expect((await post(missing, admin.cookie)).status).toBe(404);
+    expect((await post(orphan, admin.cookie)).status).toBe(400);
+    expect((await post(activeBox, admin.cookie)).status).toBe(409);
+  });
+
   it("records a released mailbox into the ledger after the mailbox is deleted", async () => {
     const admin = await user("admin");
     const victim = await user("user");

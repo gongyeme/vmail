@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import { accountRequest } from "./Account";
 import { Pagination, PageSizeSelect } from "../dashboard/Pagination";
 
@@ -28,6 +29,17 @@ const STATUS: Record<Row["status"], { zh: string; en: string; cls: string }> = {
   released: { zh: "已删除", en: "Deleted", cls: "released" },
 };
 
+// 同一地址若同时出现在活跃箱与履历中，优先展示活跃箱，避免重复两行。
+function dedupe(records: Row[]): Row[] {
+  const map = new Map<string, Row>();
+  for (const r of records) {
+    const prev = map.get(r.address);
+    if (!prev || (prev.status === "released" && r.status !== "released"))
+      map.set(r.address, r);
+  }
+  return [...map.values()];
+}
+
 export function AdminMailboxHistory({
   zh,
   onSelectUser,
@@ -42,6 +54,8 @@ export function AdminMailboxHistory({
   const [ownerInput, setOwnerInput] = useState("");
   const [q, setQ] = useState("");
   const [qInput, setQInput] = useState("");
+  const client = useQueryClient();
+  const [busy, setBusy] = useState(""); // 正在处理的地址
 
   const list = useQuery({
     queryKey: ["admin", "mailbox-history", page, pageSize, sort, owner, q],
@@ -67,6 +81,46 @@ export function AdminMailboxHistory({
   function applyQ(value: string) {
     setQ(value.trim());
     setPage(1);
+  }
+
+  async function activate(row: Row) {
+    setBusy(row.address);
+    try {
+      await accountRequest("/admin/mailboxes/reactivate", {
+        method: "POST",
+        body: JSON.stringify({ address: row.address }),
+      });
+      toast.success(zh ? "邮箱已重新启用" : "Mailbox reactivated");
+      await client.invalidateQueries({ queryKey: ["admin"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Reactivation failed");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function remove(row: Row) {
+    if (
+      !window.confirm(
+        zh
+          ? `永久删除 ${row.address}？其中邮件将一并删除，且不可恢复。`
+          : `Permanently delete ${row.address}? Its messages are also removed and cannot be recovered.`,
+      )
+    )
+      return;
+    setBusy(row.address);
+    try {
+      await accountRequest("/admin/mailboxes/delete", {
+        method: "POST",
+        body: JSON.stringify({ addresses: [row.address] }),
+      });
+      toast.success(zh ? "邮箱已删除" : "Mailbox deleted");
+      await client.invalidateQueries({ queryKey: ["admin"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setBusy("");
+    }
   }
 
   return (
@@ -178,16 +232,18 @@ export function AdminMailboxHistory({
           <thead>
             <tr>
               {(zh
-                ? ["邮箱地址", "归属账号", "创建时间", "最后收信", "状态"]
-                : ["Address", "Owner", "Created", "Last message", "Status"]
+                ? ["邮箱地址", "归属账号", "创建时间", "最后收信", "状态", "操作"]
+                : ["Address", "Owner", "Created", "Last message", "Status", "Actions"]
               ).map((x) => (
                 <th key={x}>{x}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {list.data?.records.map((row) => {
+            {dedupe(list.data?.records ?? []).map((row) => {
               const st = STATUS[row.status];
+              const isBusy = busy === row.address;
+              const released = row.status === "released";
               return (
                 <tr key={row.address}>
                   <td className="break-all">{row.address}</td>
@@ -216,6 +272,25 @@ export function AdminMailboxHistory({
                     <span className={"status-badge " + st.cls}>
                       {zh ? st.zh : st.en}
                     </span>
+                  </td>
+                  <td>
+                    {released ? (
+                      <button
+                        className="dash-primary"
+                        disabled={isBusy || list.isFetching}
+                        onClick={() => void activate(row)}
+                      >
+                        {isBusy ? (zh ? "启用中…" : "Activating…") : zh ? "启用" : "Activate"}
+                      </button>
+                    ) : (
+                      <button
+                        className="dash-secondary mailbox-delete"
+                        disabled={isBusy || list.isFetching}
+                        onClick={() => void remove(row)}
+                      >
+                        {isBusy ? (zh ? "删除中…" : "Deleting…") : zh ? "删除" : "Delete"}
+                      </button>
+                    )}
                   </td>
                 </tr>
               );
