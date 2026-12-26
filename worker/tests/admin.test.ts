@@ -722,4 +722,53 @@ describe("administrator reporting", () => {
     await waitOnExecutionContext(signInCtx);
     expect(signIn.status).toBe(200);
   });
+
+  it("lets an administrator mark an unverified local account as verified", async () => {
+    const admin = await user("admin");
+    const ordinary = await user("user", Date.now(), 0);
+    const verify = await request(
+      "/admin/users/" + encodeURIComponent(ordinary.id) + "/verify",
+      admin.cookie,
+      {},
+      { method: "PATCH", headers: { "Content-Type": "application/json" } },
+    );
+    expect(verify.status).toBe(200);
+    const row = await bindings.DB.prepare(
+      "SELECT email_verified FROM auth_user WHERE id=?",
+    )
+      .bind(ordinary.id)
+      .first<{ email_verified: number }>();
+    expect(row?.email_verified).toBe(1);
+
+    expect(
+      (
+        await request(
+          "/admin/users/" + encodeURIComponent(ordinary.id) + "/verify",
+          ordinary.cookie,
+          {},
+          { method: "PATCH" },
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(
+          "/admin/users/" + encodeURIComponent(ordinary.id) + "/verify",
+          "",
+          {},
+          { method: "PATCH" },
+        )
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await request(
+          "/admin/users/" + encodeURIComponent(crypto.randomUUID()) + "/verify",
+          admin.cookie,
+          {},
+          { method: "PATCH" },
+        )
+      ).status,
+    ).toBe(404);
+  });
 });

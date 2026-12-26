@@ -890,11 +890,28 @@ routes.patch("/admin/users/:id/approve", async (c) => {
   const status = body.approved ? "active" : "pending";
   await c.env.DB.batch([
     c.env.DB.prepare(
-      "UPDATE auth_user SET status = ?, updated_at = ? WHERE id = ?",
-    ).bind(status, Date.now(), id),
+      "UPDATE auth_user SET status = ?, email_verified = ?, updated_at = ? WHERE id = ?",
+    )
+      .bind(status, body.approved ? 1 : 0, Date.now(), id),
     c.env.DB.prepare("DELETE FROM auth_session WHERE user_id=?").bind(id),
   ]);
   return c.json({ success: true, status });
+});
+
+// 管理员：补置邮箱已验证标记（用于修正早期本地注册账号的历史数据）。
+routes.patch("/admin/users/:id/verify", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const id = c.req.param("id");
+  const existing = await c.env.DB.prepare("SELECT id FROM auth_user WHERE id = ?")
+    .bind(id)
+    .first();
+  if (!existing) return failure("NOT_FOUND", "User not found", 404);
+  await c.env.DB.prepare(
+    "UPDATE auth_user SET email_verified=1, updated_at = ? WHERE id = ?",
+  )
+    .bind(Date.now(), id)
+    .run();
+  return c.json({ success: true });
 });
 
 async function outboundHistory(env: Env, owner: string, cursor: string) {
