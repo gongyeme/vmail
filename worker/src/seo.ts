@@ -140,7 +140,13 @@ export function buildSeoHeadTags(
   initialConfig?: PublicAppConfig,
 ): string {
   const canonicalUrl = new URL(page.canonicalPath, origin).href;
-  const ogImageUrl = new URL("/preview.png", origin).href;
+  const guestHosts = initialConfig?.guestDomains ?? [];
+  const originHost = new URL(origin).hostname.toLowerCase();
+  const isGuestOrigin = guestHosts.includes(originHost);
+  const ogImageUrl = new URL(
+    isGuestOrigin ? "/logo-guest-512.png" : "/preview.png",
+    origin,
+  ).href;
   const tags: string[] = [
     `<meta name="description" content="${escapeHtml(page.description)}" />`,
     `<meta name="robots" content="${escapeHtml(page.robots)}" />`,
