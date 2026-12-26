@@ -138,13 +138,11 @@ export function buildSeoHeadTags(
   page: PublicPageMeta,
   origin: string,
   initialConfig?: PublicAppConfig,
+  isGuest = false,
 ): string {
   const canonicalUrl = new URL(page.canonicalPath, origin).href;
-  const guestHosts = initialConfig?.guestDomains ?? [];
-  const originHost = new URL(origin).hostname.toLowerCase();
-  const isGuestOrigin = guestHosts.includes(originHost);
   const ogImageUrl = new URL(
-    isGuestOrigin ? "/logo-guest-512.png" : "/preview.png",
+    isGuest ? "/logo-guest-512.png" : "/preview.png",
     origin,
   ).href;
   const tags: string[] = [
@@ -297,9 +295,10 @@ export function renderSeoHtml(
   page: PublicPageMeta,
   origin: string,
   initialConfig?: PublicAppConfig,
+  isGuest = false,
 ): string {
   const base = templateHtml || FALLBACK_HTML_TEMPLATE;
-  const seoHead = buildSeoHeadTags(page, origin, initialConfig);
+  const seoHead = buildSeoHeadTags(page, origin, initialConfig, isGuest);
   const ssrFallback = buildSsrFallbackHtml(page);
 
   let html = base.replace(
@@ -376,7 +375,7 @@ export function createSeoHtmlResponse(
       : basePage;
   const origin = getCanonicalOrigin(betterAuthUrl, requestUrl);
   const status = page.kind === "not-found" ? 404 : 200;
-  let html = renderSeoHtml(templateHtml, page, origin, initialConfig);
+  let html = renderSeoHtml(templateHtml, page, origin, initialConfig, guestBrand);
 
   if (guestBrand) {
     html = html.replace(
