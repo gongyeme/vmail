@@ -52,6 +52,7 @@ interface MailListProps {
   onExpand: () => void; // feat: 新增 onExpand 回调
   canSendEmails: boolean;
   onOpenSender: () => void; // 打开发件弹窗
+  readOnly?: boolean; // 只读访客模式：隐藏删除/全选/发件等写操作
 }
 
 export function MailList({
@@ -72,6 +73,7 @@ export function MailList({
   onExpand,
   canSendEmails,
   onOpenSender,
+  readOnly = false,
 }: MailListProps) {
   const { t, i18n } = useTranslation();
 
@@ -209,13 +211,15 @@ export function MailList({
                 title={t("Expand")}>
                 <Expand className="w-5 h-5" />
               </button>
-              <button
-                onClick={() => onDelete([selectedEmail.id])}
-                disabled={isDeleting}
-                className="p-1 rounded text-red-500 disabled:text-gray-500 hover:text-red-400"
-                title={t("Delete")}>
-                <TrashIcon className="w-5 h-5" />
-              </button>
+              {!readOnly && (
+                <button
+                  onClick={() => onDelete([selectedEmail.id])}
+                  disabled={isDeleting}
+                  className="p-1 rounded text-red-500 disabled:text-gray-500 hover:text-red-400"
+                  title={t("Delete")}>
+                  <TrashIcon className="w-5 h-5" />
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -236,7 +240,7 @@ export function MailList({
                   <SendIcon className="w-5 h-5" />
                 </button>
               )}
-              {isAddressCreated && emails.length > 0 && (
+              {!readOnly && isAddressCreated && emails.length > 0 && (
                 <>
                   <input
                     type="checkbox"

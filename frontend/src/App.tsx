@@ -58,6 +58,9 @@ const ApiKeys = lazy(() =>
 const Admin = lazy(() =>
   import("./pages/Admin").then((m) => ({ default: m.Admin })),
 );
+const GuestInbox = lazy(() =>
+  import("./pages/GuestInbox").then((m) => ({ default: m.GuestInbox })),
+);
 import { ApiDocs } from "./pages/ApiDocs.tsx";
 import { About } from "./pages/About.tsx";
 import { Privacy } from "./pages/Privacy.tsx";
@@ -235,7 +238,12 @@ function App() {
       </div>
     );
   }
-  if (!isUnlocked) {
+  // 独立只读收件箱入口：不要求站点账号会话，也不经过站点解锁门。
+  const isGuest =
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/inbox");
+
+  if (!isUnlocked && !isGuest) {
     return (
       <SiteUnlock
         onUnlock={handleUnlock}
@@ -245,14 +253,14 @@ function App() {
     );
   }
 
-  if (sessionState === "loading") {
+  if (sessionState === "loading" && !isGuest) {
     return (
       <div className="bg-[#eef0fb] text-[#475569] w-screen h-screen flex items-center justify-center">
         Loading...
       </div>
     );
   }
-  if (sessionState === "anon") {
+  if (sessionState === "anon" && !isGuest) {
     return <AuthPage onSuccess={() => setSessionVersion((v) => v + 1)} />;
   }
 
@@ -270,6 +278,8 @@ function App() {
             }
           >
             <Routes>
+              {/* 独立只读收件箱：不挂站点导航与账号会话 */}
+              <Route path="/inbox" element={<GuestInbox />} />
               {/* 使用 Layout 组件作为所有页面的布局框架 */}
               <Route element={<Layout />}>
                 {SEO_LOCALES.map((locale) => (
