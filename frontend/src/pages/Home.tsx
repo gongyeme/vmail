@@ -85,7 +85,6 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
   const [plainPassword, setPlainPassword] = useState<string>(
     () => Cookies.get("mailboxPlainPassword") ?? "",
   );
-  const [autoCreated, setAutoCreated] = useState(false); // 进页面是否已自动分配过临时箱
   const [showEmailModal, setShowEmailModal] = useState(false); // feat: 新增状态，用于控制邮件详情模态框的显示
   const [showPromoModal, setShowPromoModal] = useState(false);
 
@@ -310,14 +309,6 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
       setCreating(false);
     }
   };
-
-  // 进页面若无邮箱，自动分配一个 6 位随机临时箱（有人机验证时不自动建）
-  useEffect(() => {
-    if (address || autoCreated || !config) return;
-    if (config.turnstileEnabled) return;
-    setAutoCreated(true);
-    void handleCreateAddress();
-  }, [address, autoCreated, config]);
 
   // 停止使用当前邮箱地址
   const handleStopAddress = () => {
