@@ -1298,6 +1298,44 @@ describe("authenticated outgoing mail", () => {
     expect(otherCount).toBe(1);
   });
 
+  it("releases the ledger on delete so the same address can be re-registered", async () => {
+    const owner = await seedUser();
+    const mkHeaders = (cookie: string) => ({
+      Cookie: cookie,
+      Origin: "http://localhost:8787",
+      "Content-Type": "application/json",
+    });
+    const localPart = "reuse" + crypto.randomUUID().replace(/-/g, "").slice(0, 6);
+    const create = async () => {
+      const res = await request("/api/verify", {
+        method: "POST",
+        headers: mkHeaders(owner.cookie),
+        body: JSON.stringify({ domain: "example.test", localPart }),
+      });
+      expect(res.status).toBe(200);
+      return (await res.json<{ mailbox: string }>()).mailbox;
+    };
+    const addr = await create();
+    const boxLedger = bindings.ACCESS.getByName("mailbox:" + addr);
+    expect(await boxLedger.mailboxActive()).toBe(true);
+
+    const list = await (
+      await request("/api/account/mailboxes", { headers: mkHeaders(owner.cookie) })
+    ).json<{ mailboxes: { id: string }[] }>();
+    const del = await request("/api/account/mailboxes/" + list.mailboxes[0].id, {
+      method: "DELETE",
+      headers: mkHeaders(owner.cookie),
+    });
+    expect(del.status).toBe(200);
+    // 删除后邮箱侧 DO 活跃/归属标记被清空
+    expect(await boxLedger.mailboxActive()).toBe(false);
+
+    // 同一地址可干净地重新注册并重新激活
+    const addr2 = await create();
+    expect(addr2).toBe(addr);
+    expect(await bindings.ACCESS.getByName("mailbox:" + addr2).mailboxActive()).toBe(true);
+  });
+
   it("batch-deletes only the owner's mailboxes and leaves others intact", async () => {
     const owner = await seedUser(),
       other = await seedUser();

@@ -247,6 +247,16 @@ export class AccessLedger extends DurableObject<Env> {
       ),
     );
   }
+  /**
+   * 清空邮箱侧的活跃/归属/恢复标记。供后台删除邮箱时调用，
+   * 使该地址后续可被干净地重新注册（否则残留的 mailboxExpiry 会挡住重新激活）。
+   */
+  clearMailbox() {
+    this.ctx.storage.kv.delete("mailboxExpiry");
+    this.ctx.storage.kv.delete("owner");
+    this.ctx.storage.kv.delete("mailboxRecovery");
+    this.ctx.storage.kv.delete("mailboxAccountOnly");
+  }
   activateMailbox(expiresAt: number, renew = false, owner = ""): boolean {
     if (this.mailboxState().recovering) return false;
     const current = this.ctx.storage.kv.get<number>("mailboxExpiry");

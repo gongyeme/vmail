@@ -18,6 +18,11 @@ import { recoverMailbox } from "./mailbox-recovery";
 import { adminOverview } from "./admin-overview";
 import { paginationQuery, pageInfo } from "./pagination";
 import { isTrustedOrigin } from "./utils";
+/** 删除邮箱时同步释放 DO 账本：清邮箱侧活跃/归属标记，并从用户活跃占用中移除。 */
+function releaseMailboxLedger(env: Env, address: string, ownerId?: string | null) {
+  env.ACCESS.getByName("mailbox:" + address).clearMailbox();
+  if (ownerId) env.ACCESS.getByName("user:" + ownerId).releaseMailbox(address);
+}
 function effectiveUser<
   T extends { email: string; role: string; email_verified?: number },
 >(row: T, env: Env): T {
@@ -102,6 +107,10 @@ routes.post("/debug/purge-mailbox", async (c) => {
   if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
   const body = await c.req.json<{ address?: string }>();
   if (!body.address) return failure("VALIDATION_ERROR", "address required", 400);
+  const existing = await c.env.DB.prepare("SELECT user_id FROM mailboxes WHERE address=?")
+    .bind(body.address)
+    .first<{ user_id: string | null }>();
+  releaseMailboxLedger(c.env, body.address, existing?.user_id);
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(body.address),
     c.env.DB.prepare("DELETE FROM mailboxes WHERE address=?").bind(body.address),
@@ -122,6 +131,17 @@ routes.post("/admin/mailboxes/delete", async (c) => {
   ];
   if (addresses.length === 0) return failure("VALIDATION_ERROR", "addresses required", 400);
   if (addresses.length > 200) return failure("VALIDATION_ERROR", "Too many addresses", 400);
+  const placeholders = addresses.map(() => "?").join(",");
+  const owned = await c.env.DB.prepare(
+    `SELECT address, user_id FROM mailboxes WHERE address IN (${placeholders})`,
+  )
+    .bind(...addresses)
+    .all<{ address: string; user_id: string | null }>();
+  const known = new Set(owned.results.map((r) => r.address));
+  for (const row of owned.results) releaseMailboxLedger(c.env, row.address, row.user_id);
+  // D1 中已不存在的地址，仍清一次邮箱侧 DO，防御残留状态挡住重新注册。
+  for (const addr of addresses)
+    if (!known.has(addr)) releaseMailboxLedger(c.env, addr, null);
   const stmts = addresses.flatMap((addr) => [
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(addr),
     c.env.DB.prepare("DELETE FROM mailboxes WHERE address=?").bind(addr),
@@ -136,7 +156,9 @@ routes.post("/debug/purge-user", async (c) => {
   const body = await c.req.json<{ id?: string }>();
   if (!body.id) return failure("VALIDATION_ERROR", "id required", 400);
   const boxes = await c.env.DB.prepare("SELECT address FROM mailboxes WHERE user_id=?").bind(body.id).all();
-  const emailDeletes = (boxes.results as { address: string }[]).map((b) =>
+  const boxRows = boxes.results as { address: string }[];
+  for (const b of boxRows) releaseMailboxLedger(c.env, b.address, body.id);
+  const emailDeletes = boxRows.map((b) =>
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(b.address),
   );
   await c.env.DB.batch([
@@ -265,6 +287,7 @@ routes.post("/mailboxes/batch-delete", async (c) => {
     .all<{ id: string; address: string }>();
   const rows = owned.results;
   if (rows.length === 0) return c.json({ success: true, deleted: 0 });
+  for (const row of rows) releaseMailboxLedger(c.env, row.address, userId);
   const stmts = rows.flatMap((row) => [
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(row.address),
     c.env.DB
@@ -284,6 +307,7 @@ routes.delete("/mailboxes/:id", async (c) => {
     .bind(c.req.param("id"), userId)
     .first<{ address: string }>();
   if (!box) return failure("NOT_FOUND", "Mailbox not found", 404);
+  releaseMailboxLedger(c.env, box.address, userId);
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(box.address),
     c.env.DB.prepare("DELETE FROM mailboxes WHERE id=?").bind(c.req.param("id")),
