@@ -49,6 +49,7 @@ export function DashboardLayout() {
   const admin = [
     ["/dashboard/admin", "grid", "管理概览", "Admin overview"],
     ["/dashboard/admin/users", "users", "用户管理", "Users"],
+    ["/dashboard/admin/mailbox-history", "inbox", "邮箱台账", "Mailbox history"],
     ["/dashboard/admin/logs", "log", "调用日志", "Request logs"],
     ["/dashboard/admin/outbound", "mail", "发件管理", "Outgoing mail"],
     ["/dashboard/admin/settings", "settings", "部署配置", "Deployment"],

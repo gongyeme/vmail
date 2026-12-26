@@ -537,4 +537,84 @@ describe("administrator reporting", () => {
     expect((await del(crypto.randomUUID(), admin.cookie)).status).toBe(404);
     expect((await del(admin.id, ordinary.cookie)).status).toBe(403);
   });
+
+  it("keeps a long-lived mailbox history ledger across active, expired and deleted addresses", async () => {
+    const admin = await user("admin");
+    const owner = await user("user");
+    const other = await user("user");
+    const now = Date.now();
+    const secs = Math.floor(now / 1000);
+    const active = crypto.randomUUID() + "@hist.test";
+    const expired = crypto.randomUUID() + "@hist.test";
+    const released = crypto.randomUUID() + "@hist.test";
+    await bindings.DB.batch([
+      bindings.DB.prepare(
+        "INSERT INTO mailboxes (id,address,domain,api_key_id,user_id,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+      ).bind(crypto.randomUUID(), active, "hist.test", "web", owner.id, secs + 86400, secs, secs),
+      bindings.DB.prepare(
+        "INSERT INTO mailboxes (id,address,domain,api_key_id,user_id,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+      ).bind(crypto.randomUUID(), expired, "hist.test", "web", owner.id, secs - 1, secs, secs),
+      bindings.DB.prepare(
+        "INSERT INTO mailbox_history (address,domain,user_id,status,created_at,released_at,last_message_at) VALUES (?,?,?,?,?,?,?)",
+      ).bind(released, "hist.test", owner.id, "released", secs - 86400, secs - 100, null),
+    ]);
+
+    type HistoryRow = {
+      address: string;
+      userId: string | null;
+      status: "active" | "expired" | "released";
+      owner: { id: string } | null;
+    };
+    expect((await request("/admin/mailboxes/history")).status).toBe(401);
+    expect((await request("/admin/mailboxes/history", other.cookie)).status).toBe(403);
+
+    const list = await (await request("/admin/mailboxes/history?pageSize=50", admin.cookie))
+      .json<{ records: HistoryRow[]; total: number }>();
+    expect(list.total).toBeGreaterThanOrEqual(3);
+    const by = Object.fromEntries(list.records.map((r) => [r.address, r]));
+    expect(by[active].status).toBe("active");
+    expect(by[expired].status).toBe("expired");
+    expect(by[released].status).toBe("released");
+    expect(by[active].owner?.id).toBe(owner.id);
+
+    const filtered = await (
+      await request(`/admin/mailboxes/history?userId=${owner.id}&pageSize=50`, admin.cookie)
+    ).json<{ records: HistoryRow[]; total: number }>();
+    expect(filtered.records.every((r) => r.userId === owner.id)).toBe(true);
+    expect(filtered.records.some((r) => r.address === released)).toBe(true);
+
+    const mine = await (await request("/mailboxes/history", owner.cookie))
+      .json<{ records: HistoryRow[] }>();
+    expect(
+      mine.records.every(
+        (r) => r.address === active || r.address === expired || r.address === released,
+      ),
+    ).toBe(true);
+    const otherMine = await (await request("/mailboxes/history", other.cookie))
+      .json<{ records: HistoryRow[] }>();
+    expect(otherMine.records.every((r) => r.userId === other.id)).toBe(true);
+  });
+
+  it("records a released mailbox into the ledger after the mailbox is deleted", async () => {
+    const admin = await user("admin");
+    const victim = await user("user");
+    const secs = Math.floor(Date.now() / 1000);
+    const boxAddr = crypto.randomUUID() + "@released.test";
+    await bindings.DB.prepare(
+      "INSERT INTO mailboxes (id,address,domain,api_key_id,user_id,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+    ).bind(crypto.randomUUID(), boxAddr, "released.test", "web", victim.id, secs + 86400, secs, secs)
+      .run();
+    const del = await request(
+      "/admin/users/" + encodeURIComponent(victim.id),
+      admin.cookie,
+      {},
+      { method: "DELETE" },
+    );
+    expect(del.status).toBe(200);
+    const row = await bindings.DB.prepare(
+      "SELECT status, user_id FROM mailbox_history WHERE address=?",
+    ).bind(boxAddr).first<{ status: string; user_id: string | null }>();
+    expect(row?.status).toBe("released");
+    expect(row?.user_id).toBe(victim.id);
+  });
 });

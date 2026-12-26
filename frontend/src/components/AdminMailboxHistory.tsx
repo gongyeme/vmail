@@ -1,0 +1,211 @@
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { accountRequest } from "./Account";
+import { Pagination, PageSizeSelect } from "../dashboard/Pagination";
+
+type Owner = { id: string; name: string; username: string | null; email: string };
+type Row = {
+  address: string;
+  domain: string;
+  userId: string | null;
+  createdAt: number;
+  lastMessageAt: number | null;
+  expiresAt: number | null;
+  status: "active" | "expired" | "released";
+  owner: Owner | null;
+};
+type Resp = {
+  records: Row[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+const STATUS: Record<Row["status"], { zh: string; en: string; cls: string }> = {
+  active: { zh: "使用中", en: "Active", cls: "" },
+  expired: { zh: "已过期", en: "Expired", cls: "expired" },
+  released: { zh: "已删除", en: "Deleted", cls: "released" },
+};
+
+export function AdminMailboxHistory({
+  zh,
+  onSelectUser,
+}: {
+  zh: boolean;
+  onSelectUser: (id: string) => void;
+}) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [owner, setOwner] = useState("");
+  const [ownerInput, setOwnerInput] = useState("");
+
+  const list = useQuery({
+    queryKey: ["admin", "mailbox-history", page, pageSize, sort, owner],
+    retry: false,
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const p = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+        sort,
+      });
+      if (owner) p.set("userId", owner);
+      return accountRequest<Resp>("/admin/mailboxes/history?" + p.toString());
+    },
+  });
+
+  function applyOwner(value: string) {
+    setOwner(value.trim());
+    setPage(1);
+  }
+
+  return (
+    <section
+      className="mt-8 min-w-0 rounded-xl border border-zinc-700 p-5"
+      aria-labelledby="mailbox-history-title"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="mailbox-history-title" className="text-xl font-semibold">
+          {zh ? "全部邮箱台账" : "Mailbox history"}
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <PageSizeSelect
+            value={pageSize}
+            busy={list.isFetching}
+            onChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
+          <select
+            aria-label={zh ? "排序" : "Sort order"}
+            value={sort}
+            disabled={list.isFetching}
+            onChange={(e) => {
+              setSort(e.target.value === "oldest" ? "oldest" : "newest");
+              setPage(1);
+            }}
+          >
+            <option value="newest">{zh ? "最新创建" : "Newest first"}</option>
+            <option value="oldest">{zh ? "最早创建" : "Oldest first"}</option>
+          </select>
+        </div>
+      </div>
+      <p className="my-3 text-sm leading-6 text-zinc-400">
+        {zh
+          ? "全站创建过的邮箱地址，含已过期与已删除记录；删除后仅保留地址履历，不再接收邮件。可按归属账号筛选。"
+          : "Every mailbox created across the site, including expired and deleted ones. Deleted addresses keep the record only and no longer receive mail. Filter by owner."}
+      </p>
+      <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            applyOwner(ownerInput);
+          }}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <input
+            className="dash-input w-64"
+            placeholder={zh ? "按归属账号 ID 筛选" : "Filter by owner ID"}
+            value={ownerInput}
+            disabled={list.isFetching}
+            onChange={(e) => setOwnerInput(e.target.value)}
+          />
+          <button type="submit" className="dash-secondary" disabled={list.isFetching}>
+            {zh ? "筛选" : "Filter"}
+          </button>
+        </form>
+        <button
+          className="text-zinc-400 disabled:opacity-40"
+          disabled={!owner}
+          onClick={() => {
+            setOwner("");
+            setOwnerInput("");
+            setPage(1);
+          }}
+        >
+          {zh ? "全部用户" : "All users"}
+        </button>
+        {owner && (
+          <span className="break-all text-xs text-zinc-500">{owner}</span>
+        )}
+      </div>
+      {list.error && (
+        <p role="alert" className="mb-3 text-red-300">
+          {list.error.message}
+        </p>
+      )}
+      <div className="overflow-x-auto">
+        <table className="dash-table mailbox-table">
+          <thead>
+            <tr>
+              {(zh
+                ? ["邮箱地址", "归属账号", "创建时间", "最后收信", "状态"]
+                : ["Address", "Owner", "Created", "Last message", "Status"]
+              ).map((x) => (
+                <th key={x}>{x}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.data?.records.map((row) => {
+              const st = STATUS[row.status];
+              return (
+                <tr key={row.address}>
+                  <td className="break-all">{row.address}</td>
+                  <td>
+                    {row.owner ? (
+                      <button
+                        onClick={() => onSelectUser(row.owner!.id)}
+                        className="text-left text-cyan-300"
+                      >
+                        <span className="block">
+                          {row.owner.username || row.owner.name}
+                        </span>
+                        <span className="text-zinc-400">{row.owner.email}</span>
+                      </button>
+                    ) : (
+                      <span className="text-zinc-500">—</span>
+                    )}
+                  </td>
+                  <td>{new Date(row.createdAt * 1000).toLocaleDateString()}</td>
+                  <td>
+                    {row.lastMessageAt
+                      ? new Date(row.lastMessageAt * 1000).toLocaleString()
+                      : "—"}
+                  </td>
+                  <td>
+                    <span className={"status-badge " + st.cls}>
+                      {zh ? st.zh : st.en}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {list.isLoading ? (
+        <p className="py-5 text-zinc-400">{zh ? "正在加载…" : "Loading…"}</p>
+      ) : (
+        list.data?.records.length === 0 && (
+          <p className="py-5 text-zinc-400">
+            {zh
+              ? "暂无符合条件的邮箱记录。"
+              : "No matching mailbox records."}
+          </p>
+        )
+      )}
+      {list.data && list.data.total > 0 && (
+        <Pagination
+          data={list.data}
+          busy={list.isFetching}
+          onPageChange={setPage}
+          label={zh ? "台账分页" : "History pagination"}
+        />
+      )}
+    </section>
+  );
+}

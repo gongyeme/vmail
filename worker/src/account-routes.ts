@@ -23,6 +23,84 @@ function releaseMailboxLedger(env: Env, address: string, ownerId?: string | null
   env.ACCESS.getByName("mailbox:" + address).clearMailbox();
   if (ownerId) env.ACCESS.getByName("user:" + ownerId).releaseMailbox(address);
 }
+
+/** 手动删除/释放邮箱前，把地址履历写入历史台账（不清记录，地址可重新注册）。 */
+async function recordReleasedMailbox(
+  env: Env,
+  address: string,
+  ownerId?: string | null,
+) {
+  const now = Date.now();
+  const box = await env.DB.prepare(
+    "SELECT address, domain, user_id, created_at FROM mailboxes WHERE address=?",
+  )
+    .bind(address)
+    .first<{
+      address: string;
+      domain: string;
+      user_id: string | null;
+      created_at: number;
+    }>();
+  const lastMsg = await env.DB.prepare(
+    "SELECT MAX(created_at) AS last FROM emails WHERE message_to=?",
+  )
+    .bind(address)
+    .first<{ last: number | null }>();
+  const userId = box?.user_id ?? ownerId ?? null;
+  const createdAt = box?.created_at ?? now;
+  const domain = box?.domain ?? "";
+  await env.DB.prepare(
+    `INSERT INTO mailbox_history (address, domain, user_id, status, created_at, released_at, last_message_at)
+     VALUES (?, ?, ?, 'released', ?, ?, ?)
+     ON CONFLICT(address) DO UPDATE SET
+       status = 'released',
+       released_at = excluded.released_at,
+       last_message_at = COALESCE(excluded.last_message_at, mailbox_history.last_message_at),
+       user_id = COALESCE(excluded.user_id, mailbox_history.user_id),
+       domain = excluded.domain`,
+  )
+    .bind(address, domain, userId, createdAt, now, lastMsg?.last ?? null)
+    .run();
+}
+
+export type MailboxHistoryRecord = {
+  address: string;
+  domain: string;
+  userId: string | null;
+  createdAt: number;
+  lastMessageAt: number | null;
+  expiresAt: number | null;
+  status: "active" | "expired" | "released";
+  owner?: { id: string; name: string; username: string | null; email: string } | null;
+};
+
+/** 合并 mailboxes（活跃/过期留存）与 mailbox_history（已释放）履历，可选按归属账号筛选。 */
+function historyQuery(
+  env: Env,
+  opts: { userId?: string | null; now: number; limit: number; offset: number; dir: "ASC" | "DESC" },
+) {
+  const { userId, now, limit, offset, dir } = opts;
+  // mailboxes.expires_at 存秒（与前端 *1000、有效邮箱校验口径一致），这里按秒比较。
+  const nowSec = Math.floor(now / 1000);
+  const mailFilter = userId ? "WHERE user_id = ?" : "";
+  const histFilter = userId ? "WHERE user_id = ?" : "";
+  const binds: unknown[] = [nowSec];
+  if (userId) binds.push(userId);
+  if (userId) binds.push(userId);
+  binds.push(limit, offset);
+  return env.DB.prepare(
+    `SELECT address, domain, user_id AS userId, created_at AS createdAt,
+        last_message_at AS lastMessageAt, expires_at AS expiresAt, status
+     FROM (
+       SELECT address, domain, user_id, created_at, NULL AS last_message_at, expires_at,
+         CASE WHEN expires_at IS NULL OR expires_at > ? THEN 'active' ELSE 'expired' END AS status
+       FROM mailboxes ${mailFilter}
+       UNION ALL
+       SELECT address, domain, user_id, created_at, last_message_at, released_at, status
+       FROM mailbox_history ${histFilter}
+     ) ORDER BY createdAt ${dir} LIMIT ? OFFSET ?`,
+  ).bind(...binds);
+}
 function adminIdentifiers(env: Env): string[] {
   return (env.ADMIN_EMAILS ?? "")
     .split(",")
@@ -127,6 +205,7 @@ routes.post("/debug/purge-mailbox", async (c) => {
     .bind(body.address)
     .first<{ user_id: string | null }>();
   releaseMailboxLedger(c.env, body.address, existing?.user_id);
+  await recordReleasedMailbox(c.env, body.address, existing?.user_id);
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(body.address),
     c.env.DB.prepare("DELETE FROM mailboxes WHERE address=?").bind(body.address),
@@ -155,6 +234,7 @@ routes.post("/admin/mailboxes/delete", async (c) => {
     .all<{ address: string; user_id: string | null }>();
   const known = new Set(owned.results.map((r) => r.address));
   for (const row of owned.results) releaseMailboxLedger(c.env, row.address, row.user_id);
+  for (const row of owned.results) await recordReleasedMailbox(c.env, row.address, row.user_id);
   // D1 中已不存在的地址，仍清一次邮箱侧 DO，防御残留状态挡住重新注册。
   for (const addr of addresses)
     if (!known.has(addr)) releaseMailboxLedger(c.env, addr, null);
@@ -186,6 +266,7 @@ routes.delete("/admin/users/:id", async (c) => {
     .all();
   const boxRows = boxes.results as { address: string }[];
   for (const b of boxRows) releaseMailboxLedger(c.env, b.address, id);
+  for (const b of boxRows) await recordReleasedMailbox(c.env, b.address, id);
   const emailDeletes = boxRows.map((b) =>
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(b.address),
   );
@@ -248,6 +329,19 @@ routes.get("/mailboxes", async (c) => {
     mailboxes: result.results.slice(0, 50),
     nextCursor: result.results.length > 50 ? result.results[49].id : null,
   });
+});
+
+// 本人名下全部邮箱履历（使用中 / 已过期 / 已删除）。
+routes.get("/mailboxes/history", async (c) => {
+  const userId = c.get("account").id;
+  const result = await historyQuery(c.env, {
+    userId,
+    now: Date.now(),
+    limit: 100,
+    offset: 0,
+    dir: "DESC",
+  }).all<MailboxHistoryRecord>();
+  return c.json({ records: result.results });
 });
 // Recovery authenticates by account ownership, not by the expired mailbox token.
 routes.post("/mailboxes/:id/reactivate", async (c) => {
@@ -317,6 +411,7 @@ routes.post("/mailboxes/batch-delete", async (c) => {
   const rows = owned.results;
   if (rows.length === 0) return c.json({ success: true, deleted: 0 });
   for (const row of rows) releaseMailboxLedger(c.env, row.address, userId);
+  for (const row of rows) await recordReleasedMailbox(c.env, row.address, userId);
   const stmts = rows.flatMap((row) => [
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(row.address),
     c.env.DB
@@ -337,6 +432,7 @@ routes.delete("/mailboxes/:id", async (c) => {
     .first<{ address: string }>();
   if (!box) return failure("NOT_FOUND", "Mailbox not found", 404);
   releaseMailboxLedger(c.env, box.address, userId);
+  await recordReleasedMailbox(c.env, box.address, userId);
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(box.address),
     c.env.DB.prepare("DELETE FROM mailboxes WHERE id=?").bind(c.req.param("id")),
@@ -853,6 +949,52 @@ routes.get("/admin/logs", async (c) => {
     retentionDays: 7,
     delaySeconds: 60,
   });
+});
+
+// 管理员：全部邮箱履历（可按归属账号筛选），含已删除记录。
+routes.get("/admin/mailboxes/history", async (c) => {
+  if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
+  const query = paginationQuery.safeParse(c.req.query());
+  if (!query.success) return failure("VALIDATION_ERROR", "Invalid pagination", 400);
+  const { page, pageSize, sort } = query.data;
+  const userId = (c.req.query("userId") ?? "").trim() || null;
+  const dir = sort === "oldest" ? "ASC" : "DESC";
+  const countBinds: unknown[] = [];
+  if (userId) countBinds.push(userId);
+  if (userId) countBinds.push(userId);
+  const countRow = await c.env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM mailboxes ${userId ? "WHERE user_id = ?" : ""})
+      + (SELECT COUNT(*) FROM mailbox_history ${userId ? "WHERE user_id = ?" : ""}) AS total`,
+  )
+    .bind(...countBinds)
+    .first<{ total: number }>();
+  const total = Number(countRow?.total ?? 0);
+  const pagination = pageInfo(total, page, pageSize);
+  const result = await historyQuery(c.env, {
+    userId,
+    now: Date.now(),
+    limit: pageSize,
+    offset: (pagination.page - 1) * pageSize,
+    dir,
+  }).all<MailboxHistoryRecord>();
+  const records = result.results;
+  const ids = [
+    ...new Set(records.map((r) => r.userId).filter((x): x is string => !!x)),
+  ];
+  const owners = ids.length
+    ? await c.env.DB.prepare(
+        "SELECT id, name, username, email FROM auth_user WHERE id IN (" +
+          ids.map(() => "?").join(",") +
+          ")",
+      )
+        .bind(...ids)
+        .all<{ id: string; name: string; username?: string | null; email: string }>()
+    : { results: [] };
+  const recordsWithOwner = records.map((r) => ({
+    ...r,
+    owner: owners.results.find((u) => u.id === r.userId) ?? null,
+  }));
+  return c.json({ records: recordsWithOwner, ...pagination });
 });
 
 routes.get("/admin/users", async (c) => {

@@ -477,6 +477,10 @@
   background: #f2f2ee;
   color: #9a9f95;
 }
+.status-badge.released {
+  background: #f5e9e9;
+  color: #b06a6a;
+}
 .empty-state {
   text-align: center;
   padding: 55px 25px;
@@ -1059,6 +1063,10 @@
 [data-theme="dark"] .status-badge.expired {
   background: #353935;
   color: #a5aca4;
+}
+[data-theme="dark"] .status-badge.released {
+  background: #402f2f;
+  color: #cf8f8f;
 }
 [data-theme="dark"] .empty-state h3 {
   color: #b7cbbd;

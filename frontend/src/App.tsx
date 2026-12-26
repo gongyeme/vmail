@@ -47,6 +47,11 @@ const AdminLogsPage = lazy(() =>
     default: m.AdminLogsPage,
   })),
 );
+const AdminMailboxHistoryPage = lazy(() =>
+  import("./dashboard/AdminMailboxHistoryPage").then((m) => ({
+    default: m.AdminMailboxHistoryPage,
+  })),
+);
 const ApiKeys = lazy(() =>
   import("./pages/ApiKeys").then((m) => ({ default: m.ApiKeys })),
 );
@@ -334,6 +339,10 @@ function App() {
                 <Route path="admin" element={<AdminOverviewPage />} />
                 <Route path="admin/users/:id" element={<Admin />} />
                 <Route path="admin/logs" element={<AdminLogsPage />} />
+                <Route
+                  path="admin/mailbox-history"
+                  element={<AdminMailboxHistoryPage />}
+                />
                 <Route path="admin/settings" element={<AdminSettingsPage />} />
               </Route>
             </Routes>

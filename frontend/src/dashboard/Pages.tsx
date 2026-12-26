@@ -56,6 +56,35 @@ function useBoxes(cursor = "") {
     refetchOnWindowFocus: false,
   });
 }
+
+type HistoryRecord = {
+  address: string;
+  domain: string;
+  userId: string | null;
+  createdAt: number;
+  lastMessageAt: number | null;
+  expiresAt: number | null;
+  status: "active" | "expired" | "released";
+};
+
+function useMailboxHistory() {
+  const { data: a } = useAccount();
+  return useQuery({
+    queryKey: ["mailbox-history", a?.id],
+    queryFn: () =>
+      accountRequest<{ records: HistoryRecord[] }>("/mailboxes/history"),
+    enabled: !!a,
+    retry: false,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+}
+
+const HISTORY_STATUS: Record<HistoryRecord["status"], { zh: string; en: string; cls: string }> = {
+  active: { zh: "使用中", en: "Active", cls: "" },
+  expired: { zh: "已过期", en: "Expired", cls: "expired" },
+  released: { zh: "已删除", en: "Deleted", cls: "released" },
+};
 export function PageTitle({
   title,
   description,
@@ -655,6 +684,60 @@ export function AccountPage() {
     </>
   );
 }
+function HistoryPanel() {
+  const zh = useZh();
+  const h = useMailboxHistory();
+  const records = h.data?.records ?? [];
+  if (!records.length) return null;
+  return (
+    <section className="dash-panel mt-6">
+      <h2>{zh ? "历史邮箱" : "History"}</h2>
+      <p className="page-description">
+        {zh
+          ? "本账号创建过的全部邮箱地址；已删除的仅保留地址记录，不再接收邮件。"
+          : "Every address created under this account. Deleted addresses keep the record only and no longer receive mail."}
+      </p>
+      <div className="dash-table-wrap">
+        <table className="dash-table mailbox-table">
+          <thead>
+            <tr>
+              {(zh
+                ? ["邮箱地址", "创建时间", "最后收信", "状态"]
+                : ["Address", "Created", "Last message", "Status"]
+              ).map((s, i) => (
+                <th key={i}>{s}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((r) => {
+              const st = HISTORY_STATUS[r.status];
+              return (
+                <tr key={r.address}>
+                  <td>{r.address}</td>
+                  <td>
+                    {new Date(r.createdAt * 1000).toLocaleDateString()}
+                  </td>
+                  <td>
+                    {r.lastMessageAt
+                      ? new Date(r.lastMessageAt * 1000).toLocaleString()
+                      : "—"}
+                  </td>
+                  <td>
+                    <span className={"status-badge " + st.cls}>
+                      {zh ? st.zh : st.en}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function MailboxesPage() {
   const zh = useZh(),
     [cursor, setCursor] = useState(""),
@@ -796,6 +879,7 @@ export function MailboxesPage() {
           )}
         </div>
       </section>
+      <HistoryPanel />
     </>
   );
 }

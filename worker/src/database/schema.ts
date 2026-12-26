@@ -36,6 +36,25 @@ export const insertMailboxSchema = createInsertSchema(mailboxes);
 export type InsertMailbox = z.infer<typeof insertMailboxSchema>;
 export type Mailbox = typeof mailboxes.$inferSelect;
 
+// ==================== 历史邮箱台账表 ====================
+// 所有创建过的邮箱履历长期留存；手动删除仅标记 released，不清记录。
+export const mailboxHistory = sqliteTable(
+  "mailbox_history",
+  {
+    address: text("address").primaryKey(),
+    domain: text("domain").notNull(),
+    userId: text("user_id"),
+    status: text("status").notNull().default("released"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    releasedAt: integer("released_at", { mode: "timestamp" }),
+    lastMessageAt: integer("last_message_at", { mode: "timestamp" }),
+  },
+  (table) => ({
+    userIdx: index("idx_mailbox_history_user").on(table.userId, table.createdAt),
+  }),
+);
+export type MailboxHistory = typeof mailboxHistory.$inferSelect;
+
 // 定义 Header 类型，用于存储邮件头信息
 export type Header = Record<string, string>;
 
