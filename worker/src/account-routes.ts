@@ -241,6 +241,35 @@ routes.post("/mailboxes/:id/reactivate", async (c) => {
   );
 });
 
+// 账号所有者批量删除本人名下邮箱及其全部邮件（仅限本人名下）
+routes.post("/mailboxes/batch-delete", async (c) => {
+  const userId = c.get("account").id;
+  const body = await c.req.json<{ ids?: string[] }>();
+  const ids = [
+    ...new Set(
+      (body.ids ?? []).map((x) => String(x).trim()).filter(Boolean),
+    ),
+  ];
+  if (ids.length === 0) return failure("VALIDATION_ERROR", "ids required", 400);
+  if (ids.length > 200) return failure("VALIDATION_ERROR", "Too many mailboxes", 400);
+  const placeholders = ids.map(() => "?").join(",");
+  const owned = await c.env.DB.prepare(
+    `SELECT id, address FROM mailboxes WHERE user_id=? AND id IN (${placeholders})`,
+  )
+    .bind(userId, ...ids)
+    .all<{ id: string; address: string }>();
+  const rows = owned.results;
+  if (rows.length === 0) return c.json({ success: true, deleted: 0 });
+  const stmts = rows.flatMap((row) => [
+    c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(row.address),
+    c.env.DB
+      .prepare("DELETE FROM mailboxes WHERE id=? AND user_id=?")
+      .bind(row.id, userId),
+  ]);
+  await c.env.DB.batch(stmts);
+  return c.json({ success: true, deleted: rows.length });
+});
+
 // 账号所有者删除自己的邮箱及其全部邮件（仅限本人名下）
 routes.delete("/mailboxes/:id", async (c) => {
   const userId = c.get("account").id;

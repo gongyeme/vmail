@@ -115,12 +115,44 @@ function BoxTable({ boxes }: { boxes: Box[] }) {
   const zh = useZh();
   const client = useQueryClient();
   const [busy, setBusy] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+  function toggle(id: string, on: boolean) {
+    setSelected((prev) => {
+      const n = new Set(prev);
+      if (on) n.add(id);
+      else n.delete(id);
+      return n;
+    });
+  }
+  const allChecked = boxes.length > 0 && boxes.every((b) => selected.has(b.id));
+  function toggleAll(on: boolean) {
+    setSelected(on ? new Set(boxes.map((b) => b.id)) : new Set());
+  }
+  async function bulkRemove() {
+    const count = selected.size;
+    setBulkBusy(true);
+    setError("");
+    try {
+      await accountRequest("/mailboxes/batch-delete", {
+        method: "POST",
+        body: JSON.stringify({ ids: [...selected] }),
+      });
+      setSelected(new Set());
+      await client.invalidateQueries({ queryKey: ["mailboxes"] });
+      toast.success(zh ? `已删除 ${count} 个邮箱` : `Deleted ${count} mailbox(es)`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
   async function reactivate(box: Box) {
     setBusy(box.id);
     setError("");
@@ -165,10 +197,56 @@ function BoxTable({ boxes }: { boxes: Box[] }) {
           {error}
         </p>
       )}
+      {boxes.length > 0 && (
+        <div className="mailbox-bulk-bar">
+          <label className="bulk-check">
+            <input
+              type="checkbox"
+              checked={allChecked}
+              onChange={(e) => toggleAll(e.target.checked)}
+              aria-label={zh ? "全选" : "Select all"}
+            />
+            {zh ? "全选" : "Select all"}
+          </label>
+          <span className="bulk-count">
+            {zh ? `已选 ${selected.size} 个` : `${selected.size} selected`}
+          </span>
+          <button
+            className="dash-secondary mailbox-delete"
+            disabled={selected.size === 0 || bulkBusy || !!busy}
+            onClick={() => {
+              if (
+                window.confirm(
+                  zh
+                    ? `永久删除选中的 ${selected.size} 个邮箱？其中的邮件将一并删除，且不可恢复。`
+                    : `Permanently delete the ${selected.size} selected mailbox(es)? Their messages are also removed and cannot be recovered.`,
+                )
+              )
+                void bulkRemove();
+            }}
+          >
+            {bulkBusy
+              ? zh
+                ? "删除中…"
+                : "Deleting…"
+              : zh
+                ? "批量删除"
+                : "Delete selected"}
+          </button>
+        </div>
+      )}
       <div className="dash-table-wrap">
         <table className="dash-table mailbox-table">
           <thead>
             <tr>
+              <th className="bulk-col">
+                <input
+                  type="checkbox"
+                  checked={allChecked}
+                  onChange={(e) => toggleAll(e.target.checked)}
+                  aria-label={zh ? "全选" : "Select all"}
+                />
+              </th>
               {(zh
                 ? ["邮箱地址", "创建时间", "状态", "有效期至", ""]
                 : ["Email address", "Created", "Status", "Expires", ""]
@@ -180,6 +258,14 @@ function BoxTable({ boxes }: { boxes: Box[] }) {
           <tbody>
             {boxes.map((b) => (
               <tr key={b.id}>
+                <td className="bulk-col">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(b.id)}
+                    onChange={(e) => toggle(b.id, e.target.checked)}
+                    aria-label={zh ? "选择 " + b.address : "Select " + b.address}
+                  />
+                </td>
                 <td>{b.address}</td>
                 <td>{new Date(b.created_at * 1000).toLocaleDateString()}</td>
                 <td>

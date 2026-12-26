@@ -1297,4 +1297,90 @@ describe("authenticated outgoing mail", () => {
     ).n;
     expect(otherCount).toBe(1);
   });
+
+  it("batch-deletes only the owner's mailboxes and leaves others intact", async () => {
+    const owner = await seedUser(),
+      other = await seedUser();
+    const mkHeaders = (cookie: string) => ({
+      Cookie: cookie,
+      Origin: "http://localhost:8787",
+      "Content-Type": "application/json",
+    });
+    const verify = async (cookie: string) => {
+      const res = await request("/api/verify", {
+        method: "POST",
+        headers: mkHeaders(cookie),
+        body: JSON.stringify({ domain: "example.test" }),
+      });
+      expect(res.status).toBe(200);
+      return (await res.json<{ mailbox: string }>()).mailbox;
+    };
+    const own1 = await verify(owner.cookie);
+    const own2 = await verify(owner.cookie);
+    const otherAddr = await verify(other.cookie);
+    const listIds = async (cookie: string) =>
+      (
+        await (
+          await request("/api/account/mailboxes", { headers: mkHeaders(cookie) })
+        ).json<{ mailboxes: { id: string; address: string }[] }>()
+      ).mailboxes;
+    const ownBoxes = await listIds(owner.cookie);
+    const otherBoxes = await listIds(other.cookie);
+    const ownIds = ownBoxes.map((b) => b.id);
+    const otherId = otherBoxes[0].id;
+    const now = Math.floor(Date.now() / 1000);
+    for (const addr of [own1, own2, otherAddr]) {
+      await bindings.DB.prepare(
+        'INSERT INTO emails (id,message_from,message_to,headers,"from",subject,message_id,text,html,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      )
+        .bind(
+          crypto.randomUUID(),
+          "sender@example.com",
+          addr,
+          "[]",
+          JSON.stringify({ address: "sender@example.com", name: "Sender" }),
+          "Msg",
+          crypto.randomUUID(),
+          "Private",
+          "<p>Private</p>",
+          now,
+          now,
+        )
+        .run();
+    }
+    const bad = await request("/api/account/mailboxes/batch-delete", {
+      method: "POST",
+      headers: mkHeaders(owner.cookie),
+      body: JSON.stringify({ ids: [] }),
+    });
+    expect(bad.status).toBe(400);
+
+    const res = await request("/api/account/mailboxes/batch-delete", {
+      method: "POST",
+      headers: mkHeaders(owner.cookie),
+      body: JSON.stringify({ ids: [...ownIds, otherId] }),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ success: true, deleted: 2 });
+    for (const addr of [own1, own2]) {
+      expect(
+        await bindings.DB.prepare("SELECT id FROM mailboxes WHERE address=?").bind(addr).first(),
+      ).toBeFalsy();
+      const c = (
+        await bindings.DB.prepare("SELECT COUNT(*) AS n FROM emails WHERE message_to=?")
+          .bind(addr)
+          .first<{ n: number }>()
+      ).n;
+      expect(c).toBe(0);
+    }
+    expect(
+      await bindings.DB.prepare("SELECT id FROM mailboxes WHERE id=?").bind(otherId).first(),
+    ).toBeTruthy();
+    const otherCount = (
+      await bindings.DB.prepare("SELECT COUNT(*) AS n FROM emails WHERE message_to=?")
+        .bind(otherAddr)
+        .first<{ n: number }>()
+    ).n;
+    expect(otherCount).toBe(1);
+  });
 });

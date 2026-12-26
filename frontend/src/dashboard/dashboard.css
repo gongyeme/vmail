@@ -403,12 +403,43 @@
 .mailbox-table td:last-child {
   white-space: nowrap;
 }
-.mailbox-table td:first-child {
+.mailbox-table td:nth-child(2) {
   min-width: 190px;
   overflow-wrap: anywhere;
 }
-.mailbox-table td:nth-child(4) {
+.mailbox-table td:nth-child(5) {
   min-width: 125px;
+}
+.mailbox-table .bulk-col {
+  width: 36px;
+  white-space: nowrap;
+}
+.mailbox-table .bulk-col input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+.mailbox-bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 12px;
+}
+.bulk-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #526b5e;
+  cursor: pointer;
+}
+.bulk-count {
+  font-size: 13px;
+  color: #526b5e;
+}
+[data-theme="dark"] .bulk-check,
+[data-theme="dark"] .bulk-count {
+  color: #bdd1c1;
 }
 .mailbox-actions {
   display: inline-flex;
