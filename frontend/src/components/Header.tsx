@@ -31,9 +31,6 @@ export function Header() {
           className="public-nav"
           aria-label={zh ? "主导航" : "Main navigation"}
         >
-          <NavLink to={homePath} end>
-            {zh ? "临时邮箱" : "Inbox"}
-          </NavLink>
           <NavLink to="/api-docs">{zh ? "API 文档" : "API docs"}</NavLink>
           <details className="public-resources" ref={resourcesRef}>
             <summary>

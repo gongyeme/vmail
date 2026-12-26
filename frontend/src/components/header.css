@@ -175,8 +175,8 @@
     padding: 0 14px;
   }
   .public-brand {
-    font-size: 0;
-    gap: 0;
+    font-size: 18px;
+    gap: 8px;
   }
   .public-nav {
     font-size: 11px;
