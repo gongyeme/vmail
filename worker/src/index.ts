@@ -175,7 +175,7 @@ function buildPublicConfig(env: Env): PublicAppConfig {
     cookiesSecret: '',
     authEnabled: authReady(env),
     apiDailyLimit: positive(env.API_DAILY_LIMIT, 1000),
-    mailboxDailyLimit: positive(env.MAILBOX_DAILY_LIMIT, 20),
+    mailboxDailyLimit: positive(env.MAILBOX_DAILY_LIMIT, 1000),
     maxActiveMailboxes: positive(env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES),
     maxApiKeys: 3,
     setupRequired: !env.MAILBOX_TOKEN_SECRET,
@@ -315,13 +315,13 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
     .first();
   if (existing) return failure('MAILBOX_TAKEN', 'This prefix is already in use', 409);
   const ip = c.req.header('CF-Connecting-IP') ?? 'local';
-  const allowed = await c.env.ACCESS.getByName('web-ip:' + ip).consume([{ key: 'create', max: 20, seconds: 86400 }]);
+  const allowed = await c.env.ACCESS.getByName('web-ip:' + ip).consume([{ key: 'create', max: positive(c.env.MAILBOX_DAILY_LIMIT, 1000), seconds: 86400 }]);
   if (!allowed.allowed) return failure('QUOTA_EXCEEDED', 'Mailbox creation limit reached', 429, allowed.retryAfter);
   // 强制归属当前已批准账号（requireAccountSession 已校验会话）。
   const owner = c.get('accountId');
   if (await c.env.ACCESS.getByName('user:' + owner).accessState().banned) return failure('ACCOUNT_BANNED', 'Account is banned', 403);
   const userLedger = c.env.ACCESS.getByName('user:' + owner);
-  const createQuota = await userLedger.consume([{ key: 'create-day', seconds: 86400, max: positive(c.env.MAILBOX_DAILY_LIMIT, 20) }]);
+  const createQuota = await userLedger.consume([{ key: 'create-day', seconds: 86400, max: positive(c.env.MAILBOX_DAILY_LIMIT, 1000) }]);
   const ttlMs = mailboxTtlMs(Boolean(passwordHash));
   if (!createQuota.allowed || !await userLedger.reserveMailbox(mailbox, Date.now() + ttlMs, positive(c.env.MAX_ACTIVE_MAILBOXES, DEFAULT_MAX_ACTIVE_MAILBOXES))) return failure('MAILBOX_LIMIT', 'Mailbox creation limit reached', 429);
   await c.env.ACCESS.getByName('mailbox:' + mailbox).activateMailbox(Date.now() + ttlMs, false, owner);

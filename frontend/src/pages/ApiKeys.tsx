@@ -112,7 +112,7 @@ export function ApiKeys() {
               zh ? "次请求 / 天" : "requests / day",
             ],
             [
-              config.mailboxDailyLimit || 20,
+              config.mailboxDailyLimit || 1000,
               zh ? "个邮箱 / 天" : "mailboxes / day",
             ],
           ].map(([n, label]) => (

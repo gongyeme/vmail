@@ -30,7 +30,7 @@ export const apiKeyAuth = async (
     rules.push({
       key: "create-day",
       seconds: 86400,
-      max: positive(c.env.MAILBOX_DAILY_LIMIT, 20),
+      max: positive(c.env.MAILBOX_DAILY_LIMIT, 1000),
     });
   const decision = await c.env.ACCESS.getByName("user:" + owner).authorize(
     await hashToken(token),
