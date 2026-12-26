@@ -880,7 +880,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
   },
 ];
 
-// 私有部署：落地页链接的简体中文短标签（落地页正文仍为英文，仅导航入口中文化）
+// 私有部署：落地页链接的简体中文短标签
 export const FEATURE_LANDING_ZH_LABELS: Record<string, string> = {
   "temporary-email-with-password": "24 小时密码找回",
   "cloudflare-temp-email": "开源 Cloudflare 架构",
@@ -893,327 +893,327 @@ export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
   {
     slug: "temporary-email-with-password",
     path: "/temporary-email-with-password",
-    title: "Temporary Email with Password — 24h Inbox | Vmail",
+    title: "带密码的临时邮箱 — 24 小时收件箱 | Vmail",
     description:
-      "Reopen your temporary email across devices. Vmail issues a signed recovery password for every 24-hour disposable inbox with one-click reset.",
-    h1: "Temporary Email with Password Recovery",
-    eyebrow: "Recoverable Disposable Inbox",
-    lead: "Most disposable email sites lock you out the moment you close a tab. Vmail gives your temporary address a cryptographically signed recovery password so you can return to the same inbox across browsers or devices for 24 hours.",
-    ctaLabel: "Create a recoverable mailbox",
+      "跨设备重新打开你的临时邮箱。Vmail 为每个 24 小时一次性收件箱签发签名恢复密码，支持一键重置有效期。",
+    h1: "带密码找回的临时邮箱",
+    eyebrow: "可恢复的一次性收件箱",
+    lead: "大多数一次性邮箱网站在你关闭标签页后就会把你拒之门外。Vmail 为你的临时地址提供加密签名的恢复密码，让你在 24 小时内跨浏览器、跨设备回到同一个收件箱。",
+    ctaLabel: "创建可找回的邮箱",
     ctaHref: "/",
-    secondaryCtaLabel: "Explore REST API",
+    secondaryCtaLabel: "查看 REST API",
     secondaryCtaHref: "/api-docs",
     highlights: [
       {
-        title: "Cryptographically Signed Mailbox Token",
+        title: "加密签名的邮箱令牌",
         description:
-          "Your recovery password is an HMAC-signed token bound to your mailbox address — no account or personal email required.",
+          "恢复密码是绑定你邮箱地址的 HMAC 签名令牌，无需注册账号或填写个人邮箱。",
       },
       {
-        title: "24-Hour Rolling Validity",
+        title: "24 小时滚动有效期",
         description:
-          "Every mailbox stays active for 24 hours, and you can click Reset validity before expiration to extend your session.",
+          "每个邮箱保持活跃 24 小时，可在过期前点击「重置有效期」延长会话。",
       },
       {
-        title: "Cross-Device Inbox Access",
+        title: "跨设备访问收件箱",
         description:
-          "Create a mailbox on desktop, save the password, and reopen the exact same inbox on mobile or another browser.",
+          "在电脑上创建邮箱并保存密码，之后可在手机或其他浏览器重新打开同一个收件箱。",
       },
       {
-        title: "Automatic Privacy Cleanup",
+        title: "隐私自动清理",
         description:
-          "Once a mailbox expires without renewal, stored messages are automatically purged by hourly cleanup jobs.",
+          "邮箱过期未续期后，已存储的邮件会由每小时运行的清理任务自动清除。",
       },
     ],
-    stepsTitle: "How password recovery works in Vmail",
+    stepsTitle: "Vmail 密码找回的工作方式",
     steps: [
-      "Open Vmail and click Create temporary email to generate a disposable address.",
-      "Once your first message arrives, click View password in the inbox toolbar and copy your signed recovery token.",
-      "Later, click Have a password? Login on any device and paste your token to restore the mailbox and read all messages.",
+      "打开 Vmail，点击「创建临时邮箱」生成一个一次性地址。",
+      "收到第一封邮件后，点击收件箱工具栏的「查看密码」，复制你的签名恢复令牌。",
+      "之后在任意设备点击「已有密码？登录」，粘贴令牌即可恢复邮箱并查看全部邮件。",
     ],
-    comparisonTitle: "Vmail vs. ordinary one-tab temp mail",
+    comparisonTitle: "Vmail 对比普通单标签页临时邮箱",
     comparisonRows: [
       {
-        capability: "Reopen inbox after closing browser",
-        vmail: "Yes — via signed recovery password",
-        typical: "Lost immediately or cookie-only",
+        capability: "关闭浏览器后重新打开收件箱",
+        vmail: "支持 — 通过签名恢复密码",
+        typical: "立即丢失，或仅靠 Cookie",
       },
       {
-        capability: "Retention window",
-        vmail: "24 hours (resettable before expiry)",
-        typical: "10 minutes to 1 hour",
+        capability: "保留时长",
+        vmail: "24 小时（过期前可重置）",
+        typical: "10 分钟到 1 小时",
       },
       {
-        capability: "Personal data required",
-        vmail: "None for anonymous mailboxes",
-        typical: "None, or paid upgrade for persistence",
+        capability: "所需个人信息",
+        vmail: "匿名邮箱无需任何信息",
+        typical: "无，或付费升级才能保留",
       },
       {
-        capability: "API & developer access",
-        vmail: "Included free (up to 3 API keys)",
-        typical: "Usually paywalled or unavailable",
+        capability: "API 与开发者访问",
+        vmail: "免费包含（最多 3 个 API Key）",
+        typical: "通常付费或不可用",
       },
     ],
     faqs: [
       {
-        question: "When is the mailbox recovery password generated?",
+        question: "邮箱恢复密码什么时候生成？",
         answer:
-          "Your signed mailbox token is created when you generate the address, and the View password button becomes available as soon as the inbox receives its first email.",
+          "签名邮箱令牌在你生成地址时即创建；收件箱收到第一封邮件后，「查看密码」按钮就会可用。",
       },
       {
-        question: "Can anyone guess my temporary email password?",
+        question: "别人能猜中我的临时邮箱密码吗？",
         answer:
-          "No. Vmail uses HMAC-signed tokens generated with a server-side secret, preventing random guessing or unauthorized inbox takeover.",
+          "不能。Vmail 使用由服务端密钥生成的 HMAC 签名令牌，可防止随机猜测或未经授权接管收件箱。",
       },
       {
-        question: "What happens if I lose my recovery password?",
+        question: "弄丢了恢复密码怎么办？",
         answer:
-          "Because Vmail does not collect your personal email or identity for anonymous mailboxes, lost recovery tokens cannot be reset. Save the password if you need to return later.",
+          "由于匿名邮箱不收集你的个人邮箱或身份信息，丢失的恢复令牌无法重置。如果需要稍后回来查看，请务必保存密码。",
       },
     ],
   },
   {
     slug: "cloudflare-temp-email",
     path: "/cloudflare-temp-email",
-    title: "Cloudflare Temp Email — Open-Source Workers & D1 | Vmail",
+    title: "Cloudflare 临时邮箱 — 开源 Workers 与 D1 | Vmail",
     description:
-      "Deploy an open-source temporary email service on Cloudflare Workers, Email Routing, and D1 with multi-domain support, REST API, and web UI.",
-    h1: "Open-Source Cloudflare Temp Email",
+      "在 Cloudflare Workers、Email Routing 与 D1 上部署开源临时邮箱服务，支持多域名、REST API 与网页界面。",
+    h1: "开源 Cloudflare 临时邮箱",
     eyebrow: "Cloudflare Workers + Email Routing + D1",
-    lead: "Run a fast, zero-VPS disposable email service on your own custom domain using Cloudflare Email Routing, Workers, Durable Objects, and D1 SQLite. Use vmail.dev hosted or self-host the open-source codebase in minutes.",
-    ctaLabel: "Try Vmail live",
+    lead: "借助 Cloudflare Email Routing、Workers、Durable Objects 与 D1 SQLite，在你自己的自定义域名上运行一个免服务器的一次性邮箱服务。既可使用 vmail.dev 托管版本，也能在几分钟内自托管开源代码库。",
+    ctaLabel: "在线试用 Vmail",
     ctaHref: "/",
-    secondaryCtaLabel: "View GitHub repository",
+    secondaryCtaLabel: "查看 GitHub 仓库",
     secondaryCtaHref: "https://github.com/oiov/vmail",
     highlights: [
       {
-        title: "100% Serverless on Cloudflare",
+        title: "100% 运行在 Cloudflare 无服务器架构",
         description:
-          "Inbound mail enters through Cloudflare Email Routing directly into the Worker email() handler — no SMTP server to patch or maintain.",
+          "来信通过 Cloudflare Email Routing 直接进入 Worker 的 email() 处理器，无需维护或修补 SMTP 服务器。",
       },
       {
-        title: "D1 SQLite + Durable Objects Rate Limiting",
+        title: "D1 SQLite + Durable Objects 限流",
         description:
-          "Parsed MIME messages are stored in Cloudflare D1 with Drizzle ORM, while Durable Objects enforce fair per-mailbox and per-key quotas.",
+          "解析后的 MIME 邮件通过 Drizzle ORM 存入 Cloudflare D1，Durable Objects 负责执行公平的单邮箱与单 Key 配额。",
       },
       {
-        title: "Multi-Domain & Catch-All Ready",
+        title: "多域名与全捕获就绪",
         description:
-          "Configure one or multiple comma-separated domains in EMAIL_DOMAIN and let users switch domains right from the UI or API.",
+          "在 EMAIL_DOMAIN 中配置一个或多个逗号分隔的域名，用户即可在界面或 API 中切换域名。",
       },
       {
-        title: "Optional Turnstile, OAuth & Outbound Sending",
+        title: "可选 Turnstile、OAuth 与发信",
         description:
-          "Add Cloudflare Turnstile bot protection, GitHub/Google OAuth for API keys, and outbound email via Cloudflare Send Email or Resend.",
+          "可接入 Cloudflare Turnstile 人机校验、GitHub/Google OAuth 管理 API Key，并通过 Cloudflare Send Email 或 Resend 发出邮件。",
       },
     ],
-    stepsTitle: "Deploy your own Cloudflare temp email in 4 steps",
+    stepsTitle: "4 步部署你自己的 Cloudflare 临时邮箱",
     steps: [
-      "Clone github.com/oiov/vmail and create a Cloudflare D1 database for storing mailboxes and messages.",
-      "Enable Cloudflare Email Routing on your domain and set a Catch-All rule pointing to the deployed vmail Worker.",
-      "Configure EMAIL_DOMAIN, MAILBOX_TOKEN_SECRET, and optional Turnstile or OAuth environment variables in .env.",
-      "Run pnpm run deploy to apply D1 migrations, build the frontend assets, and publish to Cloudflare Workers.",
+      "克隆 github.com/oiov/vmail，并创建一个 Cloudflare D1 数据库存储邮箱与邮件。",
+      "在域名上启用 Cloudflare Email Routing，设置全捕获（Catch-All）规则指向已部署的 vmail Worker。",
+      "在 .env 中配置 EMAIL_DOMAIN、MAILBOX_TOKEN_SECRET，以及可选的 Turnstile 或 OAuth 环境变量。",
+      "运行 pnpm run deploy，应用 D1 迁移、构建前端资源并发布到 Cloudflare Workers。",
     ],
-    comparisonTitle: "Self-hosted Vmail on Cloudflare vs. traditional mail servers",
+    comparisonTitle: "自托管 Cloudflare 上的 Vmail 对比传统邮件服务器",
     comparisonRows: [
       {
-        capability: "Server infrastructure",
-        vmail: "Zero VPS — Cloudflare Workers + D1",
-        typical: "Dedicated VPS + Postfix/Dovecot",
+        capability: "服务器基础设施",
+        vmail: "零 VPS — Cloudflare Workers + D1",
+        typical: "专用 VPS + Postfix/Dovecot",
       },
       {
-        capability: "Monthly baseline cost",
-        vmail: "Fits Cloudflare free tier for personal use",
-        typical: "$5–$20/mo VPS + maintenance time",
+        capability: "月度基础成本",
+        vmail: "个人使用可落在 Cloudflare 免费额度内",
+        typical: "每月 5–20 美元 VPS + 维护时间",
       },
       {
-        capability: "Multi-domain support",
-        vmail: "Built-in via EMAIL_DOMAIN list",
-        typical: "Manual virtual host & DNS wiring",
+        capability: "多域名支持",
+        vmail: "内置于 EMAIL_DOMAIN 列表",
+        typical: "需手动配置虚拟主机与 DNS",
       },
       {
-        capability: "Programmatic REST API",
-        vmail: "Built-in /api/v1 with API keys",
-        typical: "Requires custom backend",
+        capability: "可编程 REST API",
+        vmail: "内置 /api/v1，带 API Key",
+        typical: "需自行开发后端",
       },
     ],
     codeBlock: {
-      title: "Quick self-host commands",
+      title: "快速自托管命令",
       language: "bash",
       code: `git clone https://github.com/oiov/vmail.git
 cd vmail
 pnpm install
 cp .env.example .env
-# Set D1_DATABASE_NAME, D1_DATABASE_ID, EMAIL_DOMAIN, MAILBOX_TOKEN_SECRET
+# 配置 D1_DATABASE_NAME、D1_DATABASE_ID、EMAIL_DOMAIN、MAILBOX_TOKEN_SECRET
 pnpm run setup:check
 pnpm run deploy`,
     },
     faqs: [
       {
-        question: "Does Vmail require a paid Cloudflare plan?",
+        question: "Vmail 需要付费版 Cloudflare 套餐吗？",
         answer:
-          "No. Vmail is designed to run on Cloudflare Email Routing, Workers, and D1, which all have generous free tiers for personal and small-team deployments.",
+          "不需要。Vmail 面向 Cloudflare Email Routing、Workers 与 D1 设计，这些服务对个人和小团队部署都有充足的免费额度。",
       },
       {
-        question: "How are incoming MIME emails parsed?",
+        question: "来信 MIME 邮件如何解析？",
         answer:
-          "The Worker email() handler parses raw RFC 5322 streams with postal-mime, validates size and daily quotas, and stores structured HTML and text bodies in D1.",
+          "Worker 的 email() 处理器用 postal-mime 解析原始 RFC 5322 流，校验大小与每日配额，再把结构化的 HTML 与纯文本正文存入 D1。",
       },
       {
-        question: "Can I protect my self-hosted instance with a site password?",
+        question: "可以用站点密码保护自托管实例吗？",
         answer:
-          "Yes. Setting the PASSWORD secret enables a site-wide unlock gate so only authorized team members can access your private temporary email instance.",
+          "可以。设置 PASSWORD 密钥后会开启全站访问门禁，仅授权团队成员能访问你的私有临时邮箱实例。",
       },
     ],
   },
   {
     slug: "send-temporary-email",
     path: "/send-temporary-email",
-    title: "Send & Receive Temporary Email — Two-Way Inbox | Vmail",
+    title: "收发临时邮件 — 双向收件箱 | Vmail",
     description:
-      "Send and receive emails with a temporary address on Vmail. Reply-To routes responses back to your 24h disposable inbox with anti-abuse quotas.",
-    h1: "Send and Receive Temporary Email",
-    eyebrow: "Two-Way Disposable Messaging",
-    lead: "Need to reply to a message or initiate a conversation without exposing your real inbox? Vmail lets signed-in users send outbound emails from an active temporary mailbox while routing all replies right back to that disposable inbox.",
-    ctaLabel: "Open inbox & try sending",
+      "用 Vmail 临时地址收发邮件。Reply-To 会把回复路由回你的 24 小时一次性收件箱，并配有反滥用配额。",
+    h1: "收发临时邮件",
+    eyebrow: "双向一次性消息",
+    lead: "需要回复某封邮件、或在不暴露真实收件箱的前提下主动发起对话？Vmail 允许已登录用户从活跃的临时邮箱发出邮件，所有回复都会回到这个一次性收件箱。",
+    ctaLabel: "打开收件箱试发邮件",
     ctaHref: "/",
-    secondaryCtaLabel: "Read privacy policy",
+    secondaryCtaLabel: "阅读隐私政策",
     secondaryCtaHref: "/privacy",
     highlights: [
       {
-        title: "Automatic Reply-To Routing",
+        title: "自动 Reply-To 路由",
         description:
-          "Outbound messages set Reply-To to your active temporary address so recipient replies land directly in your Vmail inbox.",
+          "外发邮件把 Reply-To 设为你的活跃临时地址，收件人回复会直接落到你的 Vmail 收件箱。",
       },
       {
-        title: "Plain Text & HTML Compose",
+        title: "纯文本与 HTML 编写",
         description:
-          "Write clean plain-text or formatted HTML messages right inside the workspace with optional sender display name.",
+          "可在工作区内撰写干净的纯文本或排版好的 HTML 邮件，支持设置发件人显示名称。",
       },
       {
-        title: "Transparent Daily Quotas & Audit Log",
+        title: "透明的每日配额与审计记录",
         description:
-          "Signed-in accounts receive daily sending quotas with per-minute rate limits and an outbound history view in the dashboard.",
+          "已登录账号享有每日发信配额与每分钟限流，并可在后台查看外发历史。",
       },
       {
-        title: "Anti-Abuse Protected Delivery",
+        title: "反滥用保护投递",
         description:
-          "Account authentication and strict daily limits keep domain reputation healthy so legitimate messages actually arrive.",
+          "账号鉴权与严格的每日限额维护域名信誉，确保合法邮件能够真正送达。",
       },
     ],
-    stepsTitle: "How to send a temporary email with Vmail",
+    stepsTitle: "如何用 Vmail 发送临时邮件",
     steps: [
-      "Create a temporary email address on the Vmail homepage.",
-      "Click Send email in the inbox toolbar and sign in with GitHub or Google to unlock your daily sending quota.",
-      "Enter the recipient address, subject, and message body — any replies will arrive in your temporary inbox.",
+      "在 Vmail 首页创建一个临时邮箱地址。",
+      "点击收件箱工具栏的「发送邮件」，用 GitHub 或 Google 登录以解锁每日发信配额。",
+      "填写收件人地址、主题与正文——任何回复都会进入你的临时收件箱。",
     ],
-    comparisonTitle: "Two-way temporary email vs. receive-only burners",
+    comparisonTitle: "双向临时邮箱对比仅收信的一次性邮箱",
     comparisonRows: [
       {
-        capability: "Receive verification & reply emails",
-        vmail: "Real-time inbox (24h retention)",
-        typical: "Receive-only",
+        capability: "接收验证码与回复邮件",
+        vmail: "实时收件箱（保留 24 小时）",
+        typical: "仅收信",
       },
       {
-        capability: "Send outbound messages",
-        vmail: "Yes, with Reply-To bound to your mailbox",
-        typical: "Not supported",
+        capability: "外发邮件",
+        vmail: "支持，Reply-To 绑定你的邮箱",
+        typical: "不支持",
       },
       {
-        capability: "Spam & abuse protection",
-        vmail: "OAuth sign-in + daily & per-minute quotas",
-        typical: "Often blocked by major mail providers",
+        capability: "反垃圾与滥用保护",
+        vmail: "OAuth 登录 + 每日/每分钟配额",
+        typical: "常被主流邮件服务商拦截",
       },
       {
-        capability: "Outbound delivery history",
-        vmail: "Tracked in /dashboard/outbound",
-        typical: "Unavailable",
+        capability: "外发投递记录",
+        vmail: "在 /dashboard/outbound 可追踪",
+        typical: "不可用",
       },
     ],
     faqs: [
       {
-        question: "Why does sending email require signing in?",
+        question: "为什么发邮件需要登录？",
         answer:
-          "Anonymous outbound email is heavily abused for spam, which destroys deliverability for everyone. Requiring OAuth sign-in and daily quotas keeps Vmail reliable for legitimate two-way messaging.",
+          "匿名外发邮件极易被滥用于垃圾邮件，进而破坏所有人的送达率。要求 OAuth 登录并设每日配额，才能保证 Vmail 可靠地服务于合法的双向通信。",
       },
       {
-        question: "Where do replies to my sent temporary email go?",
+        question: "我发出的临时邮件，回复会到哪里？",
         answer:
-          "Every outbound message includes your active temporary address in the Reply-To header, so replies arrive right inside your Vmail inbox for as long as the mailbox remains active.",
+          "每封外发邮件都会在 Reply-To 头里带上你的活跃临时地址，只要邮箱保持活跃，回复就会直接进入你的 Vmail 收件箱。",
       },
       {
-        question: "What are the daily sending limits?",
+        question: "每日发信限额是多少？",
         answer:
-          "Each signed-in account has a daily sending quota (resetting at 00:00 UTC) plus per-minute rate limits. You can check your remaining quota directly inside the compose modal.",
+          "每个已登录账号有每日发信配额（UTC 00:00 重置），并配每分钟限流。剩余配额可直接在写信弹窗中查看。",
       },
     ],
   },
   {
     slug: "email-testing-for-qa",
     path: "/email-testing-for-qa",
-    title: "Temp Mail API for QA & Playwright Email Testing | Vmail",
+    title: "QA 与 Playwright 邮件测试的临时邮箱 API | Vmail",
     description:
-      "Automate signup, OTP, and magic-link email tests in Playwright, Cypress, and CI with Vmail's free REST API and JSON message endpoints.",
-    h1: "Automated Email Testing with Temp Mail API",
-    eyebrow: "Developer & QA Automation",
-    lead: "Stop sharing a single staging inbox across parallel CI runs. Use Vmail's RESTful v1 API to spin up an isolated temporary mailbox per test case, extract OTP codes or verification links in JSON, and let expired data clean itself up.",
-    ctaLabel: "Read API documentation",
+      "用 Vmail 免费 REST API 与 JSON 邮件接口，在 Playwright、Cypress 与 CI 中自动化注册、OTP 与魔法链接邮件测试。",
+    h1: "基于临时邮箱 API 的自动化邮件测试",
+    eyebrow: "开发者与 QA 自动化",
+    lead: "不要再在并行的 CI 任务之间共用一个测试收件箱。用 Vmail 的 RESTful v1 API 为每个测试用例分配独立临时邮箱，以 JSON 提取 OTP 验证码或验证链接，过期数据自动清理。",
+    ctaLabel: "阅读 API 文档",
     ctaHref: "/api-docs",
-    secondaryCtaLabel: "Create free API key",
+    secondaryCtaLabel: "创建免费 API Key",
     secondaryCtaHref: "/dashboard/keys",
     highlights: [
       {
-        title: "Isolated Mailbox per Test Case",
+        title: "每个测试用例独立邮箱",
         description:
-          "Call POST /api/v1/mailboxes with optional custom localPart and expiresIn (60–86,400s) so parallel tests never collide.",
+          "调用 POST /api/v1/mailboxes，可选自定义 localPart 与 expiresIn（60–86400 秒），并行测试互不冲突。",
       },
       {
-        title: "Structured JSON Message Bodies",
+        title: "结构化 JSON 邮件正文",
         description:
-          "Fetch parsed subject, headers, plain text, and HTML via GET /api/v1/mailboxes/:id/messages/:messageId — no IMAP polling libraries needed.",
+          "通过 GET /api/v1/mailboxes/:id/messages/:messageId 获取解析后的主题、头、纯文本与 HTML，无需 IMAP 轮询库。",
       },
       {
-        title: "Free Developer Tier",
+        title: "免费开发者额度",
         description:
-          "Sign in to create up to 3 free API keys with clear rate-limit headers and predictable daily quotas.",
+          "登录后可创建最多 3 个免费 API Key，附带清晰的限流头与可预期的每日配额。",
       },
       {
-        title: "Works with Playwright, Cypress & Python",
+        title: "适配 Playwright、Cypress 与 Python",
         description:
-          "Standard HTTPS JSON endpoints with Bearer token or X-API-Key authentication work in any language or CI runner.",
+          "标准 HTTPS JSON 接口，支持 Bearer 令牌或 X-API-Key 鉴权，任意语言或 CI 运行器均可使用。",
       },
     ],
-    stepsTitle: "End-to-end email test workflow",
+    stepsTitle: "端到端邮件测试流程",
     steps: [
-      "Sign in and generate a free API key in /dashboard/keys (keep it in CI secrets, never in public frontend code).",
-      "In your test setup, POST /api/v1/mailboxes to allocate a fresh disposable email address.",
-      "Trigger your app's signup or magic-link flow, then poll GET /api/v1/mailboxes/:id/messages and read the full body to assert on the OTP or link.",
+      "登录后在 /dashboard/keys 生成免费 API Key（保存在 CI 密钥中，切勿写入公开前端代码）。",
+      "在测试准备阶段 POST /api/v1/mailboxes 分配一个全新的一次性邮件地址。",
+      "触发应用的注册或魔法链接流程，然后轮询 GET /api/v1/mailboxes/:id/messages，读取完整正文以断言 OTP 或链接。",
     ],
-    comparisonTitle: "Vmail REST API vs. legacy IMAP / shared staging inboxes",
+    comparisonTitle: "Vmail REST API 对比传统 IMAP / 共用测试收件箱",
     comparisonRows: [
       {
-        capability: "Parallel test isolation",
-        vmail: "Dedicated mailbox per test run",
-        typical: "Race conditions in shared inbox",
+        capability: "并行测试隔离",
+        vmail: "每次运行独立专用邮箱",
+        typical: "共用收件箱产生竞态",
       },
       {
-        capability: "Protocol & dependencies",
-        vmail: "Plain HTTPS fetch / JSON",
-        typical: "IMAP clients + MIME parsers",
+        capability: "协议与依赖",
+        vmail: "普通 HTTPS 取数 / JSON",
+        typical: "IMAP 客户端 + MIME 解析器",
       },
       {
-        capability: "Message cleanup",
-        vmail: "Auto-expires + DELETE endpoint",
-        typical: "Manual inbox cleanup scripts",
+        capability: "邮件清理",
+        vmail: "自动过期 + DELETE 接口",
+        typical: "需手动编写收件箱清理脚本",
       },
       {
-        capability: "Self-host option for private staging",
-        vmail: "Open-source Cloudflare Workers deploy",
-        typical: "SaaS-only or paid enterprise plan",
+        capability: "私有测试环境自托管选项",
+        vmail: "开源 Cloudflare Workers 部署",
+        typical: "仅 SaaS 或付费企业版",
       },
     ],
     codeBlock: {
-      title: "Playwright / Node.js verification email helper",
+      title: "Playwright / Node.js 验证邮件辅助函数",
       language: "typescript",
       code: `const API = "https://vmail.dev/api/v1";
 const headers = {
@@ -1221,7 +1221,7 @@ const headers = {
   "Content-Type": "application/json",
 };
 
-// 1. Create an isolated mailbox for this test
+// 1. 为本次测试创建独立邮箱
 const createRes = await fetch(\`\${API}/mailboxes\`, {
   method: "POST",
   headers,
@@ -1229,11 +1229,11 @@ const createRes = await fetch(\`\${API}/mailboxes\`, {
 });
 const { data: mailbox } = await createRes.json();
 
-// 2. Use mailbox.address in your signup test, then fetch messages
+// 2. 在注册测试中使用 mailbox.address，然后拉取邮件
 const listRes = await fetch(\`\${API}/mailboxes/\${mailbox.id}/messages?limit=10\`, { headers });
 const { data: messages } = await listRes.json();
 
-// 3. Read full message body and extract 6-digit OTP
+// 3. 读取完整邮件正文并提取 6 位 OTP
 const detailRes = await fetch(
   \`\${API}/mailboxes/\${mailbox.id}/messages/\${messages[0].id}\`,
   { headers },
@@ -1243,95 +1243,95 @@ const otp = message.text?.match(/\\b\\d{6}\\b/)?.[0];`,
     },
     faqs: [
       {
-        question: "What authentication headers does the Vmail API accept?",
+        question: "Vmail API 接受哪些鉴权头？",
         answer:
-          "Pass your API key in either Authorization: Bearer <API_KEY> or X-API-Key: <API_KEY>. Always keep API keys on your server or CI runner.",
+          "可在 Authorization: Bearer <API_KEY> 或 X-API-Key: <API_KEY> 中传入 API Key。API Key 务必保存在你的服务器或 CI 运行器上。",
       },
       {
-        question: "How fast should my test poll for incoming emails?",
+        question: "测试应以多快的频率轮询来信？",
         answer:
-          "For production scripts, start with conservative polling and honor Retry-After headers on 429 responses. Each mailbox accepts up to 100 messages per day (max 256 KiB per message).",
+          "生产脚本建议先采用保守的轮询间隔，并在收到 429 响应时遵守 Retry-After 头。每个邮箱每天最多接收 100 封邮件（单封最大 256 KiB）。",
       },
       {
-        question: "Can I self-host Vmail for internal QA environments?",
+        question: "可以为内部 QA 环境自托管 Vmail 吗？",
         answer:
-          "Yes. Because Vmail is open source on Cloudflare Workers, you can deploy a private instance on your company's staging domain with custom quotas.",
+          "可以。Vmail 在 Cloudflare Workers 上开源，你可以在公司测试域名上部署私有实例并自定义配额。",
       },
     ],
   },
   {
     slug: "custom-domain-temp-email",
     path: "/custom-domain-temp-email",
-    title: "Temp Mail with Custom Domain on Cloudflare | Vmail",
+    title: "Cloudflare 上自定义域名的临时邮箱 | Vmail",
     description:
-      "Run temporary email on your own custom domain with Vmail and Cloudflare Email Routing. Configure multiple domains, private quotas, and REST API.",
-    h1: "Temp Mail with Your Own Custom Domain",
-    eyebrow: "Custom Domain & Multi-Domain Support",
-    lead: "Public disposable email domains are frequently blocked by signup forms or unsuitable for internal staging. With Vmail's open-source Cloudflare Workers deployment, you can attach one or many custom domains in minutes and keep full control over deliverability and access.",
-    ctaLabel: "Read Cloudflare deploy guide",
+      "用 Vmail 与 Cloudflare Email Routing 在你自己的自定义域名上运行临时邮箱，支持多域名、私有配额与 REST API。",
+    h1: "使用自有自定义域名的临时邮箱",
+    eyebrow: "自定义域名与多域名支持",
+    lead: "公共一次性邮箱域名常被注册表单拦截，也不适合内部测试场景。借助 Vmail 开源的 Cloudflare Workers 部署，你可以在几分钟内绑定一个或多个自定义域名，并完全掌控送达率与访问权限。",
+    ctaLabel: "阅读 Cloudflare 部署指南",
     ctaHref: "/cloudflare-temp-email",
-    secondaryCtaLabel: "Try hosted Vmail",
+    secondaryCtaLabel: "试用托管版 Vmail",
     secondaryCtaHref: "/",
     highlights: [
       {
-        title: "Multiple Domains in One Config",
+        title: "一份配置管理多个域名",
         description:
-          "Set EMAIL_DOMAIN to a comma-separated list of Cloudflare-managed domains so both the web UI and REST API support instant domain switching.",
+          "把 EMAIL_DOMAIN 设为逗号分隔的 Cloudflare 托管域名列表，网页界面与 REST API 都支持即时切换域名。",
       },
       {
-        title: "Zero Mail Server Maintenance",
+        title: "零邮件服务器维护",
         description:
-          "Cloudflare Email Routing forwards catch-all addresses on your custom domain straight into the Vmail Worker email() handler.",
+          "Cloudflare Email Routing 把自定义域名上的全捕获地址直接转发到 Vmail Worker 的 email() 处理器。",
       },
       {
-        title: "Private Team & Staging Mode",
+        title: "私有团队与测试模式",
         description:
-          "Optional site password protection and OAuth-gated API keys let engineering teams keep custom-domain inboxes strictly internal.",
+          "可选的站点密码保护与 OAuth 门禁的 API Key，让工程团队把自定义域名收件箱严格限制在内部使用。",
       },
       {
-        title: "Full REST API on Your Domain",
+        title: "你域名上的完整 REST API",
         description:
-          "Pass the domain parameter in POST /api/v1/mailboxes to allocate custom-domain addresses for automated QA and verification workflows.",
+          "在 POST /api/v1/mailboxes 中传入 domain 参数，为自动化 QA 与验证流程分配自定义域名地址。",
       },
     ],
-    stepsTitle: "How to connect a custom domain to Vmail",
+    stepsTitle: "如何把自定义域名接入 Vmail",
     steps: [
-      "Add your domain to Cloudflare DNS and enable Cloudflare Email Routing.",
-      "Deploy Vmail from the open-source GitHub repository and set EMAIL_DOMAIN to your custom domain (or comma-separated domains).",
-      "Configure a Catch-All Email Routing rule on your custom domain pointing to the deployed Vmail Worker.",
-      "Create mailboxes from the web interface or call POST /api/v1/mailboxes with your custom domain name.",
+      "把域名添加到 Cloudflare DNS，并启用 Cloudflare Email Routing。",
+      "从开源 GitHub 仓库部署 Vmail，把 EMAIL_DOMAIN 设为你的自定义域名（或逗号分隔的多个域名）。",
+      "在自定义域名上配置全捕获邮件路由规则，指向已部署的 Vmail Worker。",
+      "从网页界面创建邮箱，或调用 POST /api/v1/mailboxes 并带上你的自定义域名。",
     ],
-    comparisonTitle: "Custom-domain Vmail vs. public disposable domains",
+    comparisonTitle: "自定义域名 Vmail 对比公共一次性域名",
     comparisonRows: [
       {
-        capability: "Domain blocklist risk",
-        vmail: "Low — uses your own dedicated domain",
-        typical: "High — shared public domains get blocked",
+        capability: "域名被拉黑风险",
+        vmail: "低 — 使用你自己的专用域名",
+        typical: "高 — 共用公共域名易被拦截",
       },
       {
-        capability: "Multi-domain support",
-        vmail: "Unlimited via EMAIL_DOMAIN config",
-        typical: "Fixed pool or paid tier",
+        capability: "多域名支持",
+        vmail: "通过 EMAIL_DOMAIN 配置，数量不限",
+        typical: "固定域名池或付费档位",
       },
       {
-        capability: "Data ownership & privacy",
-        vmail: "Stored in your own Cloudflare D1 database",
-        typical: "Stored on third-party servers",
+        capability: "数据归属与隐私",
+        vmail: "存储在你自己的 Cloudflare D1 数据库",
+        typical: "存储在第三方服务器",
       },
       {
-        capability: "Infrastructure cost",
-        vmail: "Runs on Cloudflare Workers free/low-cost tier",
-        typical: "Monthly SaaS subscription per domain",
+        capability: "基础设施成本",
+        vmail: "运行在 Cloudflare Workers 免费/低价档位",
+        typical: "每个域名按月订阅 SaaS",
       },
     ],
     codeBlock: {
-      title: "Configure multiple custom domains in .env / Worker vars",
+      title: "在 .env / Worker 变量中配置多个自定义域名",
       language: "bash",
-      code: `# Point Cloudflare Email Routing catch-all for each domain to the vmail Worker
+      code: `# 将各域名的 Cloudflare Email Routing 全捕获指向 vmail Worker
 EMAIL_DOMAIN="mail.yourdomain.com,qa.yourdomain.com"
 BETTER_AUTH_URL="https://mail.yourdomain.com"
 
-# Allocate a mailbox on a specific custom domain via REST API
+# 通过 REST API 在指定自定义域名上分配邮箱
 curl -X POST "https://mail.yourdomain.com/api/v1/mailboxes" \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -1339,19 +1339,19 @@ curl -X POST "https://mail.yourdomain.com/api/v1/mailboxes" \\
     },
     faqs: [
       {
-        question: "Can I use a custom domain directly on hosted vmail.dev?",
+        question: "可以直接在托管版 vmail.dev 上使用自定义域名吗？",
         answer:
-          "Hosted vmail.dev serves its built-in domains (vmail.dev and wemails.top). To use your own custom domain, self-host the open-source Vmail Worker on your Cloudflare account so you control DNS, Email Routing, and D1 storage.",
+          "托管版 vmail.dev 只提供内置域名（vmail.dev 与 wemails.top）。要使用自有自定义域名，需在你的 Cloudflare 账号上自托管开源 Vmail Worker，由你掌控 DNS、Email Routing 与 D1 存储。",
       },
       {
-        question: "Does Vmail support multiple custom domains at the same time?",
+        question: "Vmail 支持同时使用多个自定义域名吗？",
         answer:
-          "Yes. Provide a comma-separated list in EMAIL_DOMAIN and configure Catch-All Email Routing on each domain to forward to the same Vmail Worker.",
+          "支持。在 EMAIL_DOMAIN 中提供逗号分隔列表，并在每个域名上配置全捕获邮件路由，转发到同一个 Vmail Worker。",
       },
       {
-        question: "Can I restrict my custom-domain temp mail instance to my team?",
+        question: "可以把自定义域名临时邮箱实例限制在团队内部使用吗？",
         answer:
-          "Yes. Set the optional PASSWORD environment variable to gate the web UI, or require OAuth sign-in for API keys and outbound sending.",
+          "可以。设置可选的 PASSWORD 环境变量为网页界面加门禁，或要求 OAuth 登录才能使用 API Key 与外发邮件。",
       },
     ],
   },

@@ -136,7 +136,7 @@ test("edge HTML rendering injects localized metadata, JSON-LD, and SSR fallback"
   );
   assert.equal(featureRes.status, 200);
   const featureHtml = await featureRes.text();
-  assert.match(featureHtml, /Open-Source Cloudflare Temp Email/);
+  assert.match(featureHtml, /开源 Cloudflare 临时邮箱/);
   assert.match(featureHtml, /BreadcrumbList/);
 
   const customDomainRes = createSeoHtmlResponse(
@@ -146,7 +146,7 @@ test("edge HTML rendering injects localized metadata, JSON-LD, and SSR fallback"
   );
   assert.equal(customDomainRes.status, 200);
   const customDomainHtml = await customDomainRes.text();
-  assert.match(customDomainHtml, /Temp Mail with Your Own Custom Domain/);
+  assert.match(customDomainHtml, /使用自有自定义域名的临时邮箱/);
 });
 
 test("private routes are noindex and unknown routes return real 404", async () => {
