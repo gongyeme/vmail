@@ -617,4 +617,66 @@ describe("administrator reporting", () => {
     expect(row?.status).toBe("released");
     expect(row?.user_id).toBe(victim.id);
   });
+
+  it("allows an administrator to create a user account and rejects duplicates", async () => {
+    const admin = await user("admin");
+    const body = {
+      username: "newbie01",
+      password: "password123",
+      name: "Newbie",
+      role: "user",
+      status: "active",
+    };
+    const create = await request("/admin/users", admin.cookie, {}, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    expect(create.status).toBe(200);
+    const data = await create.json<{
+      user: { username: string; role: string; status: string };
+    }>();
+    expect(data.user.username).toBe("newbie01");
+    expect(data.user.role).toBe("user");
+    expect(data.user.status).toBe("active");
+
+    const dup = await request("/admin/users", admin.cookie, {}, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    expect(dup.status).toBe(409);
+
+    const ordinary = await user();
+    expect(
+      (await request("/admin/users", ordinary.cookie, {}, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "intruder01", password: "password123" }),
+      })).status,
+    ).toBe(403);
+    expect(
+      (await request("/admin/users", "", {}, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "intruder01", password: "password123" }),
+      })).status,
+    ).toBe(401);
+
+    const signInCtx = createExecutionContext();
+    const signIn = await worker.fetch(
+      new Request("http://localhost:8787/api/auth/sign-in/username", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://localhost:8787",
+        },
+        body: JSON.stringify({ username: "newbie01", password: "password123" }),
+      }),
+      { ...bindings },
+      signInCtx,
+    );
+    await waitOnExecutionContext(signInCtx);
+    expect(signIn.status).toBe(200);
+  });
 });

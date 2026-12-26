@@ -56,6 +56,14 @@ export function Admin() {
   const [login, setLogin] = useState(false),
     [mailCursor, setMailCursor] = useState("");
   const [selectedBoxes, setSelectedBoxes] = useState<string[]>([]);
+  const [showCreate, setShowCreate] = useState(false);
+  const [cuBusy, setCuBusy] = useState(false);
+  const [cuError, setCuError] = useState("");
+  const [cuUsername, setCuUsername] = useState("");
+  const [cuPassword, setCuPassword] = useState("");
+  const [cuName, setCuName] = useState("");
+  const [cuRole, setCuRole] = useState("user");
+  const [cuStatus, setCuStatus] = useState("active");
   const { id: selected = "" } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = Number(searchParams.get("page") ?? 1);
@@ -205,6 +213,46 @@ export function Admin() {
       setRoleBusy(false);
     }
   };
+  const createUser = async () => {
+    const username = cuUsername.trim().toLowerCase();
+    if (!/^[a-zA-Z0-9_.]{3,30}$/.test(username)) {
+      setCuError(
+        zh
+          ? "用户名需 3-30 位字母、数字、点或下划线"
+          : "Username must be 3-30 letters, digits, dots or underscores",
+      );
+      return;
+    }
+    if (cuPassword.length < 8) {
+      setCuError(zh ? "密码至少 8 位" : "Password must be at least 8 characters");
+      return;
+    }
+    setCuBusy(true);
+    setCuError("");
+    try {
+      await accountRequest("/admin/users", {
+        method: "POST",
+        body: JSON.stringify({
+          username,
+          password: cuPassword,
+          name: cuName.trim() || username,
+          role: cuRole,
+          status: cuStatus,
+        }),
+      });
+      setShowCreate(false);
+      setCuUsername("");
+      setCuPassword("");
+      setCuName("");
+      setCuRole("user");
+      setCuStatus("active");
+      await client.invalidateQueries({ queryKey: ["admin"] });
+    } catch (e) {
+      setCuError(e instanceof Error ? e.message : "Create failed");
+    } finally {
+      setCuBusy(false);
+    }
+  };
   const deleteBoxes = async (addresses: string[]) => {
     if (addresses.length === 0) return;
     setRoleBusy(true);
@@ -274,6 +322,74 @@ export function Admin() {
           <div className="mt-8">
             {!selected && (
               <section className="dash-panel">
+                {showCreate && (
+                  <section className="dash-panel mb-6">
+                    <h2>{zh ? "创建账号" : "Create account"}</h2>
+                    <div className="mail-toolbar">
+                      <input
+                        className="dash-input"
+                        placeholder={zh ? "用户名" : "Username"}
+                        value={cuUsername}
+                        autoComplete="username"
+                        onChange={(e) => setCuUsername(e.target.value)}
+                      />
+                      <input
+                        className="dash-input"
+                        type="password"
+                        placeholder={zh ? "密码（至少 8 位）" : "Password (min 8)"}
+                        value={cuPassword}
+                        autoComplete="new-password"
+                        onChange={(e) => setCuPassword(e.target.value)}
+                      />
+                      <input
+                        className="dash-input"
+                        placeholder={zh ? "昵称（可选）" : "Display name (optional)"}
+                        value={cuName}
+                        onChange={(e) => setCuName(e.target.value)}
+                      />
+                      <select
+                        className="dash-select"
+                        value={cuRole}
+                        onChange={(e) => setCuRole(e.target.value)}
+                      >
+                        <option value="user">{zh ? "普通用户" : "User"}</option>
+                        <option value="admin">{zh ? "管理员" : "Admin"}</option>
+                      </select>
+                      <select
+                        className="dash-select"
+                        value={cuStatus}
+                        onChange={(e) => setCuStatus(e.target.value)}
+                      >
+                        <option value="active">{zh ? "直接可用" : "Active"}</option>
+                        <option value="pending">{zh ? "待批准" : "Pending"}</option>
+                      </select>
+                      <button
+                        className="dash-primary"
+                        disabled={cuBusy}
+                        onClick={() => void createUser()}
+                      >
+                        {cuBusy
+                          ? zh
+                            ? "创建中…"
+                            : "Creating…"
+                          : zh
+                            ? "创建"
+                            : "Create"}
+                      </button>
+                      <button
+                        className="dash-secondary"
+                        onClick={() => setShowCreate(false)}
+                      >
+                        {zh ? "取消" : "Cancel"}
+                      </button>
+                    </div>
+                    {cuError && (
+                      <p role="alert" className="dash-error mt-3">
+                        {cuError}
+                      </p>
+                    )}
+                  </section>
+                )}
                 <div className="list-toolbar">
                   <p role="status" aria-live="polite">
                     {users.data
@@ -287,6 +403,12 @@ export function Admin() {
                         : null}
                   </p>
                   <div className="list-options">
+                    <button
+                      className="dash-secondary"
+                      onClick={() => setShowCreate((v) => !v)}
+                    >
+                      {zh ? "+ 创建账号" : "+ Create account"}
+                    </button>
                     <select
                       aria-label={zh ? "用户排序" : "User sort order"}
                       value={sort}

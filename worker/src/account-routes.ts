@@ -246,6 +246,66 @@ routes.post("/admin/mailboxes/delete", async (c) => {
   return c.json({ success: true, deleted: addresses.length });
 });
 
+// 管理员：手动创建账号（直接生效，可指定角色与准入状态）。
+routes.post("/admin/users", async (c) => {
+  if (c.get("account").role !== "admin")
+    return failure("FORBIDDEN", "Admin only", 403);
+  const body = await c.req.json<{
+    username?: string;
+    password?: string;
+    name?: string;
+    role?: string;
+    status?: string;
+  }>();
+  const username = (body.username ?? "").trim().toLowerCase();
+  const password = body.password ?? "";
+  const name = (body.name ?? "").trim() || username;
+  const role = body.role === "admin" ? "admin" : "user";
+  const status = body.status === "pending" ? "pending" : "active";
+  if (!/^[a-zA-Z0-9_.]{3,30}$/.test(username))
+    return failure(
+      "VALIDATION_ERROR",
+      "Username must be 3-30 letters, digits, dots or underscores",
+      400,
+    );
+  if (password.length < 8)
+    return failure(
+      "VALIDATION_ERROR",
+      "Password must be at least 8 characters",
+      400,
+    );
+  const email = `${username}@local.vmail`;
+  const dup = await c.env.DB.prepare(
+    "SELECT id FROM auth_user WHERE username=? OR email=?",
+  )
+    .bind(username, email)
+    .first<{ id: string }>();
+  if (dup) return failure("CONFLICT", "Username already exists", 409);
+  let createdId: string;
+  try {
+    const result = await createAuth(c.env).api.signUpEmail({
+      headers: c.req.raw.headers,
+      body: { name, email, password, username },
+    });
+    createdId = result.user.id;
+  } catch (e) {
+    const status = (e as { statusCode?: number })?.statusCode;
+    if (status === 422) return failure("CONFLICT", "Username already exists", 409);
+    return failure("SERVICE_UNAVAILABLE", "Failed to create user", 502);
+  }
+  await c.env.DB.prepare(
+    "UPDATE auth_user SET role=?, status=?, email_verified=1, updated_at=? WHERE id=?",
+  )
+    .bind(role, status, Date.now(), createdId)
+    .run();
+  const row = await c.env.DB.prepare(
+    "SELECT id, name, username, email, role, banned, status, email_verified, created_at FROM auth_user WHERE id=?",
+  )
+    .bind(createdId)
+    .first<Record<string, unknown>>();
+  return c.json({ user: row });
+});
+
 // 管理员删除指定用户：级联清理名下邮箱/邮件、会话、凭证、API Key、用量记录与账号本体。
 routes.delete("/admin/users/:id", async (c) => {
   if (c.get("account").role !== "admin") return failure("FORBIDDEN", "Admin only", 403);
