@@ -11,7 +11,7 @@ import { hashToken } from './key-token';
 export { AccessLedger } from './access-ledger';
 import { cors } from 'hono/cors';
 // 导入数据库相关的模块
-import { deleteEmails, findEmailById, getEmailsByMessageTo, insertEmail, deleteExpiredEmails, deleteExpiredMailboxes, insertApiKey, getSiteStats, incrementEmailsReceived, incrementApiKeysCreated, incrementAddressesCreated, incrementDailyAddressesCreated, incrementDailyEmailsReceived, incrementDailyApiKeysCreated, getMailboxMetaByAddress, incrementAndGetApiRateWindowCount } from './database/dao';
+import { deleteEmails, findEmailById, getEmailsByMessageTo, insertEmail, deleteExpiredEmails, insertApiKey, getSiteStats, incrementEmailsReceived, incrementApiKeysCreated, incrementAddressesCreated, incrementDailyAddressesCreated, incrementDailyEmailsReceived, incrementDailyApiKeysCreated, getMailboxMetaByAddress, incrementAndGetApiRateWindowCount } from './database/dao';
 import { getD1DB } from './database/db';
 import { InsertEmail, insertEmailSchema } from './database/schema';
 import { nanoid } from 'nanoid/non-secure';
@@ -309,9 +309,9 @@ api.post('/verify', requireAccountSession, turnstile, async (c) => {
   const passwordHash = mailboxPassword ? await hashMailboxPassword(mailboxPassword) : null;
 
   if (!c.env.MAILBOX_TOKEN_SECRET) return failure('SERVICE_UNAVAILABLE', 'Mailbox authorization is not configured', 503);
-  // 自定义前缀若已被占用，返回冲突错误。
-  const existing = await c.env.DB.prepare('SELECT id FROM mailboxes WHERE address = ?')
-    .bind(mailbox)
+  // 自定义前缀若被仍有效的邮箱占用，返回冲突错误；已过期的历史记录不阻止地址复用。
+  const existing = await c.env.DB.prepare('SELECT id FROM mailboxes WHERE address = ? AND (expires_at IS NULL OR expires_at > ?)')
+    .bind(mailbox, Math.floor(Date.now() / 1000))
     .first();
   if (existing) return failure('MAILBOX_TAKEN', 'This prefix is already in use', 409);
   const ip = c.req.header('CF-Connecting-IP') ?? 'local';
@@ -749,7 +749,7 @@ export default {
       // 修复：将清理时间从1小时修改为24小时（1天）
       const oneDayAgo = new Date(Date.now() - 1000 * 60 * 60 * 24);
       await deleteExpiredEmails(db, oneDayAgo);
-      await deleteExpiredMailboxes(db);
+      // 邮箱地址记录长期留存作为历史台账，过期后仅停止收信/查询，不再整行删除。
       console.log(`已清理 ${oneDayAgo.toISOString()} 之前的过期邮件`); // 添加日志
   },
 };

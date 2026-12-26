@@ -288,7 +288,7 @@ export async function getMailboxMessageCount(
 }
 
 /**
- * 删除过期的邮箱
+ * 删除过期的邮箱（已不再由定时任务调用：邮箱地址记录长期留存作为历史台账，过期后仅停止收信/查询）。
  */
 export async function deleteExpiredMailboxes(db: DrizzleD1Database) {
   try {
