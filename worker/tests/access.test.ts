@@ -1201,4 +1201,100 @@ describe("authenticated outgoing mail", () => {
       await ledger.quota({ key: "send-day", seconds: 86400, max: 3 }),
     ).toMatchObject({ remaining: 0, used: 3 });
   });
+
+  it("lets an owner delete their own mailbox and its messages, but not another user's", async () => {
+    const owner = await seedUser(),
+      other = await seedUser();
+    const mkHeaders = (cookie: string) => ({
+      Cookie: cookie,
+      Origin: "http://localhost:8787",
+      "Content-Type": "application/json",
+    });
+    const verify = async (cookie: string) => {
+      const res = await request("/api/verify", {
+        method: "POST",
+        headers: mkHeaders(cookie),
+        body: JSON.stringify({ domain: "example.test" }),
+      });
+      expect(res.status).toBe(200);
+      return (await res.json<{ mailbox: string }>()).mailbox;
+    };
+    const ownAddr = await verify(owner.cookie);
+    const otherAddr = await verify(other.cookie);
+    const ownList = await (
+      await request("/api/account/mailboxes", { headers: mkHeaders(owner.cookie) })
+    ).json<{ mailboxes: { id: string; address: string }[] }>();
+    const otherList = await (
+      await request("/api/account/mailboxes", { headers: mkHeaders(other.cookie) })
+    ).json<{ mailboxes: { id: string; address: string }[] }>();
+    const ownBox = ownList.mailboxes[0],
+      otherBox = otherList.mailboxes[0];
+    const now = Math.floor(Date.now() / 1000);
+    for (const addr of [ownAddr, otherAddr]) {
+      await bindings.DB.prepare(
+        'INSERT INTO emails (id,message_from,message_to,headers,"from",subject,message_id,text,html,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      )
+        .bind(
+          crypto.randomUUID(),
+          "sender@example.com",
+          addr,
+          "[]",
+          JSON.stringify({ address: "sender@example.com", name: "Sender" }),
+          "Message",
+          crypto.randomUUID(),
+          "Private",
+          "<p>Private</p>",
+          now,
+          now,
+        )
+        .run();
+    }
+    // 匿名未登录被拒；不能删除他人邮箱
+    expect(
+      (
+        await request("/api/account/mailboxes/" + ownBox.id, {
+          method: "DELETE",
+          headers: { Origin: "http://localhost:8787" },
+        })
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await request("/api/account/mailboxes/" + otherBox.id, {
+          method: "DELETE",
+          headers: mkHeaders(owner.cookie),
+        })
+      ).status,
+    ).toBe(404);
+
+    const del = await request("/api/account/mailboxes/" + ownBox.id, {
+      method: "DELETE",
+      headers: mkHeaders(owner.cookie),
+    });
+    expect(del.status).toBe(200);
+    expect(await del.json()).toMatchObject({ success: true });
+
+    expect(
+      await bindings.DB.prepare("SELECT id FROM mailboxes WHERE id=?")
+        .bind(ownBox.id)
+        .first(),
+    ).toBeFalsy();
+    const ownCount = (
+      await bindings.DB.prepare("SELECT COUNT(*) AS n FROM emails WHERE message_to=?")
+        .bind(ownAddr)
+        .first<{ n: number }>()
+    ).n;
+    expect(ownCount).toBe(0);
+    expect(
+      await bindings.DB.prepare("SELECT id FROM mailboxes WHERE id=?")
+        .bind(otherBox.id)
+        .first(),
+    ).toBeTruthy();
+    const otherCount = (
+      await bindings.DB.prepare("SELECT COUNT(*) AS n FROM emails WHERE message_to=?")
+        .bind(otherAddr)
+        .first<{ n: number }>()
+    ).n;
+    expect(otherCount).toBe(1);
+  });
 });

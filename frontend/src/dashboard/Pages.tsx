@@ -142,6 +142,22 @@ function BoxTable({ boxes }: { boxes: Box[] }) {
       setBusy("");
     }
   }
+  async function remove(box: Box) {
+    setBusy(box.id);
+    setError("");
+    try {
+      await accountRequest(
+        "/mailboxes/" + encodeURIComponent(box.id),
+        { method: "DELETE" },
+      );
+      await client.invalidateQueries({ queryKey: ["mailboxes"] });
+      toast.success(zh ? "邮箱已删除" : "Mailbox deleted");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setBusy("");
+    }
+  }
   return (
     <>
       {error && (
@@ -188,35 +204,62 @@ function BoxTable({ boxes }: { boxes: Box[] }) {
                     : "—"}
                 </td>
                 <td>
-                  {b.expires_at * 1000 > now ? (
-                    <Link
-                      to={
-                        "/dashboard/messages?mailbox=" +
-                        encodeURIComponent(b.id)
-                      }
-                    >
-                      {zh ? "查看邮件" : "Open inbox"} →
-                    </Link>
-                  ) : (
+                  <div className="mailbox-actions">
+                    {b.expires_at * 1000 > now ? (
+                      <Link
+                        to={
+                          "/dashboard/messages?mailbox=" +
+                          encodeURIComponent(b.id)
+                        }
+                      >
+                        {zh ? "查看邮件" : "Open inbox"} →
+                      </Link>
+                    ) : (
+                      <button
+                        className="dash-secondary"
+                        disabled={!!busy}
+                        aria-label={
+                          (zh
+                            ? "重新启用 24 小时："
+                            : "Reactivate for 24 hours: ") + b.address
+                        }
+                        onClick={() => void reactivate(b)}
+                      >
+                        {busy === b.id
+                          ? zh
+                            ? "正在恢复…"
+                            : "Reactivating…"
+                          : zh
+                            ? "重新启用 24 小时"
+                            : "Reactivate for 24 hours"}
+                      </button>
+                    )}
                     <button
-                      className="dash-secondary"
+                      className="dash-secondary mailbox-delete"
                       disabled={!!busy}
                       aria-label={
-                        (zh
-                          ? "重新启用 24 小时："
-                          : "Reactivate for 24 hours: ") + b.address
+                        (zh ? "删除邮箱：" : "Delete mailbox: ") + b.address
                       }
-                      onClick={() => void reactivate(b)}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            zh
+                              ? `永久删除邮箱 ${b.address}？其中的邮件将一并删除，且不可恢复。`
+                              : `Permanently delete ${b.address}? Its messages are also removed and cannot be recovered.`,
+                          )
+                        )
+                          void remove(b);
+                      }}
                     >
                       {busy === b.id
                         ? zh
-                          ? "正在恢复…"
-                          : "Reactivating…"
+                          ? "删除中…"
+                          : "Deleting…"
                         : zh
-                          ? "重新启用 24 小时"
-                          : "Reactivate for 24 hours"}
+                          ? "删除"
+                          : "Delete"}
                     </button>
-                  )}
+                  </div>
                 </td>
               </tr>
             ))}

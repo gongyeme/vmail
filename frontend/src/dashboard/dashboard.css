@@ -410,6 +410,18 @@
 .mailbox-table td:nth-child(4) {
   min-width: 125px;
 }
+.mailbox-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.mailbox-delete {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+.mailbox-delete:hover {
+  background: #fef2f2;
+}
 .status-badge {
   display: inline-flex;
   border-radius: 20px;

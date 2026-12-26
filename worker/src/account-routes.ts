@@ -240,6 +240,23 @@ routes.post("/mailboxes/:id/reactivate", async (c) => {
         : 409,
   );
 });
+
+// 账号所有者删除自己的邮箱及其全部邮件（仅限本人名下）
+routes.delete("/mailboxes/:id", async (c) => {
+  const userId = c.get("account").id;
+  const box = await c.env.DB.prepare(
+    "SELECT address FROM mailboxes WHERE id=? AND user_id=?",
+  )
+    .bind(c.req.param("id"), userId)
+    .first<{ address: string }>();
+  if (!box) return failure("NOT_FOUND", "Mailbox not found", 404);
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM emails WHERE message_to=?").bind(box.address),
+    c.env.DB.prepare("DELETE FROM mailboxes WHERE id=?").bind(c.req.param("id")),
+  ]);
+  return c.json({ success: true });
+});
+
 routes.use("/mailboxes/:id/*", async (c, next) => {
   const box = await c.env.DB.prepare(
     "SELECT address FROM mailboxes WHERE id=? AND user_id=? AND expires_at>?",
