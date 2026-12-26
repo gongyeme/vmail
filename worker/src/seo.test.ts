@@ -163,6 +163,14 @@ test("private routes are noindex and unknown routes return real 404", async () =
   assert.match(dashHtml, /<meta name="robots" content="noindex, nofollow" \/>/);
   assert.doesNotMatch(dashHtml, /<link rel="canonical"/);
 
+  const inboxRes = createSeoHtmlResponse(
+    SAMPLE_TEMPLATE,
+    "https://vmail.dev/inbox",
+    "https://vmail.dev",
+  );
+  assert.equal(inboxRes.status, 200);
+  assert.equal(inboxRes.headers.get("X-Robots-Tag"), "noindex, nofollow");
+
   const notFoundRes = createSeoHtmlResponse(
     SAMPLE_TEMPLATE,
     "https://vmail.dev/does-not-exist",

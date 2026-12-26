@@ -137,6 +137,7 @@ function shouldBypassSiteGate(pathname: string): boolean {
   if (
     pathname === '/' ||
     pathname === '/index.html' ||
+    pathname === '/inbox' ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml'
   ) {

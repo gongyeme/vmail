@@ -1448,7 +1448,8 @@ export function isPrivateAppPath(pathname: string): boolean {
     normalized === "/dashboard" ||
     normalized.startsWith("/dashboard/") ||
     normalized === "/admin" ||
-    normalized.startsWith("/admin/")
+    normalized.startsWith("/admin/") ||
+    normalized === "/inbox"
   );
 }
 
