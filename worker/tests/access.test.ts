@@ -1421,4 +1421,58 @@ describe("authenticated outgoing mail", () => {
     ).n;
     expect(otherCount).toBe(1);
   });
+
+  it("lets an admin inspect any mailbox's messages read-only, and blocks others", async () => {
+    const owner = await seedUser(),
+      admin = await seedUser("admin"),
+      other = await seedUser();
+    const mkHeaders = (cookie: string) => ({
+      Cookie: cookie,
+      Origin: "http://localhost:8787",
+      "Content-Type": "application/json",
+    });
+    const box = await request("/api/verify", {
+      method: "POST",
+      headers: mkHeaders(owner.cookie),
+      body: JSON.stringify({ domain: "example.test" }),
+    });
+    const addr = (await box.json<{ mailbox: string }>()).mailbox;
+    const now = Math.floor(Date.now() / 1000);
+    const messageId = crypto.randomUUID();
+    await bindings.DB.prepare(
+      'INSERT INTO emails (id,message_from,message_to,headers,"from",subject,message_id,text,html,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+    )
+      .bind(
+        messageId,
+        "sender@example.com",
+        addr,
+        "[]",
+        JSON.stringify({ address: "sender@example.com", name: "Sender" }),
+        "Admin-readable message",
+        messageId,
+        "Private content",
+        "<p>Private</p>",
+        now,
+        now,
+      )
+      .run();
+
+    const listPath =
+      "/api/account/admin/mailboxes/" + encodeURIComponent(addr) + "/emails";
+    expect((await request(listPath)).status).toBe(401);
+    expect((await request(listPath, { headers: mkHeaders(other.cookie) })).status).toBe(403);
+
+    const list = await request(listPath, { headers: mkHeaders(admin.cookie) });
+    expect(list.status).toBe(200);
+    const listBody = await list.json<{ data: { id: string; subject: string }[] }>();
+    expect(listBody.data[0].id).toBe(messageId);
+
+    const detail = await request(listPath + "/" + messageId, {
+      headers: mkHeaders(admin.cookie),
+    });
+    expect(detail.status).toBe(200);
+    expect(
+      (await detail.json<{ data: { subject: string } }>()).data.subject,
+    ).toBe("Admin-readable message");
+  });
 });

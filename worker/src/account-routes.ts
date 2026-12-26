@@ -18,6 +18,7 @@ import { recoverMailbox } from "./mailbox-recovery";
 import { adminOverview } from "./admin-overview";
 import { paginationQuery, pageInfo } from "./pagination";
 import { isTrustedOrigin, parseGuestHosts } from "./utils";
+import { isAllowedMailboxAddress } from "./sender";
 /** 删除邮箱时同步释放 DO 账本：清邮箱侧活跃/归属标记，并从用户活跃占用中移除。 */
 function releaseMailboxLedger(env: Env, address: string, ownerId?: string | null) {
   env.ACCESS.getByName("mailbox:" + address).clearMailbox();
@@ -1141,6 +1142,41 @@ routes.get("/admin/mailboxes/history", async (c) => {
     owner: owners.results.find((u) => u.id === r.userId) ?? null,
   }));
   return c.json({ records: recordsWithOwner, ...pagination });
+});
+
+// 管理员：只读查看指定邮箱的收件箱邮件列表（不改动任何邮件）。
+routes.get("/admin/mailboxes/:address/emails", async (c) => {
+  const address = c.req.param("address").trim().toLowerCase();
+  if (!isAllowedMailboxAddress(address, c.env.EMAIL_DOMAIN))
+    return failure("VALIDATION_ERROR", "Invalid mailbox address", 400);
+  let limit = Number(c.req.query("limit") ?? "50");
+  if (!Number.isFinite(limit) || limit <= 0) limit = 50;
+  limit = Math.min(limit, 100);
+  try {
+    return c.json(
+      await getMailboxMessages(drizzle(c.env.DB), address, {
+        limit,
+        cursor: c.req.query("cursor"),
+      }),
+    );
+  } catch {
+    return failure("VALIDATION_ERROR", "Invalid cursor", 400);
+  }
+});
+
+// 管理员：只读查看指定邮箱的单封邮件详情。
+routes.get("/admin/mailboxes/:address/emails/:messageId", async (c) => {
+  const address = c.req.param("address").trim().toLowerCase();
+  if (!isAllowedMailboxAddress(address, c.env.EMAIL_DOMAIN))
+    return failure("VALIDATION_ERROR", "Invalid mailbox address", 400);
+  const message = await findMailboxMessage(
+    drizzle(c.env.DB),
+    address,
+    c.req.param("messageId"),
+  );
+  return message
+    ? c.json({ data: message })
+    : failure("NOT_FOUND", "Message not found", 404);
 });
 
 routes.get("/admin/users", async (c) => {

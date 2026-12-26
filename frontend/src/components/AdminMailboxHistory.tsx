@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import toast from "react-hot-toast";
 import { accountRequest } from "./Account";
 import { Pagination, PageSizeSelect } from "../dashboard/Pagination";
+import { AdminMailboxViewer } from "./AdminMailboxViewer";
 
 type Owner = { id: string; name: string; username: string | null; email: string };
 type Row = {
@@ -56,6 +57,7 @@ export function AdminMailboxHistory({
   const [qInput, setQInput] = useState("");
   const client = useQueryClient();
   const [busy, setBusy] = useState(""); // 正在处理的地址
+  const [viewerAddress, setViewerAddress] = useState<string | null>(null);
 
   const list = useQuery({
     queryKey: ["admin", "mailbox-history", page, pageSize, sort, owner, q],
@@ -274,23 +276,32 @@ export function AdminMailboxHistory({
                     </span>
                   </td>
                   <td>
-                    {released ? (
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
-                        className="dash-primary"
-                        disabled={isBusy || list.isFetching}
-                        onClick={() => void activate(row)}
+                        className="dash-secondary"
+                        disabled={list.isFetching}
+                        onClick={() => setViewerAddress(row.address)}
                       >
-                        {isBusy ? (zh ? "启用中…" : "Activating…") : zh ? "启用" : "Activate"}
+                        {zh ? "查看信件" : "View mail"}
                       </button>
-                    ) : (
-                      <button
-                        className="dash-secondary mailbox-delete"
-                        disabled={isBusy || list.isFetching}
-                        onClick={() => void remove(row)}
-                      >
-                        {isBusy ? (zh ? "删除中…" : "Deleting…") : zh ? "删除" : "Delete"}
-                      </button>
-                    )}
+                      {released ? (
+                        <button
+                          className="dash-primary"
+                          disabled={isBusy || list.isFetching}
+                          onClick={() => void activate(row)}
+                        >
+                          {isBusy ? (zh ? "启用中…" : "Activating…") : zh ? "启用" : "Activate"}
+                        </button>
+                      ) : (
+                        <button
+                          className="dash-secondary mailbox-delete"
+                          disabled={isBusy || list.isFetching}
+                          onClick={() => void remove(row)}
+                        >
+                          {isBusy ? (zh ? "删除中…" : "Deleting…") : zh ? "删除" : "Delete"}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );
@@ -315,6 +326,13 @@ export function AdminMailboxHistory({
           busy={list.isFetching}
           onPageChange={setPage}
           label={zh ? "台账分页" : "History pagination"}
+        />
+      )}
+      {viewerAddress && (
+        <AdminMailboxViewer
+          address={viewerAddress}
+          zh={zh}
+          onClose={() => setViewerAddress(null)}
         />
       )}
     </section>
