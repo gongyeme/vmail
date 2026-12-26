@@ -69,9 +69,11 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-2xl border border-cyan-100 bg-white/80 p-8 shadow-sm"
       >
-        <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-100 bg-cyan-50 text-xl text-cyan-600">
-          @
-        </div>
+        <img
+          src="/logo.png"
+          alt="邮啊邮"
+          className="mb-6 h-12 w-12 rounded-xl"
+        />
         <h1 className="text-2xl font-semibold text-[#1f1b3a]">
           {mode === "signIn" ? (zh ? "登录" : "Sign in") : zh ? "注册" : "Sign up"}
         </h1>

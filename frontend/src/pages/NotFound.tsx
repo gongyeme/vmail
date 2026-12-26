@@ -6,22 +6,22 @@ export function NotFound() {
       <p className="text-sm font-mono uppercase tracking-widest text-cyan-600">
         404
       </p>
-      <h1 className="mt-2 text-3xl font-semibold">Page not found</h1>
+      <h1 className="mt-2 text-3xl font-semibold">页面不存在</h1>
       <p className="mt-3 text-sm leading-6 text-gray-500">
-        The page you requested does not exist on Vmail.
+        你访问的页面在邮啊邮上不存在。
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           to="/"
           className="rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700"
         >
-          Open temporary inbox
+          打开临时邮箱
         </Link>
         <Link
           to="/api-docs"
           className="rounded-xl border border-cyan-200 px-5 py-2.5 text-sm font-medium text-cyan-700 hover:bg-slate-50"
         >
-          API documentation
+          API 文档
         </Link>
       </div>
     </main>

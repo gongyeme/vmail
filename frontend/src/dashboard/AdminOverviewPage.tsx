@@ -602,7 +602,7 @@ export function AdminOverviewPage() {
             </section>
           </div>
           <div className="admin-service-summary">
-            <span>Vmail v{data.services.version}</span>
+            <span>邮啊邮 v{data.services.version}</span>
             <span>
               OpenAPI ·{" "}
               {data.services.openApi

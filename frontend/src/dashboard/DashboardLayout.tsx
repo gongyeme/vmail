@@ -108,9 +108,9 @@ export function DashboardLayout() {
       <div className="dashboard-app dashboard-gate" data-theme={theme}>
         <Link className="dash-brand" to="/">
           <span className="brand-mark">
-            <Icon name="mail" />
+            <img src="/logo.png" alt="邮啊邮" className="brand-logo" />
           </span>
-          Vmail
+          邮啊邮
         </Link>
         <h1>{zh ? "登录控制台" : "Sign in to your dashboard"}</h1>
         <p>
@@ -141,10 +141,10 @@ export function DashboardLayout() {
       <aside className={"dash-sidebar " + (open ? "is-open" : "")}>
         <Link to="/dashboard" className="dash-brand">
           <span className="brand-mark">
-            <Icon name="mail" />
+            <img src="/logo.png" alt="邮啊邮" className="brand-logo" />
           </span>
           <span>
-            Vmail<span className="brand-caption">WORKSPACE</span>
+            邮啊邮<span className="brand-caption">WORKSPACE</span>
           </span>
         </Link>
         <button
@@ -248,16 +248,7 @@ export function DashboardLayout() {
           <Outlet />
         </main>
         <footer className="dash-footer">
-          <span>
-            Vmail · {zh ? "开源临时邮件服务" : "Open-source temporary email"}
-          </span>
-          <a
-            href="https://github.com/oiov/vmail"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub ↗
-          </a>
+          <span>邮啊邮 · 临时邮件服务</span>
         </footer>
       </div>
     </div>

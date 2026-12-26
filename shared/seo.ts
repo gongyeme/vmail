@@ -103,12 +103,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "en",
     hreflang: "en",
     nativeName: "English",
-    title: "Vmail — Free Temporary Email with Password, Send & REST API",
+    title: "Ymail — Free Temporary Email with Password, Send & REST API",
     description:
       "Free temporary email in one click: 24h inbox with password recovery, send & receive support, and open REST API on Cloudflare Workers.",
     h1: "Virtual Temporary Email",
     summary:
-      "Vmail is a privacy-first, open-source temporary email service running 100% on Cloudflare Workers and D1. Generate a disposable address instantly, recover it for 24 hours with a signed password, send replies, or automate email testing with the free REST API.",
+      "Ymail is a privacy-first, open-source temporary email service running 100% on Cloudflare Workers and D1. Generate a disposable address instantly, recover it for 24 hours with a signed password, send replies, or automate email testing with the free REST API.",
     highlights: [
       {
         title: "24-Hour Recovery Password",
@@ -135,7 +135,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
         href: "/api-docs",
       },
     ],
-    stepsTitle: "How to use Vmail temporary email",
+    stepsTitle: "How to use Ymail temporary email",
     steps: [
       "Choose an available domain and click Create temporary email to generate a fresh disposable address.",
       "Copy the address to receive verification codes, sign-up links, or test messages in real time.",
@@ -144,24 +144,24 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "Frequently asked questions",
     faqs: [
       {
-        question: "How long does a Vmail temporary email last?",
+        question: "How long does a Ymail temporary email last?",
         answer:
           "Each temporary mailbox stays active for 24 hours by default, and you can reset the 24-hour validity window before it expires. Expired messages are automatically deleted.",
       },
       {
         question: "Can I recover my temporary email with a password?",
         answer:
-          "Yes. Once your mailbox receives a message, Vmail lets you view and save a signed recovery password (token) so you can reopen the same inbox later.",
+          "Yes. Once your mailbox receives a message, Ymail lets you view and save a signed recovery password (token) so you can reopen the same inbox later.",
       },
       {
-        question: "Can Vmail send emails as well as receive them?",
+        question: "Can Ymail send emails as well as receive them?",
         answer:
           "Yes. Signed-in users can send emails directly from an active temporary mailbox with Reply-To pointing back to that disposable address, subject to daily anti-abuse quotas.",
       },
       {
-        question: "Does Vmail provide a free temp mail API?",
+        question: "Does Ymail provide a free temp mail API?",
         answer:
-          "Yes. Vmail offers a RESTful v1 API for creating mailboxes, listing messages with cursor pagination, reading full message bodies, and deleting messages.",
+          "Yes. Ymail offers a RESTful v1 API for creating mailboxes, listing messages with cursor pagination, reading full message bodies, and deleting messages.",
       },
     ],
   },
@@ -172,12 +172,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "ja",
     hreflang: "ja",
     nativeName: "日本語",
-    title: "Vmail — 無料の捨てメアド・一時メール（パスワード復元・送信・API対応）",
+    title: "Ymail — 無料の捨てメアド・一時メール（パスワード復元・送信・API対応）",
     description:
       "登録不要ですぐ使える無料の捨てメアド・一時メールサービス。24時間有効な使い捨てアドレスをワンクリック作成。パスワード復元、メール送信、Cloudflare Workersベースの無料REST APIに対応。",
     h1: "無料の捨てメアド・一時メール",
     summary:
-      "VmailはCloudflare Workers上で動作するオープンソースの使い捨てメール（捨てメアド）サービスです。個人情報を入力せずに一時メールアドレスを即座に作成し、認証コード受信やパスワードによる24時間復元、API連携まで利用できます。",
+      "YmailはCloudflare Workers上で動作するオープンソースの使い捨てメール（捨てメアド）サービスです。個人情報を入力せずに一時メールアドレスを即座に作成し、認証コード受信やパスワードによる24時間復元、API連携まで利用できます。",
     highlights: [
       {
         title: "パスワードで24時間復元",
@@ -213,7 +213,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "よくある質問",
     faqs: [
       {
-        question: "Vmailの捨てメアドはどれくらい使えますか？",
+        question: "Ymailの捨てメアドはどれくらい使えますか？",
         answer:
           "作成した一時メールは24時間有効で、期限前にリセットすればさらに24時間延長できます。期限切れのメールは自動削除されます。",
       },
@@ -236,12 +236,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "pt-BR",
     hreflang: "pt",
     nativeName: "Português",
-    title: "Vmail — Email Temporário Grátis com Senha, Envio e API REST",
+    title: "Ymail — Email Temporário Grátis com Senha, Envio e API REST",
     description:
       "Crie um email temporário grátis sem cadastro: caixa de 24h com recuperação por senha, envio de emails e API REST no Cloudflare.",
     h1: "Email Temporário Virtual Grátis",
     summary:
-      "O Vmail é um serviço gratuito e open-source de email temporário rodando 100% no Cloudflare Workers. Gere um endereço descartável na hora, proteja sua privacidade contra spam, recupere a caixa por 24 horas com senha ou automatize testes via API REST.",
+      "O Ymail é um serviço gratuito e open-source de email temporário rodando 100% no Cloudflare Workers. Gere um endereço descartável na hora, proteja sua privacidade contra spam, recupere a caixa por 24 horas com senha ou automatize testes via API REST.",
     highlights: [
       {
         title: "Recuperação com Senha (24h)",
@@ -277,7 +277,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "Perguntas frequentes",
     faqs: [
       {
-        question: "Quanto tempo dura um email temporário no Vmail?",
+        question: "Quanto tempo dura um email temporário no Ymail?",
         answer:
           "Cada caixa permanece ativa por 24 horas e pode ter o prazo renovado antes de expirar. Mensagens expiradas são excluídas automaticamente.",
       },
@@ -287,7 +287,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
           "Sim. Depois de receber uma mensagem, copie a senha de recuperação para reabrir o mesmo endereço em até 24 horas.",
       },
       {
-        question: "O Vmail é gratuito e seguro?",
+        question: "O Ymail é gratuito e seguro?",
         answer:
           "Sim. O serviço é gratuito, open-source e não exige dados pessoais para criar e receber emails temporários.",
       },
@@ -300,12 +300,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "fr",
     hreflang: "fr",
     nativeName: "Français",
-    title: "Vmail — Email Temporaire Gratuit (Mot de Passe & API)",
+    title: "Ymail — Email Temporaire Gratuit (Mot de Passe & API)",
     description:
       "Créez une adresse mail temporaire gratuite sans inscription : boîte jetable 24h avec mot de passe, envoi d'emails et API REST.",
     h1: "Email Temporaire Gratuit et Sécurisé",
     summary:
-      "Vmail est un service d'adresse mail temporaire open-source hébergé à 100 % sur Cloudflare Workers. Protégez votre boîte personnelle contre le spam, récupérez votre boîte jetable pendant 24 heures par mot de passe et utilisez notre API REST gratuite.",
+      "Ymail est un service d'adresse mail temporaire open-source hébergé à 100 % sur Cloudflare Workers. Protégez votre boîte personnelle contre le spam, récupérez votre boîte jetable pendant 24 heures par mot de passe et utilisez notre API REST gratuite.",
     highlights: [
       {
         title: "Récupération par Mot de Passe (24h)",
@@ -351,7 +351,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
           "Oui, grâce au mot de passe signé affiché dès la première réception, vous pouvez rouvrir la même boîte pendant 24 heures.",
       },
       {
-        question: "Faut-il créer un compte pour utiliser Vmail ?",
+        question: "Faut-il créer un compte pour utiliser Ymail ?",
         answer:
           "Non. Aucune inscription n'est requise pour générer une adresse et recevoir des emails.",
       },
@@ -364,12 +364,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "es",
     hreflang: "es",
     nativeName: "Español",
-    title: "Vmail — Correo Temporal Gratis con Contraseña y API",
+    title: "Ymail — Correo Temporal Gratis con Contraseña y API",
     description:
       "Crea un correo temporal gratis sin registro: bandeja de 24 horas con recuperación por contraseña, envío de emails y API REST.",
     h1: "Correo Temporal Virtual Gratis",
     summary:
-      "Vmail es un servicio gratuito y de código abierto de correo temporal ejecutado al 100 % en Cloudflare Workers. Genera una dirección desechable al instante, protege tu privacidad, recupera tu bandeja durante 24 horas con contraseña o automatiza pruebas con la API REST.",
+      "Ymail es un servicio gratuito y de código abierto de correo temporal ejecutado al 100 % en Cloudflare Workers. Genera una dirección desechable al instante, protege tu privacidad, recupera tu bandeja durante 24 horas con contraseña o automatiza pruebas con la API REST.",
     highlights: [
       {
         title: "Recuperación con Contraseña (24h)",
@@ -396,7 +396,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
         href: "/api-docs",
       },
     ],
-    stepsTitle: "Cómo usar el correo temporal de Vmail",
+    stepsTitle: "Cómo usar el correo temporal de Ymail",
     steps: [
       "Elige un dominio y haz clic en Crear correo temporal para generar una dirección desechable.",
       "Copia la dirección y úsala para recibir códigos de verificación o probar registros sin spam.",
@@ -405,17 +405,17 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "Preguntas frecuentes",
     faqs: [
       {
-        question: "¿Cuánto tiempo dura un correo temporal en Vmail?",
+        question: "¿Cuánto tiempo dura un correo temporal en Ymail?",
         answer:
           "Cada bandeja dura 24 horas por defecto y puedes reiniciar la validez antes de que expire. Los correos vencidos se eliminan automáticamente.",
       },
       {
         question: "¿Puedo recuperar mi correo temporal con contraseña?",
         answer:
-          "Sí. Tras recibir un mensaje, Vmail te permite guardar una contraseña firmada para reabrir la misma bandeja durante 24 horas.",
+          "Sí. Tras recibir un mensaje, Ymail te permite guardar una contraseña firmada para reabrir la misma bandeja durante 24 horas.",
       },
       {
-        question: "¿Vmail ofrece API para correo temporal?",
+        question: "¿Ymail ofrece API para correo temporal?",
         answer:
           "Sí. Puedes generar hasta 3 API keys gratuitas para crear bandejas y consultar mensajes mediante nuestra API REST v1.",
       },
@@ -428,12 +428,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "de",
     hreflang: "de",
     nativeName: "Deutsch",
-    title: "Vmail — Kostenlose Temporäre E-Mail mit Passwort & API",
+    title: "Ymail — Kostenlose Temporäre E-Mail mit Passwort & API",
     description:
       "Kostenlose Wegwerf-E-Mail ohne Registrierung: 24h Postfach mit Passwort-Wiederherstellung, Versand und Open-Source REST API.",
     h1: "Kostenlose Temporäre E-Mail",
     summary:
-      "Vmail ist ein Open-Source-Dienst für temporäre E-Mail-Adressen auf Cloudflare Workers. Schütze deine Privatsphäre vor Spam, stelle dein Wegwerf-Postfach 24 Stunden lang per Passwort wieder her oder automatisiere E-Mail-Tests über die REST API.",
+      "Ymail ist ein Open-Source-Dienst für temporäre E-Mail-Adressen auf Cloudflare Workers. Schütze deine Privatsphäre vor Spam, stelle dein Wegwerf-Postfach 24 Stunden lang per Passwort wieder her oder automatisiere E-Mail-Tests über die REST API.",
     highlights: [
       {
         title: "24h Passwort-Wiederherstellung",
@@ -469,7 +469,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "Häufig gestellte Fragen",
     faqs: [
       {
-        question: "Wie lange ist eine temporäre E-Mail bei Vmail gültig?",
+        question: "Wie lange ist eine temporäre E-Mail bei Ymail gültig?",
         answer:
           "Jedes Postfach ist 24 Stunden aktiv und kann vor Ablauf zurückgesetzt werden. Abgelaufene E-Mails werden automatisch gelöscht.",
       },
@@ -487,12 +487,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "ko",
     hreflang: "ko",
     nativeName: "한국어",
-    title: "Vmail — 무료 임시 이메일 (비밀번호 복구·발신·REST API 지원)",
+    title: "Ymail — 무료 임시 이메일 (비밀번호 복구·발신·REST API 지원)",
     description:
       "가입 없이 1초 만에 무료 임시 이메일을 생성하세요. 24시간 유지되는 일회용 메일함, 비밀번호 복구, 메일 발신 및 Cloudflare Workers 기반 오픈소스 REST API를 제공합니다.",
     h1: "무료 가상 임시 이메일",
     summary:
-      "Vmail은 Cloudflare Workers에서 실행되는 오픈소스 임시 이메일 서비스입니다. 개인정보 없이 일회용 주소를 생성하고 인증 메일을 실시간 수신하며, 비밀번호 복구와 무료 REST API를 활용할 수 있습니다.",
+      "Ymail은 Cloudflare Workers에서 실행되는 오픈소스 임시 이메일 서비스입니다. 개인정보 없이 일회용 주소를 생성하고 인증 메일을 실시간 수신하며, 비밀번호 복구와 무료 REST API를 활용할 수 있습니다.",
     highlights: [
       {
         title: "24시간 비밀번호 복구",
@@ -546,12 +546,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "zh-CN",
     hreflang: "zh-Hans",
     nativeName: "简体中文",
-    title: "Vmail — 免费临时邮箱（支持24小时密码恢复、发信与开源 REST API）",
+    title: "邮啊邮 — 免费临时邮箱（支持24小时密码恢复、发信与开源 REST API）",
     description:
       "一键免费创建临时邮箱，无需注册。支持 24 小时签名密码找回、收发邮件、多域名切换与开放 REST API，100% 运行于 Cloudflare Workers 的开源一次性邮箱。",
     h1: "免费虚拟临时邮箱",
     summary:
-      "Vmail 是 100% 运行在 Cloudflare Workers 与 D1 上的开源临时邮箱服务。无需泄露真实邮箱即可即时生成一次性地址，支持 24 小时密码恢复、发信回复及面向开发者和自动化测试的免费 REST API。",
+      "邮啊邮 是 100% 运行在 Cloudflare Workers 与 D1 上的开源临时邮箱服务。无需泄露真实邮箱即可即时生成一次性地址，支持 24 小时密码恢复、发信回复及面向开发者和自动化测试的免费 REST API。",
     highlights: [
       {
         title: "24 小时签名密码恢复",
@@ -587,7 +587,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "常见问题",
     faqs: [
       {
-        question: "Vmail 临时邮箱的有效期是多久？",
+        question: "邮啊邮 临时邮箱的有效期是多久？",
         answer:
           "默认有效期为 24 小时，过期前可一键重置 24 小时有效期；过期邮件将由定时任务自动清理。",
       },
@@ -610,12 +610,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "zh-Hant",
     hreflang: "zh-Hant",
     nativeName: "繁體中文",
-    title: "Vmail — 免費臨時信箱・拋棄式電子郵件（支援密碼恢復、寄信與 API）",
+    title: "邮啊邮 — 免費臨時信箱・拋棄式電子郵件（支援密碼恢復、寄信與 API）",
     description:
       "免註冊一鍵建立免費臨時信箱。支援 24 小時簽章密碼恢復、收發信件、多網域切換與免費 REST API，完全運行於 Cloudflare Workers 的開源一次性信箱。",
     h1: "免費虛擬臨時信箱",
     summary:
-      "Vmail 是完全運行在 Cloudflare Workers 與 D1 的開源臨時信箱服務。無須提供個人資料即可立即建立拋棄式電子郵件，支援 24 小時密碼恢復、寄信與開發者 REST API。",
+      "邮啊邮 是完全運行在 Cloudflare Workers 與 D1 的開源臨時信箱服務。無須提供個人資料即可立即建立拋棄式電子郵件，支援 24 小時密碼恢復、寄信與開發者 REST API。",
     highlights: [
       {
         title: "24 小時密碼恢復",
@@ -669,12 +669,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "it",
     hreflang: "it",
     nativeName: "Italiano",
-    title: "Vmail — Email Temporanea Gratis con Password e API",
+    title: "Ymail — Email Temporanea Gratis con Password e API",
     description:
       "Crea un'email temporanea gratis senza registrazione: casella usa e getta 24h con recupero password, invio email e API REST.",
     h1: "Email Temporanea Virtuale Gratis",
     summary:
-      "Vmail è un servizio open-source di email temporanea basato su Cloudflare Workers. Genera un indirizzo usa e getta in un clic, recupera la casella per 24 ore con password e automatizza i test via API REST.",
+      "Ymail è un servizio open-source di email temporanea basato su Cloudflare Workers. Genera un indirizzo usa e getta in un clic, recupera la casella per 24 ore con password e automatizza i test via API REST.",
     highlights: [
       {
         title: "Recupero con Password (24h)",
@@ -710,7 +710,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "Domande frequenti",
     faqs: [
       {
-        question: "Quanto dura un'email temporanea su Vmail?",
+        question: "Quanto dura un'email temporanea su Ymail?",
         answer:
           "Ogni casella resta attiva 24 ore ed è possibile reimpostare la scadenza prima del termine.",
       },
@@ -723,12 +723,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "tr",
     hreflang: "tr",
     nativeName: "Türkçe",
-    title: "Vmail — Ücretsiz Geçici E-posta (Şifre, Gönderim, API)",
+    title: "Ymail — Ücretsiz Geçici E-posta (Şifre, Gönderim, API)",
     description:
       "Kayıt olmadan ücretsiz geçici e-posta oluşturun: 24 saatlik gelen kutusu, şifreyle kurtarma, e-posta gönderimi ve REST API.",
     h1: "Ücretsiz Geçici E-posta",
     summary:
-      "Vmail, Cloudflare Workers üzerinde çalışan açık kaynaklı ve ücretsiz bir geçici e-posta servisidir. Anında tek kullanımlık adres oluşturun, 24 saat boyunca şifreyle geri dönün veya REST API ile testleri otomatikleştirin.",
+      "Ymail, Cloudflare Workers üzerinde çalışan açık kaynaklı ve ücretsiz bir geçici e-posta servisidir. Anında tek kullanımlık adres oluşturun, 24 saat boyunca şifreyle geri dönün veya REST API ile testleri otomatikleştirin.",
     highlights: [
       {
         title: "24 Saat Şifreyle Kurtarma",
@@ -777,12 +777,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "ru",
     hreflang: "ru",
     nativeName: "Русский",
-    title: "Vmail — Бесплатная Временная Почта с Паролем и API",
+    title: "Ymail — Бесплатная Временная Почта с Паролем и API",
     description:
       "Создайте временную почту без регистрации: ящик на 24 часа с восстановлением по паролю, отправкой писем и открытым REST API.",
     h1: "Бесплатная Временная Почта",
     summary:
-      "Vmail — сервис временной электронной почты с открытым исходным кодом на Cloudflare Workers. Создавайте одноразовые адреса мгновенно, восстанавливайте ящик по паролю в течение 24 часов и используйте бесплатный REST API.",
+      "Ymail — сервис временной электронной почты с открытым исходным кодом на Cloudflare Workers. Создавайте одноразовые адреса мгновенно, восстанавливайте ящик по паролю в течение 24 часов и используйте бесплатный REST API.",
     highlights: [
       {
         title: "Восстановление по паролю (24ч)",
@@ -831,12 +831,12 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     htmlLang: "hi",
     hreflang: "hi",
     nativeName: "हिन्दी",
-    title: "Vmail — फ्री टेम्परेरी ईमेल (पासवर्ड रिकवरी और API)",
+    title: "Ymail — फ्री टेम्परेरी ईमेल (पासवर्ड रिकवरी और API)",
     description:
       "बिना साइन-अप फ्री टेम्परेरी ईमेल बनाएं: 24 घंटे का इनबॉक्स, पासवर्ड रिकवरी, ईमेल भेजने की सुविधा और Cloudflare पर REST API।",
     h1: "फ्री वर्चुअल टेम्परेरी ईमेल",
     summary:
-      "Vmail एक ओपन-सोर्स टेम्परेरी ईमेल सेवा है जो पूरी तरह Cloudflare Workers पर चलती है। तुरंत डिस्पोजेबल ईमेल बनाएं, स्पैम से बचें, पासवर्ड से 24 घंटे तक इनबॉक्स रिकवर करें या REST API से ऑटोमेशन करें।",
+      "Ymail एक ओपन-सोर्स टेम्परेरी ईमेल सेवा है जो पूरी तरह Cloudflare Workers पर चलती है। तुरंत डिस्पोजेबल ईमेल बनाएं, स्पैम से बचें, पासवर्ड से 24 घंटे तक इनबॉक्स रिकवर करें या REST API से ऑटोमेशन करें।",
     highlights: [
       {
         title: "24 घंटे पासवर्ड रिकवरी",
@@ -872,7 +872,7 @@ export const SEO_LOCALES: readonly SeoLocaleConfig[] = [
     faqTitle: "अक्सर पूछे जाने वाले प्रश्न",
     faqs: [
       {
-        question: "Vmail टेम्परेरी ईमेल कितने समय तक चलता है?",
+        question: "Ymail टेम्परेरी ईमेल कितने समय तक चलता है?",
         answer:
           "प्रत्येक मेलबॉक्स 24 घंटे तक सक्रिय रहता है और समाप्ति से पहले आप इसकी अवधि रीसेट कर सकते हैं।",
       },
@@ -893,12 +893,12 @@ export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
   {
     slug: "temporary-email-with-password",
     path: "/temporary-email-with-password",
-    title: "带密码的临时邮箱 — 24 小时收件箱 | Vmail",
+    title: "带密码的临时邮箱 — 24 小时收件箱 | 邮啊邮",
     description:
-      "跨设备重新打开你的临时邮箱。Vmail 为每个 24 小时一次性收件箱签发签名恢复密码，支持一键重置有效期。",
+      "跨设备重新打开你的临时邮箱。邮啊邮 为每个 24 小时一次性收件箱签发签名恢复密码，支持一键重置有效期。",
     h1: "带密码找回的临时邮箱",
     eyebrow: "可恢复的一次性收件箱",
-    lead: "大多数一次性邮箱网站在你关闭标签页后就会把你拒之门外。Vmail 为你的临时地址提供加密签名的恢复密码，让你在 24 小时内跨浏览器、跨设备回到同一个收件箱。",
+    lead: "大多数一次性邮箱网站在你关闭标签页后就会把你拒之门外。邮啊邮 为你的临时地址提供加密签名的恢复密码，让你在 24 小时内跨浏览器、跨设备回到同一个收件箱。",
     ctaLabel: "创建可找回的邮箱",
     ctaHref: "/",
     secondaryCtaLabel: "查看 REST API",
@@ -925,13 +925,13 @@ export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
           "邮箱过期未续期后，已存储的邮件会由每小时运行的清理任务自动清除。",
       },
     ],
-    stepsTitle: "Vmail 密码找回的工作方式",
+    stepsTitle: "邮啊邮 密码找回的工作方式",
     steps: [
-      "打开 Vmail，点击「创建临时邮箱」生成一个一次性地址。",
+      "打开 邮啊邮，点击「创建临时邮箱」生成一个一次性地址。",
       "收到第一封邮件后，点击收件箱工具栏的「查看密码」，复制你的签名恢复令牌。",
       "之后在任意设备点击「已有密码？登录」，粘贴令牌即可恢复邮箱并查看全部邮件。",
     ],
-    comparisonTitle: "Vmail 对比普通单标签页临时邮箱",
+    comparisonTitle: "邮啊邮 对比普通单标签页临时邮箱",
     comparisonRows: [
       {
         capability: "关闭浏览器后重新打开收件箱",
@@ -963,7 +963,7 @@ export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
       {
         question: "别人能猜中我的临时邮箱密码吗？",
         answer:
-          "不能。Vmail 使用由服务端密钥生成的 HMAC 签名令牌，可防止随机猜测或未经授权接管收件箱。",
+          "不能。邮啊邮 使用由服务端密钥生成的 HMAC 签名令牌，可防止随机猜测或未经授权接管收件箱。",
       },
       {
         question: "弄丢了恢复密码怎么办？",
@@ -975,13 +975,13 @@ export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
   {
     slug: "cloudflare-temp-email",
     path: "/cloudflare-temp-email",
-    title: "Cloudflare 临时邮箱 — 开源 Workers 与 D1 | Vmail",
+    title: "Cloudflare 临时邮箱 — 开源 Workers 与 D1 | 邮啊邮",
     description:
       "在 Cloudflare Workers、Email Routing 与 D1 上部署开源临时邮箱服务，支持多域名、REST API 与网页界面。",
     h1: "开源 Cloudflare 临时邮箱",
     eyebrow: "Cloudflare Workers + Email Routing + D1",
     lead: "借助 Cloudflare Email Routing、Workers、Durable Objects 与 D1 SQLite，在你自己的自定义域名上运行一个免服务器的一次性邮箱服务。既可使用 vmail.dev 托管版本，也能在几分钟内自托管开源代码库。",
-    ctaLabel: "在线试用 Vmail",
+    ctaLabel: "在线试用 邮啊邮",
     ctaHref: "/",
     secondaryCtaLabel: "查看 GitHub 仓库",
     secondaryCtaHref: "https://github.com/oiov/vmail",
@@ -1014,7 +1014,7 @@ export const FEATURE_LANDINGS: readonly FeatureLandingConfig[] = [
       "在 .env 中配置 EMAIL_DOMAIN、MAILBOX_TOKEN_SECRET，以及可选的 Turnstile 或 OAuth 环境变量。",
       "运行 pnpm run deploy，应用 D1 迁移、构建前端资源并发布到 Cloudflare Workers。",
     ],
-    comparisonTitle: "自托管 Cloudflare 上的 Vmail 对比传统邮件服务器",
+    comparisonTitle: "自托管 Cloudflare 上的 邮啊邮 对比传统邮件服务器",
     comparisonRows: [
       {
         capability: "服务器基础设施",
@@ -1050,9 +1050,9 @@ pnpm run deploy`,
     },
     faqs: [
       {
-        question: "Vmail 需要付费版 Cloudflare 套餐吗？",
+        question: "邮啊邮 需要付费版 Cloudflare 套餐吗？",
         answer:
-          "不需要。Vmail 面向 Cloudflare Email Routing、Workers 与 D1 设计，这些服务对个人和小团队部署都有充足的免费额度。",
+          "不需要。邮啊邮 面向 Cloudflare Email Routing、Workers 与 D1 设计，这些服务对个人和小团队部署都有充足的免费额度。",
       },
       {
         question: "来信 MIME 邮件如何解析？",
@@ -1069,12 +1069,12 @@ pnpm run deploy`,
   {
     slug: "send-temporary-email",
     path: "/send-temporary-email",
-    title: "收发临时邮件 — 双向收件箱 | Vmail",
+    title: "收发临时邮件 — 双向收件箱 | 邮啊邮",
     description:
-      "用 Vmail 临时地址收发邮件。Reply-To 会把回复路由回你的 24 小时一次性收件箱，并配有反滥用配额。",
+      "用 邮啊邮 临时地址收发邮件。Reply-To 会把回复路由回你的 24 小时一次性收件箱，并配有反滥用配额。",
     h1: "收发临时邮件",
     eyebrow: "双向一次性消息",
-    lead: "需要回复某封邮件、或在不暴露真实收件箱的前提下主动发起对话？Vmail 允许已登录用户从活跃的临时邮箱发出邮件，所有回复都会回到这个一次性收件箱。",
+    lead: "需要回复某封邮件、或在不暴露真实收件箱的前提下主动发起对话？邮啊邮 允许已登录用户从活跃的临时邮箱发出邮件，所有回复都会回到这个一次性收件箱。",
     ctaLabel: "打开收件箱试发邮件",
     ctaHref: "/",
     secondaryCtaLabel: "阅读隐私政策",
@@ -1083,7 +1083,7 @@ pnpm run deploy`,
       {
         title: "自动 Reply-To 路由",
         description:
-          "外发邮件把 Reply-To 设为你的活跃临时地址，收件人回复会直接落到你的 Vmail 收件箱。",
+          "外发邮件把 Reply-To 设为你的活跃临时地址，收件人回复会直接落到你的 邮啊邮 收件箱。",
       },
       {
         title: "纯文本与 HTML 编写",
@@ -1101,9 +1101,9 @@ pnpm run deploy`,
           "账号鉴权与严格的每日限额维护域名信誉，确保合法邮件能够真正送达。",
       },
     ],
-    stepsTitle: "如何用 Vmail 发送临时邮件",
+    stepsTitle: "如何用 邮啊邮 发送临时邮件",
     steps: [
-      "在 Vmail 首页创建一个临时邮箱地址。",
+      "在 邮啊邮 首页创建一个临时邮箱地址。",
       "点击收件箱工具栏的「发送邮件」，用 GitHub 或 Google 登录以解锁每日发信配额。",
       "填写收件人地址、主题与正文——任何回复都会进入你的临时收件箱。",
     ],
@@ -1134,12 +1134,12 @@ pnpm run deploy`,
       {
         question: "为什么发邮件需要登录？",
         answer:
-          "匿名外发邮件极易被滥用于垃圾邮件，进而破坏所有人的送达率。要求 OAuth 登录并设每日配额，才能保证 Vmail 可靠地服务于合法的双向通信。",
+          "匿名外发邮件极易被滥用于垃圾邮件，进而破坏所有人的送达率。要求 OAuth 登录并设每日配额，才能保证 邮啊邮 可靠地服务于合法的双向通信。",
       },
       {
         question: "我发出的临时邮件，回复会到哪里？",
         answer:
-          "每封外发邮件都会在 Reply-To 头里带上你的活跃临时地址，只要邮箱保持活跃，回复就会直接进入你的 Vmail 收件箱。",
+          "每封外发邮件都会在 Reply-To 头里带上你的活跃临时地址，只要邮箱保持活跃，回复就会直接进入你的 邮啊邮 收件箱。",
       },
       {
         question: "每日发信限额是多少？",
@@ -1151,12 +1151,12 @@ pnpm run deploy`,
   {
     slug: "email-testing-for-qa",
     path: "/email-testing-for-qa",
-    title: "QA 与 Playwright 邮件测试的临时邮箱 API | Vmail",
+    title: "QA 与 Playwright 邮件测试的临时邮箱 API | 邮啊邮",
     description:
-      "用 Vmail 免费 REST API 与 JSON 邮件接口，在 Playwright、Cypress 与 CI 中自动化注册、OTP 与魔法链接邮件测试。",
+      "用 邮啊邮 免费 REST API 与 JSON 邮件接口，在 Playwright、Cypress 与 CI 中自动化注册、OTP 与魔法链接邮件测试。",
     h1: "基于临时邮箱 API 的自动化邮件测试",
     eyebrow: "开发者与 QA 自动化",
-    lead: "不要再在并行的 CI 任务之间共用一个测试收件箱。用 Vmail 的 RESTful v1 API 为每个测试用例分配独立临时邮箱，以 JSON 提取 OTP 验证码或验证链接，过期数据自动清理。",
+    lead: "不要再在并行的 CI 任务之间共用一个测试收件箱。用 邮啊邮 的 RESTful v1 API 为每个测试用例分配独立临时邮箱，以 JSON 提取 OTP 验证码或验证链接，过期数据自动清理。",
     ctaLabel: "阅读 API 文档",
     ctaHref: "/api-docs",
     secondaryCtaLabel: "创建免费 API Key",
@@ -1189,7 +1189,7 @@ pnpm run deploy`,
       "在测试准备阶段 POST /api/v1/mailboxes 分配一个全新的一次性邮件地址。",
       "触发应用的注册或魔法链接流程，然后轮询 GET /api/v1/mailboxes/:id/messages，读取完整正文以断言 OTP 或链接。",
     ],
-    comparisonTitle: "Vmail REST API 对比传统 IMAP / 共用测试收件箱",
+    comparisonTitle: "邮啊邮 REST API 对比传统 IMAP / 共用测试收件箱",
     comparisonRows: [
       {
         capability: "并行测试隔离",
@@ -1243,7 +1243,7 @@ const otp = message.text?.match(/\\b\\d{6}\\b/)?.[0];`,
     },
     faqs: [
       {
-        question: "Vmail API 接受哪些鉴权头？",
+        question: "邮啊邮 API 接受哪些鉴权头？",
         answer:
           "可在 Authorization: Bearer <API_KEY> 或 X-API-Key: <API_KEY> 中传入 API Key。API Key 务必保存在你的服务器或 CI 运行器上。",
       },
@@ -1253,24 +1253,24 @@ const otp = message.text?.match(/\\b\\d{6}\\b/)?.[0];`,
           "生产脚本建议先采用保守的轮询间隔，并在收到 429 响应时遵守 Retry-After 头。每个邮箱每天最多接收 100 封邮件（单封最大 256 KiB）。",
       },
       {
-        question: "可以为内部 QA 环境自托管 Vmail 吗？",
+        question: "可以为内部 QA 环境自托管 邮啊邮 吗？",
         answer:
-          "可以。Vmail 在 Cloudflare Workers 上开源，你可以在公司测试域名上部署私有实例并自定义配额。",
+          "可以。邮啊邮 在 Cloudflare Workers 上开源，你可以在公司测试域名上部署私有实例并自定义配额。",
       },
     ],
   },
   {
     slug: "custom-domain-temp-email",
     path: "/custom-domain-temp-email",
-    title: "Cloudflare 上自定义域名的临时邮箱 | Vmail",
+    title: "Cloudflare 上自定义域名的临时邮箱 | 邮啊邮",
     description:
-      "用 Vmail 与 Cloudflare Email Routing 在你自己的自定义域名上运行临时邮箱，支持多域名、私有配额与 REST API。",
+      "用 邮啊邮 与 Cloudflare Email Routing 在你自己的自定义域名上运行临时邮箱，支持多域名、私有配额与 REST API。",
     h1: "使用自有自定义域名的临时邮箱",
     eyebrow: "自定义域名与多域名支持",
-    lead: "公共一次性邮箱域名常被注册表单拦截，也不适合内部测试场景。借助 Vmail 开源的 Cloudflare Workers 部署，你可以在几分钟内绑定一个或多个自定义域名，并完全掌控送达率与访问权限。",
+    lead: "公共一次性邮箱域名常被注册表单拦截，也不适合内部测试场景。借助 邮啊邮 开源的 Cloudflare Workers 部署，你可以在几分钟内绑定一个或多个自定义域名，并完全掌控送达率与访问权限。",
     ctaLabel: "阅读 Cloudflare 部署指南",
     ctaHref: "/cloudflare-temp-email",
-    secondaryCtaLabel: "试用托管版 Vmail",
+    secondaryCtaLabel: "试用托管版 邮啊邮",
     secondaryCtaHref: "/",
     highlights: [
       {
@@ -1281,7 +1281,7 @@ const otp = message.text?.match(/\\b\\d{6}\\b/)?.[0];`,
       {
         title: "零邮件服务器维护",
         description:
-          "Cloudflare Email Routing 把自定义域名上的全捕获地址直接转发到 Vmail Worker 的 email() 处理器。",
+          "Cloudflare Email Routing 把自定义域名上的全捕获地址直接转发到 邮啊邮 Worker 的 email() 处理器。",
       },
       {
         title: "私有团队与测试模式",
@@ -1294,14 +1294,14 @@ const otp = message.text?.match(/\\b\\d{6}\\b/)?.[0];`,
           "在 POST /api/v1/mailboxes 中传入 domain 参数，为自动化 QA 与验证流程分配自定义域名地址。",
       },
     ],
-    stepsTitle: "如何把自定义域名接入 Vmail",
+    stepsTitle: "如何把自定义域名接入 邮啊邮",
     steps: [
       "把域名添加到 Cloudflare DNS，并启用 Cloudflare Email Routing。",
-      "从开源 GitHub 仓库部署 Vmail，把 EMAIL_DOMAIN 设为你的自定义域名（或逗号分隔的多个域名）。",
-      "在自定义域名上配置全捕获邮件路由规则，指向已部署的 Vmail Worker。",
+      "从开源 GitHub 仓库部署 邮啊邮，把 EMAIL_DOMAIN 设为你的自定义域名（或逗号分隔的多个域名）。",
+      "在自定义域名上配置全捕获邮件路由规则，指向已部署的 邮啊邮 Worker。",
       "从网页界面创建邮箱，或调用 POST /api/v1/mailboxes 并带上你的自定义域名。",
     ],
-    comparisonTitle: "自定义域名 Vmail 对比公共一次性域名",
+    comparisonTitle: "自定义域名 邮啊邮 对比公共一次性域名",
     comparisonRows: [
       {
         capability: "域名被拉黑风险",
@@ -1341,12 +1341,12 @@ curl -X POST "https://mail.yourdomain.com/api/v1/mailboxes" \\
       {
         question: "可以直接在托管版 vmail.dev 上使用自定义域名吗？",
         answer:
-          "托管版 vmail.dev 只提供内置域名（vmail.dev 与 wemails.top）。要使用自有自定义域名，需在你的 Cloudflare 账号上自托管开源 Vmail Worker，由你掌控 DNS、Email Routing 与 D1 存储。",
+          "托管版 vmail.dev 只提供内置域名（vmail.dev 与 wemails.top）。要使用自有自定义域名，需在你的 Cloudflare 账号上自托管开源 邮啊邮 Worker，由你掌控 DNS、Email Routing 与 D1 存储。",
       },
       {
-        question: "Vmail 支持同时使用多个自定义域名吗？",
+        question: "邮啊邮 支持同时使用多个自定义域名吗？",
         answer:
-          "支持。在 EMAIL_DOMAIN 中提供逗号分隔列表，并在每个域名上配置全捕获邮件路由，转发到同一个 Vmail Worker。",
+          "支持。在 EMAIL_DOMAIN 中提供逗号分隔列表，并在每个域名上配置全捕获邮件路由，转发到同一个 邮啊邮 Worker。",
       },
       {
         question: "可以把自定义域名临时邮箱实例限制在团队内部使用吗？",
@@ -1362,46 +1362,46 @@ export const STATIC_PAGES: Record<
   { title: string; description: string; h1: string; summary: string }
 > = {
   "/about": {
-    title: "关于 Vmail — 基于 Cloudflare 的开源临时邮箱",
+    title: "关于 邮啊邮 — 基于 Cloudflare 的开源临时邮箱",
     description:
-      "了解 Vmail：基于 Cloudflare Workers 与 D1 构建的开源临时邮箱服务，支持 24 小时密码找回与 REST API。",
-    h1: "关于 Vmail",
+      "了解 邮啊邮：基于 Cloudflare Workers 与 D1 构建的开源临时邮箱服务，支持 24 小时密码找回与 REST API。",
+    h1: "关于 邮啊邮",
     summary:
-      "Vmail 是一款极速、隐私优先的虚拟临时邮箱服务，100% 运行在 Cloudflare 网络之上。",
+      "邮啊邮 是一款极速、隐私优先的虚拟临时邮箱服务，100% 运行在 Cloudflare 网络之上。",
   },
   "/privacy": {
-    title: "隐私政策 — Vmail 临时邮箱",
+    title: "隐私政策 — 邮啊邮 临时邮箱",
     description:
-      "阅读 Vmail 隐私政策，了解临时邮箱的数据留存、Cloudflare 存储以及过期后的自动删除规则。",
+      "阅读 邮啊邮 隐私政策，了解临时邮箱的数据留存、Cloudflare 存储以及过期后的自动删除规则。",
     h1: "隐私政策",
     summary:
-      "Vmail 尽可能减少数据收集，并自动从 Cloudflare D1 存储中删除过期的临时邮箱。",
+      "邮啊邮 尽可能减少数据收集，并自动从 Cloudflare D1 存储中删除过期的临时邮箱。",
   },
   "/terms": {
-    title: "服务条款 — Vmail 临时邮箱",
+    title: "服务条款 — 邮啊邮 临时邮箱",
     description:
-      "查阅 Vmail 服务条款、可接受使用准则，以及临时邮箱与 API 访问的使用规则。",
+      "查阅 邮啊邮 服务条款、可接受使用准则，以及临时邮箱与 API 访问的使用规则。",
     h1: "服务条款",
     summary:
-      "规范负责任使用 Vmail 临时邮箱地址、发件与 REST API 的相关条款。",
+      "规范负责任使用 邮啊邮 临时邮箱地址、发件与 REST API 的相关条款。",
   },
 };
 
 export const API_DOCS_META = {
-  title: "临时邮箱 API 文档 — Vmail REST API v1",
+  title: "临时邮箱 API 文档 — 邮啊邮 REST API v1",
   description:
-    "Vmail REST API v1 官方文档：创建一次性邮箱、游标分页列出邮件、读取完整邮件正文，并自动化 QA 测试。",
-  h1: "Vmail 临时邮箱 REST API 文档",
+    "邮啊邮 REST API v1 官方文档：创建一次性邮箱、游标分页列出邮件、读取完整邮件正文，并自动化 QA 测试。",
+  h1: "邮啊邮 临时邮箱 REST API 文档",
   summary:
-    "通过 Vmail 免费 REST API v1 创建一次性邮箱、游标分页列出收件、读取完整 HTML/纯文本正文，并删除邮件。",
+    "通过 邮啊邮 免费 REST API v1 创建一次性邮箱、游标分页列出收件、读取完整 HTML/纯文本正文，并删除邮件。",
   faqs: [
     {
-      question: "How do I get a free Vmail API key?",
+      question: "How do I get a free Ymail API key?",
       answer:
         "Sign in with GitHub or Google and open Dashboard > API Keys. Each account can create up to 3 free API keys sharing the account daily quota.",
     },
     {
-      question: "What endpoints are available in Vmail API v1?",
+      question: "What endpoints are available in Ymail API v1?",
       answer:
         "POST /api/v1/mailboxes creates a mailbox, GET /api/v1/mailboxes/:id returns mailbox metadata, GET /api/v1/mailboxes/:id/messages lists messages, and GET/DELETE /api/v1/mailboxes/:id/messages/:messageId reads or deletes a message.",
     },
@@ -1537,13 +1537,13 @@ export function resolvePublicRoute(pathname: string): PublicPageMeta {
       kind: "private",
       path: normalized,
       canonicalPath: normalized,
-      title: "Dashboard — Vmail",
-      description: "Manage your Vmail account, API keys, and mailboxes.",
+      title: "Dashboard — Ymail",
+      description: "Manage your Ymail account, API keys, and mailboxes.",
       htmlLang: "en",
       i18nCode: "en",
       robots: "noindex, nofollow",
-      h1: "Vmail Dashboard",
-      summary: "Manage your Vmail account, API keys, and mailboxes.",
+      h1: "Ymail Dashboard",
+      summary: "Manage your Ymail account, API keys, and mailboxes.",
       includeHreflang: false,
     };
   }
@@ -1552,13 +1552,13 @@ export function resolvePublicRoute(pathname: string): PublicPageMeta {
     kind: "not-found",
     path: normalized,
     canonicalPath: normalized,
-    title: "Page Not Found — Vmail",
-    description: "The requested page could not be found on Vmail.",
+    title: "Page Not Found — Ymail",
+    description: "The requested page could not be found on Ymail.",
     htmlLang: "en",
     i18nCode: "en",
     robots: "noindex, nofollow",
     h1: "Page not found",
-    summary: "The page you requested does not exist on Vmail.",
+    summary: "The page you requested does not exist on Ymail.",
     includeHreflang: false,
   };
 }
@@ -1608,8 +1608,8 @@ export function buildJsonLd(page: PublicPageMeta, origin: string): object[] {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "@id": siteId,
-        name: "Vmail",
-        alternateName: "Vmail.DEV",
+        name: "邮啊邮",
+        alternateName: "Ymail",
         url: origin,
         inLanguage: page.htmlLang,
       },
@@ -1617,7 +1617,7 @@ export function buildJsonLd(page: PublicPageMeta, origin: string): object[] {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "@id": appId,
-        name: "Vmail",
+        name: "邮啊邮",
         applicationCategory: "CommunicationApplication",
         operatingSystem: "Web",
         url: canonicalUrl,
@@ -1631,7 +1631,7 @@ export function buildJsonLd(page: PublicPageMeta, origin: string): object[] {
         publisher: {
           "@type": "Organization",
           "@id": orgId,
-          name: "Vmail.DEV",
+          name: "邮啊邮",
           url: origin,
           sameAs: ["https://github.com/oiov/vmail"],
         },
@@ -1649,7 +1649,7 @@ export function buildJsonLd(page: PublicPageMeta, origin: string): object[] {
         publisher: {
           "@type": "Organization",
           "@id": orgId,
-          name: "Vmail.DEV",
+          name: "邮啊邮",
           url: origin,
         },
       },
@@ -1660,7 +1660,7 @@ export function buildJsonLd(page: PublicPageMeta, origin: string): object[] {
           {
             "@type": "ListItem",
             position: 1,
-            name: "Vmail",
+            name: "邮啊邮",
             item: `${origin}/`,
           },
           {

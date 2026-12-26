@@ -71,7 +71,7 @@ messages = requests.get(
     <main className="public-docs mx-auto w-full max-w-5xl px-5 pb-20 pt-28 text-[#1f1b3a] md:px-10">
       <div className="mb-10">
         <h1 className="text-4xl font-semibold">
-          {zh ? "Vmail 临时邮箱 REST API 文档" : API_DOCS_META.h1}
+          {zh ? "邮啊邮 临时邮箱 REST API 文档" : API_DOCS_META.h1}
         </h1>
         <p className="my-4 text-gray-500">
           {zh
@@ -222,7 +222,7 @@ messages = requests.get(
             Automated Email Testing for QA & Playwright →
           </Link>
           <Link to="/cloudflare-temp-email" className="hover:underline">
-            Self-host Vmail on Cloudflare Workers →
+            Self-host Ymail on Cloudflare Workers →
           </Link>
           <Link to="/custom-domain-temp-email" className="hover:underline">
             Temp Mail with Custom Domain →

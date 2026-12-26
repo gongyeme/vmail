@@ -168,7 +168,7 @@ function App() {
       <div className="flex min-h-screen items-center justify-center bg-[#eef0fb] p-6 text-[#1f1b3a]">
         <div className="max-w-lg rounded-xl border border-amber-200 bg-white p-8">
           <h1 className="mb-4 text-xl font-semibold">
-            Vmail setup required / 需要完成升级配置
+            邮啊邮需要完成升级配置
           </h1>
           <p className="mb-3 text-sm leading-7 text-gray-600">
             The site operator needs to configure MAILBOX_TOKEN_SECRET.

@@ -39,7 +39,6 @@ import { MailDetail } from "./MailDetail.tsx";
 import { CountdownTimer } from "../components/CountdownTimer.tsx";
 // feat: 导入发件弹窗
 import { useSenderModal } from "../components/sender.tsx";
-import { HomeSeoSection } from "../components/HomeSeoSection.tsx";
 import { trackEvent } from "../lib/analytics.ts";
 import { SEO_LOCALES, type SeoLocaleConfig } from "../../../shared/seo";
 
@@ -465,7 +464,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
         <InfoModal
           showModal={showPromoModal}
           setShowModal={setShowPromoModal}
-          title="🎉 Vmail & Nbility 联动福利">
+          title="🎉 邮啊邮 & Nbility 联动福利">
           <div className="space-y-4 text-gray-200">
             {/* 主标题 */}
             <div className="text-center">
@@ -551,7 +550,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
                 🚀 立即注册领取免费额度
               </a>
               <p className="text-[10px] text-center text-gray-500 mt-2">
-                通过 Vmail 专属邀请链接注册，享受额外优惠
+                通过 邮啊邮 专属邀请链接注册，享受额外优惠
               </p>
             </div>
           </div>
@@ -572,7 +571,7 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
                 setShowPromoModal(true);
               }}
               className="mt-3 text-sm text-cyan-500 hover:text-cyan-400 transition-colors underline underline-offset-4 decoration-cyan-500/60">
-              Vmail & Nbility 联动注册送 Claude Code、Codex 免费额度
+              邮啊邮 & Nbility 联动注册送 Claude Code、Codex 免费额度
             </button>
           )}
         </header>
@@ -785,7 +784,6 @@ export function Home({ locale = defaultLocale }: { locale?: SeoLocaleConfig }) {
       </div>
       <div className="home-statistics"><SiteStats /></div>
     </div>
-    <HomeSeoSection locale={locale} />
     </>
   );
 }

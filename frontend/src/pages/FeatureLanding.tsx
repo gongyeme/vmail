@@ -17,7 +17,7 @@ export function FeatureLanding({ feature }: { feature: FeatureLandingConfig }) {
         className="mb-6 flex items-center gap-2 text-xs text-gray-500"
       >
         <Link to="/" className="hover:text-[#1f1b3a]">
-          Vmail
+          邮啊邮
         </Link>
         <span aria-hidden="true">/</span>
         <span className="text-gray-600">{feature.h1}</span>
@@ -125,7 +125,7 @@ export function FeatureLanding({ feature }: { feature: FeatureLandingConfig }) {
             <thead className="bg-slate-50 text-gray-500">
               <tr>
                 <th className="p-4">功能</th>
-                <th className="p-4 text-cyan-700">Vmail</th>
+                <th className="p-4 text-cyan-700">邮啊邮</th>
                 <th className="p-4">同类替代</th>
               </tr>
             </thead>

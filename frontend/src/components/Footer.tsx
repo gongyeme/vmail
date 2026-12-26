@@ -1,7 +1,4 @@
 import { Link } from "react-router-dom";
-import Twitter from "./icons/Twitter.tsx";
-import GitHub from "./icons/GitHub.tsx";
-import MailIcon from "./icons/MailIcon.tsx";
 import { FEATURE_LANDINGS, FEATURE_LANDING_ZH_LABELS } from "../../../shared/seo";
 
 /**
@@ -37,7 +34,6 @@ export function Footer() {
             服务条款
           </Link>
         </nav>
-
       </div>
 
       <div className="flex flex-col items-center justify-between sm:flex-row">
@@ -46,70 +42,11 @@ export function Footer() {
             to="/"
             className="text-xl font-black leading-none select-none logo"
           >
-            VMAIL.DEV
+            邮啊邮
           </Link>
           <p className="mt-4 text-sm text-[#8a86a3] sm:ml-4 sm:mt-0 sm:border-l sm:border-[#e2e8f0] sm:pl-4">
-            © 2024-2026 由{" "}
-            <a
-              className="font-semibold underline hover:text-[#1f1b3a]"
-              href="https://www.oiov.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              oiov
-            </a>{" "}
-            出品
+            © 2024-2026 邮啊邮 · 临时邮件服务
           </p>
-        </div>
-        <div className="mt-4 inline-flex justify-center space-x-5 sm:ml-auto sm:mt-0 sm:justify-start">
-          {/* 社交媒体和联系方式链接 */}
-          <a
-            href="https://like.do"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="LikeDo"
-            className="scale-[1.2] text-[#8a86a3] hover:text-[#1f1b3a]"
-          >
-            <img src="/likedo.svg" alt="LikeDo" className="h-6 w-6" />
-          </a>
-          <a
-            href="https://attachready.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="AttachReady"
-            className="scale-[1.1] text-[#8a86a3] hover:text-[#1f1b3a]"
-          >
-            <img
-              src="/attachready.png"
-              alt="AttachReady"
-              className="h-6 w-6 rounded-full"
-            />
-          </a>
-          <a
-            href="mailto:hi@oiov.dev"
-            title="邮件"
-            className="text-[#8a86a3] hover:text-[#1f1b3a]"
-          >
-            <MailIcon className="h-6 w-6" />
-          </a>
-          <a
-            href="https://twitter.com/yesmoree"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Twitter"
-            className="text-[#8a86a3] hover:text-[#1f1b3a]"
-          >
-            <Twitter />
-          </a>
-          <a
-            href="https://github.com/oiov/vmail"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Github"
-            className="text-[#8a86a3] hover:text-[#1f1b3a]"
-          >
-            <GitHub />
-          </a>
         </div>
       </div>
     </footer>

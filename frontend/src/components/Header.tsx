@@ -2,7 +2,6 @@ import { AccountButton } from "./Account";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRef } from "react";
-import { Icon } from "../dashboard/Icon";
 import { FEATURE_LANDINGS, FEATURE_LANDING_ZH_LABELS } from "../../../shared/seo";
 import "./header.css";
 
@@ -24,9 +23,9 @@ export function Header() {
       <div className="public-header-inner">
         <Link to={homePath} className="public-brand">
           <span>
-            <Icon name="mail" size={20} />
+            <img src="/logo.png" alt="邮啊邮" className="brand-logo" />
           </span>
-          Vmail
+          邮啊邮
         </Link>
         <nav
           className="public-nav"
@@ -73,32 +72,11 @@ export function Header() {
               <Link to="/terms" onClick={closeResources}>
                 {t("Terms")}
               </Link>
-              <a
-                href="https://github.com/oiov/vmail"
-                target="_blank"
-                rel="noreferrer"
-                onClick={closeResources}
-              >
-                GitHub ↗
-              </a>
             </div>
           </details>
         </nav>
         <div className="public-actions">
           <AccountButton />
-          <a
-            className="public-github-star"
-            href="https://github.com/oiov/vmail"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={
-              zh ? "在 GitHub 上为 Vmail 点 Star" : "Star Vmail on GitHub"
-            }
-            title="在 GitHub 上为 Vmail 点 Star"
-          >
-            <img src="/brand/github.svg" width="18" height="18" alt="" />
-            <span>Star</span>
-          </a>
         </div>
       </div>
     </header>

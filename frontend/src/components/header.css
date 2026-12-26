@@ -28,14 +28,18 @@
   letter-spacing: -0.8px;
 }
 .public-brand > span {
-  background: #7c3aed;
-  border: 1px solid #7c3aed;
   border-radius: 11px;
   width: 35px;
   height: 35px;
   display: grid;
   place-items: center;
-  color: #ffffff;
+  overflow: hidden;
+}
+.brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .public-nav {
   display: flex;

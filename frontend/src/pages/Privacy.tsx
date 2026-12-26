@@ -5,7 +5,7 @@ export function Privacy() {
     <div>
       <div className="max-w-[1400px] ">
         <p className="mt-8">
-          在 Vmail，我们重视用户隐私，并致力于保护个人信息。本隐私政策说明了我们在本一次性邮箱网站上，对数据进行收集、使用、存储与删除的相关做法。
+          在邮啊邮，我们重视用户隐私，并致力于保护个人信息。本隐私政策说明了我们在本一次性邮箱网站上，对数据进行收集、使用、存储与删除的相关做法。
         </p>
 
         <h2 className="mt-8 text-2xl font-bold" id="Collection of Information">

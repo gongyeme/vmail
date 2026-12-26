@@ -5,7 +5,7 @@ export function About() {
     <div>
       <div className="max-w-[1400px] ">
         <p className="mt-8">
-          <strong>Vmail</strong> 是一款虚拟临时邮箱服务。
+          <strong>邮啊邮</strong> 是一款虚拟临时邮箱服务。
         </p>
         <p className="mt-4">
           无需透露任何个人信息即可获取临时邮箱，充分保护你的隐私。
@@ -25,11 +25,7 @@ export function About() {
           <a href="#copyrights">版权声明</a>
         </h2>
         <p className="mt-4">
-          全部版权归{" "}
-          <a href="https://vmail.dev" rel="nofollow">
-            <strong>Vmail.DEV</strong>
-          </a>{" "}
-          所有。
+          全部版权归 <strong>邮啊邮</strong> 所有。
         </p>
       </div>
     </div>

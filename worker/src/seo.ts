@@ -38,7 +38,7 @@ const FALLBACK_HTML_TEMPLATE = `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vmail</title>
+    <title>邮啊邮</title>
     <!--SEO_HEAD-->
   </head>
   <body>
@@ -160,7 +160,7 @@ export function buildSeoHeadTags(
   const ogType =
     page.kind === "feature" || page.kind === "api-docs" ? "article" : "website";
   tags.push(
-    `<meta property="og:site_name" content="Vmail" />`,
+    `<meta property="og:site_name" content="邮啊邮" />`,
     `<meta property="og:type" content="${ogType}" />`,
     `<meta property="og:title" content="${escapeHtml(page.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
@@ -194,7 +194,7 @@ export function buildSsrFallbackHtml(page: PublicPageMeta): string {
   }
 
   const sections: string[] = [
-    `<header><nav aria-label="主导航"><a href="/">Vmail</a> <a href="/api-docs">API 文档</a> <a href="/temporary-email-with-password">24 小时密码找回</a> <a href="/cloudflare-temp-email">开源 Cloudflare 架构</a> <a href="/send-temporary-email">收发临时邮件</a> <a href="/email-testing-for-qa">自动化测试 API</a> <a href="/custom-domain-temp-email">自定义域名</a></nav></header>`,
+    `<header><nav aria-label="主导航"><a href="/">邮啊邮</a> <a href="/api-docs">API 文档</a> <a href="/temporary-email-with-password">24 小时密码找回</a> <a href="/cloudflare-temp-email">开源 Cloudflare 架构</a> <a href="/send-temporary-email">收发临时邮件</a> <a href="/email-testing-for-qa">自动化测试 API</a> <a href="/custom-domain-temp-email">自定义域名</a></nav></header>`,
     `<main>`,
     `<h1>${escapeHtml(page.h1)}</h1>`,
     `<p>${escapeHtml(page.summary)}</p>`,
