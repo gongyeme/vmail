@@ -40,9 +40,11 @@ export function AdminMailboxHistory({
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
   const [owner, setOwner] = useState("");
   const [ownerInput, setOwnerInput] = useState("");
+  const [q, setQ] = useState("");
+  const [qInput, setQInput] = useState("");
 
   const list = useQuery({
-    queryKey: ["admin", "mailbox-history", page, pageSize, sort, owner],
+    queryKey: ["admin", "mailbox-history", page, pageSize, sort, owner, q],
     retry: false,
     placeholderData: keepPreviousData,
     queryFn: () => {
@@ -52,12 +54,18 @@ export function AdminMailboxHistory({
         sort,
       });
       if (owner) p.set("userId", owner);
+      if (q) p.set("q", q);
       return accountRequest<Resp>("/admin/mailboxes/history?" + p.toString());
     },
   });
 
   function applyOwner(value: string) {
     setOwner(value.trim());
+    setPage(1);
+  }
+
+  function applyQ(value: string) {
+    setQ(value.trim());
     setPage(1);
   }
 
@@ -102,6 +110,24 @@ export function AdminMailboxHistory({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            applyQ(qInput);
+          }}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <input
+            className="dash-input w-64"
+            placeholder={zh ? "搜索邮箱地址关键词" : "Search address keyword"}
+            value={qInput}
+            disabled={list.isFetching}
+            onChange={(e) => setQInput(e.target.value)}
+          />
+          <button type="submit" className="dash-secondary" disabled={list.isFetching}>
+            {zh ? "搜索" : "Search"}
+          </button>
+        </form>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
             applyOwner(ownerInput);
           }}
           className="flex flex-wrap items-center gap-2"
@@ -117,17 +143,27 @@ export function AdminMailboxHistory({
             {zh ? "筛选" : "Filter"}
           </button>
         </form>
-        <button
-          className="text-zinc-400 disabled:opacity-40"
-          disabled={!owner}
-          onClick={() => {
-            setOwner("");
-            setOwnerInput("");
-            setPage(1);
-          }}
-        >
-          {zh ? "全部用户" : "All users"}
-        </button>
+        {(owner || q) && (
+          <button
+            className="text-zinc-400 disabled:opacity-40"
+            disabled={!owner && !q}
+            onClick={() => {
+              setOwner("");
+              setOwnerInput("");
+              setQ("");
+              setQInput("");
+              setPage(1);
+            }}
+          >
+            {zh ? "全部" : "Clear"}
+          </button>
+        )}
+        {q && (
+          <span className="break-all text-xs text-zinc-500">
+            {zh ? "地址：" : "address: "}
+            {q}
+          </span>
+        )}
         {owner && (
           <span className="break-all text-xs text-zinc-500">{owner}</span>
         )}

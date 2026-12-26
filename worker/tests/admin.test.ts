@@ -583,6 +583,19 @@ describe("administrator reporting", () => {
     expect(filtered.records.every((r) => r.userId === owner.id)).toBe(true);
     expect(filtered.records.some((r) => r.address === released)).toBe(true);
 
+    const byDomain = await (
+      await request(`/admin/mailboxes/history?q=hist.test&pageSize=50`, admin.cookie)
+    ).json<{ records: HistoryRow[]; total: number }>();
+    expect(byDomain.records.every((r) => r.address.includes("hist.test"))).toBe(true);
+    expect(byDomain.records.some((r) => r.address === active)).toBe(true);
+
+    const prefix = active.slice(0, 8);
+    const byPrefix = await (
+      await request(`/admin/mailboxes/history?q=${prefix}&pageSize=50`, admin.cookie)
+    ).json<{ records: HistoryRow[]; total: number }>();
+    expect(byPrefix.records.every((r) => r.address.startsWith(prefix))).toBe(true);
+    expect(byPrefix.records.some((r) => r.address === active)).toBe(true);
+
     const mine = await (await request("/mailboxes/history", owner.cookie))
       .json<{ records: HistoryRow[] }>();
     expect(

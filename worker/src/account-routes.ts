@@ -74,30 +74,38 @@ export type MailboxHistoryRecord = {
   owner?: { id: string; name: string; username: string | null; email: string } | null;
 };
 
-/** 合并 mailboxes（活跃/过期留存）与 mailbox_history（已释放）履历，可选按归属账号筛选。 */
+/** 转义 SQL LIKE 中的通配符（\、%、_），避免关键词被当作通配符。 */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => "\\" + ch);
+}
+
+/** 合并 mailboxes（活跃/过期留存）与 mailbox_history（已释放）履历，可选按归属账号、地址关键词筛选。 */
 function historyQuery(
   env: Env,
-  opts: { userId?: string | null; now: number; limit: number; offset: number; dir: "ASC" | "DESC" },
+  opts: { userId?: string | null; q?: string | null; now: number; limit: number; offset: number; dir: "ASC" | "DESC" },
 ) {
-  const { userId, now, limit, offset, dir } = opts;
+  const { userId, q, now, limit, offset, dir } = opts;
   // mailboxes.expires_at 存秒（与前端 *1000、有效邮箱校验口径一致），这里按秒比较。
   const nowSec = Math.floor(now / 1000);
-  const mailFilter = userId ? "WHERE user_id = ?" : "";
-  const histFilter = userId ? "WHERE user_id = ?" : "";
-  const binds: unknown[] = [nowSec];
-  if (userId) binds.push(userId);
-  if (userId) binds.push(userId);
-  binds.push(limit, offset);
+  const like = q ? `%${escapeLike(q.toLowerCase())}%` : null;
+  const conds: string[] = [];
+  if (userId) conds.push("user_id = ?");
+  if (like) conds.push("address LIKE ?");
+  const where = conds.length ? "WHERE " + conds.join(" AND ") : "";
+  const condBinds: unknown[] = [];
+  if (userId) condBinds.push(userId);
+  if (like) condBinds.push(like);
+  const binds: unknown[] = [nowSec, ...condBinds, ...condBinds, limit, offset];
   return env.DB.prepare(
     `SELECT address, domain, user_id AS userId, created_at AS createdAt,
         last_message_at AS lastMessageAt, expires_at AS expiresAt, status
      FROM (
        SELECT address, domain, user_id, created_at, NULL AS last_message_at, expires_at,
          CASE WHEN expires_at IS NULL OR expires_at > ? THEN 'active' ELSE 'expired' END AS status
-       FROM mailboxes ${mailFilter}
+       FROM mailboxes ${where}
        UNION ALL
        SELECT address, domain, user_id, created_at, last_message_at, released_at, status
-       FROM mailbox_history ${histFilter}
+       FROM mailbox_history ${where}
      ) ORDER BY createdAt ${dir} LIMIT ? OFFSET ?`,
   ).bind(...binds);
 }
@@ -1019,20 +1027,31 @@ routes.get("/admin/mailboxes/history", async (c) => {
   if (!query.success) return failure("VALIDATION_ERROR", "Invalid pagination", 400);
   const { page, pageSize, sort } = query.data;
   const userId = (c.req.query("userId") ?? "").trim() || null;
+  const q = (c.req.query("q") ?? "").trim().toLowerCase();
   const dir = sort === "oldest" ? "ASC" : "DESC";
-  const countBinds: unknown[] = [];
-  if (userId) countBinds.push(userId);
-  if (userId) countBinds.push(userId);
+  const like = q ? `%${escapeLike(q)}%` : null;
+  const conds: string[] = [];
+  const condBinds: unknown[] = [];
+  if (userId) {
+    conds.push("user_id = ?");
+    condBinds.push(userId);
+  }
+  if (like) {
+    conds.push("address LIKE ?");
+    condBinds.push(like);
+  }
+  const where = conds.length ? "WHERE " + conds.join(" AND ") : "";
   const countRow = await c.env.DB.prepare(
-    `SELECT (SELECT COUNT(*) FROM mailboxes ${userId ? "WHERE user_id = ?" : ""})
-      + (SELECT COUNT(*) FROM mailbox_history ${userId ? "WHERE user_id = ?" : ""}) AS total`,
+    `SELECT (SELECT COUNT(*) FROM mailboxes ${where})
+      + (SELECT COUNT(*) FROM mailbox_history ${where}) AS total`,
   )
-    .bind(...countBinds)
+    .bind(...condBinds, ...condBinds)
     .first<{ total: number }>();
   const total = Number(countRow?.total ?? 0);
   const pagination = pageInfo(total, page, pageSize);
   const result = await historyQuery(c.env, {
     userId,
+    q,
     now: Date.now(),
     limit: pageSize,
     offset: (pagination.page - 1) * pageSize,
